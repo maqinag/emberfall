@@ -1,0 +1,13 @@
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# 禁用本环境里会在 pytest 自动加载阶段卡死的第三方插件
+# （anyio / langsmith 的 pytest 插件在 Py3.9 + pytest 7.1.2 下 autoloading 会挂起）。
+# 本项目无异步测试、无需 langsmith 遥测，禁用安全。
+addopts = "-p no:anyio -p no:langsmith_plugin"
