@@ -25,6 +25,10 @@
     this.abilities = (save && save.abilities) || {};
     this.talents = (save && save.talents) || [];
     this.bonusPts = (save && save.bonusPts) || 0;
+    this.pets = (save && save.pets) || {};
+    this.pet = (save && save.pet) || null;
+    this.wicks = (save && save.wicks) || 0;
+    this.build = (save && save.build) || {};
     this.relics = (save && save.relics) || [];
     this.worn = (save && save.worn) || [];
     this.shards = (save && save.shards) || 0;
@@ -42,9 +46,9 @@
   Player.prototype.recalc = function () {
     var c = this.cls, u = this.up;
     this.maxHp = Math.round((c.hp + u.hp * N.perLevel.hp) * this.relicMul("hp") * this.tal("hp"));
-    this.atk = Math.round((c.atk + u.atk * N.perLevel.atk) * this.relicMul("atk") * this.tal("atk"));
+    this.atk = Math.round((c.atk + u.atk * N.perLevel.atk) * this.relicMul("atk") * this.tal("atk") * W.Build.atkMul(this));
     this.maxStam = (c.stam + u.stam * N.perLevel.stam) * this.tal("stam");
-    this.flaskMax = N.flasks + this.shards + this.tal("flasks");
+    this.flaskMax = N.flasks + this.shards + this.tal("flasks") + W.Build.flasks(this);
     if (this.flasks > this.flaskMax) this.flasks = this.flaskMax;
   };
 
@@ -393,6 +397,7 @@
   // 返回实际结算：格挡、弹反、护罩都在这里
   Player.prototype.takeHit = function (dmg, fromX, g, src) {
     if (this.iframe > 0 || this.downed) return;
+    if (W.Pets.shield(this, g)) return;
     // 敌人出招时按招式方向算，扑过身也算正面；其余按相对位置
     var dir = src && src.state === "act" && src.atkDir ? src.atkDir : fromX < this.x ? 1 : -1;
     var unblock = !!(src && src.unblock);

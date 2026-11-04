@@ -78,6 +78,7 @@
     this.foes.forEach(function (e) {
       if (!e.dead && P.overlap(e.x - e.w / 2, e.y - e.h, e.w, e.h, box)) { this.hitFoe(e, dmg, dir, heavy === true); any = true; }
     }, this);
+    if (this.duel && W.Duel.hit(this, box, dmg, dir, heavy === true)) any = true;
     return W.Mechs.strike(this, box, heavy === true) || any;
   };
 
@@ -113,7 +114,8 @@
 
   p.parried = function (src) {
     if (src && !src.dead) {
-      if (src.remote) W.Net.send({ t: "parry", id: src.netId, atk: this.player.atk, dir: this.player.flip });
+      if (src.duel) W.Net.send({ t: "dparry" });
+      else if (src.remote) W.Net.send({ t: "parry", id: src.netId, atk: this.player.atk, dir: this.player.flip });
       else this.parryFoe(src, this.player.atk, this.player.flip);
     }
     W.Feel.spark(this, this.player.x + this.player.flip * 26, this.player.y - 44, this.player.flip, "#fff3c4");
@@ -133,6 +135,7 @@
     if (kh > 0) this.player.hp = Math.min(this.player.maxHp, this.player.hp + this.player.maxHp * kh);
     this.burst(e.x, e.y - e.h / 2, "#7fe0d0", 20);
     G.Sound.play("coin");
+    W.Pets.onKill(this);
     W.Quests.event(this, "kill", e.key, 1);
     if (e.elite) W.Quests.event(this, "elite", e.key, 1);
     if (this.run) {
@@ -180,6 +183,7 @@
 
   p.onDeath = function () {
     var pl = this.player;
+    if (this.duel) { W.Duel.lost(this); return; }
     if (this.coop) { W.Net.down(this); return; }
     if (this.run) { W.Run.finish(this, false); return; }
     this.stain = pl.souls > 0 ? { room: this.room.id, x: this.safe.x, y: this.safe.y, souls: pl.souls } : null;

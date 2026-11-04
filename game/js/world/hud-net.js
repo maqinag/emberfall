@@ -29,7 +29,7 @@
       if (inp.pausePress) { this.leave(g); return; }
       if (!N.lan) { if (inp.interactPress) this.leave(g); return; }
       if (N.role !== "host") return;
-      var keys = Object.keys(W.TUNE.RUNS);
+      var keys = Object.keys(W.TUNE.RUNS).concat("duel");
       g.menu(keys.length, "up", "down");
       if (inp.interactPress && N.peer) N.host(g, keys[g.cursor]);
     },
@@ -55,9 +55,9 @@
       text(ctx, "使用你的存档角色，龙魂、记录和任务都会保存", 640, 308, "400 15px " + SANS, "#8a7c64", "center");
       if (N.role === "host") {
         var R = W.TUNE.RUNS;
-        Object.keys(R).forEach(function (id, i) {
+        Object.keys(R).map(function (id) { return R[id].name; }).concat("决斗 · 三局两胜").forEach(function (name, i) {
           var on = i === g.cursor;
-          text(ctx, (on ? "›  " : "") + R[id].name, 640, 360 + i * 38, "600 21px " + SERIF, on ? LIT : "#b8a888", "center");
+          text(ctx, (on ? "›  " : "") + name, 640, 352 + i * 36, "600 21px " + SERIF, on ? LIT : "#b8a888", "center");
         });
         text(ctx, N.peer ? K.key("interact") + " 开始    Esc 离开" : "队友加入后才能开始    Esc 离开", 640, 574, "400 16px " + SANS, SOFT, "center");
       } else if (N.role) {

@@ -37,7 +37,7 @@
 
   p.promptFor = function (o) {
     if (!o) return "";
-    return o.kind === "fire" ? "点火歇脚" : o.kind === "stele" ? "读碑文" : o.kind === "altar" ? "拾取" : o.kind === "chest" ? "打开" : o.kind === "lever" ? "拉动" : o.kind === "shop" ? "交易" : o.kind === "board" ? "查看委托" : o.kind === "portal" ? "走进裂隙" : o.kind === "netstone" ? "触摸同火石" : "交谈";
+    return o.kind === "fire" ? "点火歇脚" : o.kind === "stele" ? "读碑文" : o.kind === "altar" ? "拾取" : o.kind === "chest" ? "打开" : o.kind === "lever" ? "拉动" : o.kind === "shop" ? "交易" : o.kind === "board" ? "查看委托" : o.kind === "portal" ? "走进裂隙" : o.kind === "netstone" ? "触摸同火石" : o.kind === "nest" ? "看看灯灵" : o.kind === "build" ? "修缮营地" : "交谈";
   };
 
   p.interact = function (o) {
@@ -60,6 +60,8 @@
       return;
     }
     if (o.kind === "board") { W.Quests.open(this, true); return; }
+    if (o.kind === "nest") { this.mode = "pets"; this.cursor = 0; return; }
+    if (o.kind === "build") { this.mode = "build"; this.cursor = 0; return; }
     if (o.kind === "portal") { this.mode = "challenge"; this.cursor = 0; return; }
     if (o.kind === "netstone") { W.Modes.netlobby.open(this); return; }
     if (!o.ending && !o.once && W.Quests.talk(this, o.who)) return;

@@ -239,6 +239,57 @@ try {
   check("放弃后回营地，龙魂保留", await until(() => A.ev("__game.room.id === 'camp' && __game.player.id === 'mage' && __game.player.souls >= window.__s0 && !__game.coop")));
   check("房主退出后队友被结算", await until(() => B.ev("__game.mode === 'runend'")));
 
+  /* 决斗 */
+  await B.ev("__game.input.interactPress = true; 1");
+  await until(() => B.ev("__game.mode === 'play' && !__game.coop"));
+  await A.ev("(function(){var g=__game;g.player.pets={fox:1};g.player.pet='fox';window.__maxHp=g.player.maxHp;window.__s1=g.player.souls;G.World.Modes.netlobby.open(g);return 1})()");
+  await until(() => A.ev("G.World.Net.role"));
+  await B.ev("G.World.Modes.netlobby.open(__game); 1");
+  await until(() => A.ev("G.World.Net.peer"));
+  await A.ev("__game.cursor = 4; __game.input.interactPress = true; 1");
+  check("房主进入决斗", await until(() => A.ev("!!__game.duel && __game.room.id === 'rift_c'")));
+  check("对手同步进入", await until(() => B.ev("!!__game.duel && __game.room.id === 'rift_c'")));
+  check("双方血量统一", await A.ev("Math.round(__game.player.maxHp) === G.World.TUNE.DUEL.hp") && await B.ev("Math.round(__game.player.maxHp) === G.World.TUNE.DUEL.hp"));
+  check("决斗不能喝药", await A.ev("__game.player.flasks === 0"));
+  check("决斗里灯灵同步给对手看", await until(() => B.ev("__game.ghost.pet === 'fox'")));
+  await A.shot("duel-count.png");
+  const swing = "(function(){var g=__game,h=g.ghost;g.hitArea(h.x-30,h.y-80,60,80,g.player.power(),1,false);return 1})()";
+  await A.ev("window.__c0 = __game.duel.count; " + swing);
+  await sleep(250);
+  check("倒计时内打不到人", await B.ev("__game.player.hp === __game.player.maxHp"));
+  await until(() => A.ev("__game.duel.count <= 0") , 5000);
+  await until(() => B.ev("__game.duel.count <= 0"), 5000);
+  await B.ev("__game.player.iframe = 0; 1");
+  await A.ev(swing);
+  check("攻击在对手本地扣血", await until(() => B.ev("__game.player.hp < __game.player.maxHp")));
+  check("伤害用统一基数", await B.ev("Math.abs(__game.player.maxHp - __game.player.hp - G.World.TUNE.DUEL.base) < 1"), await B.ev("__game.player.maxHp - __game.player.hp"));
+  await B.ev("(function(){var p=__game.player;p.iframe=0;p.guardT=1;p.guard=true;p.perfectT=9;p.flip=-1;window.__hp=p.hp;__game.input.special=true;return 1})()");
+  await A.ev("window.__keep = setInterval(function(){}, 1000); __game.player.stun = 0; " + swing);
+  check("完美格挡弹反攻击者", await until(() => A.ev("__game.player.stun > 0.3"), 3000), await A.ev("__game.player.stun"));
+  check("弹反不掉血", await B.ev("__game.player.hp === window.__hp"));
+  await B.ev("__game.input.special = false; 1");
+  await A.shot("duel-fight.png");
+  await B.ev("var g=__game;g.player.iframe=0;g.player.takeHit(9e9,g.player.x+1,g,null);1");
+  check("第一局比分同步", await until(() => A.ev("__game.duel.me === 1 && __game.duel.round === 2")));
+  check("败方也记比分", await B.ev("__game.duel.them === 1 && __game.duel.round === 2 && __game.player.hp === __game.player.maxHp"));
+  await until(() => B.ev("__game.duel.count <= 0"), 5000);
+  await B.ev("var g=__game;g.player.iframe=0;g.player.takeHit(9e9,g.player.x+1,g,null);1");
+  check("两胜结束", await until(() => A.ev("__game.mode === 'runend' && __game.result.win && __game.result.duel")));
+  check("败方结算", await until(() => B.ev("__game.mode === 'runend' && !__game.result.win")));
+  check("胜者拿奖励和记录", await A.ev("__game.player.souls === window.__s1 + G.World.TUNE.DUEL.reward && __game.flags.duel_wins === 1"));
+  await A.ev("__game.input.interactPress = true; 1");
+  await B.ev("__game.input.interactPress = true; 1");
+  check("决斗结束回营地，血量恢复", await until(() => A.ev("__game.room.id === 'camp' && !__game.duel && !__game.coop && __game.player.maxHp === window.__maxHp")));
+  await until(() => B.ev("__game.room.id === 'camp'"));
+  await A.ev("G.World.Modes.netlobby.open(__game); 1");
+  await until(() => A.ev("G.World.Net.role"));
+  await B.ev("G.World.Modes.netlobby.open(__game); 1");
+  await until(() => A.ev("G.World.Net.peer"));
+  await A.ev("__game.cursor = 4; __game.input.interactPress = true; 1");
+  await until(() => B.ev("!!__game.duel"));
+  await B.ev("G.World.Run.exit(__game); 1");
+  check("对手掉线算你赢", await until(() => A.ev("__game.mode === 'runend' && __game.result.win && __game.result.duel")));
+
   check("房主页面没有报错", A.errors.length === 0, A.errors.slice(0, 3));
   check("队友页面没有报错", B.errors.length === 0, B.errors.slice(0, 3));
   A.stop(); B.stop(); // 三个软件渲染的 Chrome 同时跑太慢

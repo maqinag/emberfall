@@ -149,11 +149,13 @@
       if (r.over) return;
       r.over = true;
       var endless = d.kind === "endless";
-      var souls = endless ? (r.floor - 1) * 60 : win ? d.reward.souls : 0;
+      var souls = Math.round((endless ? (r.floor - 1) * 60 : win ? d.reward.souls : 0) * W.Build.soulMul(pl));
+      var wicks = W.Build.runWicks(d, win, r.floor - 1);
       pl.souls += souls;
+      pl.wicks += wicks;
       if (win) { g.flags["run_" + r.id] = true; W.Quests.event(g, "run", r.id, 1); }
       if (endless) g.flags.arena_best = Math.max(g.flags.arena_best || 0, r.floor - 1);
-      g.result = { win: win, name: d.name, floor: endless ? r.floor - 1 : r.floor, souls: souls, endless: endless, best: g.flags.arena_best || 0 };
+      g.result = { win: win, name: d.name, floor: endless ? r.floor - 1 : r.floor, souls: souls, wicks: wicks, endless: endless, best: g.flags.arena_best || 0 };
       g.mode = "runend";
       g.cursor = 0;
       G.Sound.play(win ? "level" : "death");

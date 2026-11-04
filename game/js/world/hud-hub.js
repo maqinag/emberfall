@@ -54,10 +54,14 @@
         go: function () { g.mode = "shop"; g.cursor = 0; } },
       { name: "委托板", lore: "灯下的人留的话", info: ready ? ready + " 件可交付" : fresh ? fresh + " 件可接取" : "没有新委托", hot: ready > 0, art: W.HubArt.board,
         go: function () { W.Quests.open(g, true); } },
-      { name: "裂隙", lore: "灯芯烧穿的洞", info: "已通关 " + done + " / " + runs.length + (g.flags.arena_best ? "  ·  最高 " + g.flags.arena_best + " 波" : ""), art: W.HubArt.portal, scale: 0.72,
+      { name: "裂隙", lore: "灯芯烧穿的洞", info: "通关 " + done + "/" + runs.length + (g.flags.arena_best ? " · 最高 " + g.flags.arena_best + " 波" : ""), art: W.HubArt.portal, scale: 0.72,
         go: function () { g.mode = "challenge"; g.cursor = 0; } },
-      { name: "同火石", lore: "映着别处的火", info: N.lan ? "局域网联机" : "需用联机方式启动", art: W.HubArt.netstone,
-        go: function () { W.Modes.netlobby.open(g); } }
+      { name: "同火石", lore: "映着别处的火", info: N.lan ? "联机 · 决斗" : "需用联机方式启动", art: W.HubArt.netstone,
+        go: function () { W.Modes.netlobby.open(g); } },
+      { name: "灯灵窝", lore: "末灯余温孵出来的", info: g.player.pet ? W.Pets.def(g.player.pet).name + " 跟随中" : "还没有灯灵", art: W.HubArt.nest,
+        go: function () { g.mode = "pets"; g.cursor = 0; } },
+      { name: "修缮台", lore: "一点点把家搭回来", info: "残芯 " + g.player.wicks, art: W.HubArt.bench,
+        go: function () { g.mode = "build"; g.cursor = 0; } }
     ];
   }
 
@@ -75,7 +79,7 @@
       text(ctx, "崖上最后一盏灯。火还没灭", 640, 142, "400 17px " + SERIF, SOFT, "center");
       text(ctx, G.HEROES.filter(function (h) { return h.id === p.id; })[0].name + "  Lv." + p.level + "    龙魂 " + p.souls, 640, 172, "400 16px " + SANS, "#8a7c64", "center");
       list.forEach(function (c, i) {
-        var x = 64 + i * 234, y = 208, w = 218, h = 372, on = i === g.cursor;
+        var x = 40 + i * 172, y = 208, w = 164, h = 372, on = i === g.cursor;
         panel(ctx, x, y, w, h);
         if (on) {
           ctx.strokeStyle = LIT;
@@ -86,12 +90,12 @@
         ctx.beginPath();
         ctx.rect(x + 6, y + 6, w - 12, 200);
         ctx.clip();
-        var k = c.scale || 1.1;
+        var k = (c.scale || 1) * 0.88;
         ctx.translate(x + w / 2, y + 192);
         ctx.scale(k, k);
         c.art(ctx, 0, 0, t);
         ctx.restore();
-        text(ctx, c.name, x + w / 2, y + 246, "600 25px " + SERIF, on ? LIT : "#c8b89a", "center");
+        text(ctx, c.name, x + w / 2, y + 246, "600 24px " + SERIF, on ? LIT : "#c8b89a", "center");
         text(ctx, c.lore, x + w / 2, y + 278, "400 15px " + SERIF, "#8a7c64", "center");
         text(ctx, c.info, x + w / 2, y + 322, "400 15px " + SANS, c.hot ? "#e3b23c" : SOFT, "center");
       });
@@ -155,9 +159,10 @@
     draw: function (ctx, g) {
       var r = g.result;
       fade(ctx, 0.72);
-      text(ctx, r.endless ? "竞技场结束" : r.win ? "挑战完成" : "倒在裂隙里", 640, 270, "600 44px " + SERIF, r.win || r.endless ? LIT : "#c86a5a", "center");
-      text(ctx, r.name + "    " + (r.endless ? "撑过 " + r.floor + " 波    最高 " + Math.max(r.best, r.floor) : "到达第 " + r.floor + " 层"), 640, 326, "400 20px " + SERIF, "#c8b89a", "center");
-      if (r.souls) text(ctx, "获得 " + r.souls + " 龙魂", 640, 368, "600 22px " + SERIF, "#e3b23c", "center");
+      text(ctx, r.duel ? (r.win ? "决斗胜利" : "决斗落败") : r.endless ? "竞技场结束" : r.win ? "挑战完成" : "倒在裂隙里", 640, 270, "600 44px " + SERIF, r.win || r.endless ? LIT : "#c86a5a", "center");
+      text(ctx, r.name + "    " + (r.duel ? "比分 " + r.me + " : " + r.them + "    累计胜场 " + r.wins : r.endless ? "撑过 " + r.floor + " 波    最高 " + Math.max(r.best, r.floor) : "到达第 " + r.floor + " 层"), 640, 326, "400 20px " + SERIF, "#c8b89a", "center");
+      if (r.souls || r.wicks) text(ctx, "获得 " + [r.souls ? r.souls + " 龙魂" : "", r.wicks ? r.wicks + " 残芯" : ""].join("  ").trim(), 640, 368, "600 22px " + SERIF, "#e3b23c", "center");
+      else if (r.capped) text(ctx, "今天的彩头已经领完了", 640, 368, "400 20px " + SERIF, SOFT, "center");
       text(ctx, K.key("interact") + " 返回", 640, 440, "400 18px " + SANS, SOFT, "center");
     }
   };

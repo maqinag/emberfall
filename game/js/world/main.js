@@ -43,7 +43,7 @@
     var pl = this.player;
     this.save = {
       hero: pl.id, fire: this.fire, souls: pl.souls, level: pl.level, up: pl.up, abilities: pl.abilities,
-      relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents, bonusPts: pl.bonusPts,
+      relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents, bonusPts: pl.bonusPts, pets: pl.pets, pet: pl.pet, wicks: pl.wicks, build: pl.build,
       weapons: pl.weapons, wlevels: pl.wlevels, equipped: pl.weaponId,
       flags: this.flags, visited: this.visited, stain: this.stain || null, savedAt: Date.now()
     };
@@ -148,6 +148,8 @@
     W.Mechs.update(this, dt);
     W.Encounter.update(this, dt);
     W.Run.update(this, dt);
+    W.Duel.update(this, dt);
+    W.Pets.update(this, dt);
     this.updateShots(dt);
     this.updateRocks(dt);
 
@@ -221,6 +223,10 @@
             if (s.chill) e.chillT = s.chill;
             if (!s.pierce) gone = true;
           }
+        }
+        if (this.duel && !s.landed && W.Duel.hit(this, box, s.dmg, s.vx > 0 ? 1 : -1, !!s.heavy)) {
+          s.landed = true;
+          if (!s.pierce) gone = true;
         }
       } else if (this.ghost && !this.ghost.downed && P.overlap(this.ghost.x - pl.w / 2, this.ghost.y - pl.h, pl.w, pl.h, box)) {
         this.ghost.takeHit(s.dmg, s.x, this, s.src);
@@ -431,6 +437,7 @@
     var pl = this.player;
     if (pl.iframe <= 0 || pl.rollT > 0 || pl.execT > 0 || Math.floor(t * 18) % 2 === 0) G.Art.drawHero(ctx, pl, t);
     W.Props.charge(ctx, pl, t);
+    W.Pets.draw(ctx, pl, t);
     W.Net.draw(ctx, this, t);
     this.shots.forEach(function (q) { W.Props.shot(ctx, q); });
     W.Feel.draw(ctx, this);
@@ -459,6 +466,7 @@
     W.Stage.drawAir(ctx, r, cam, t);
 
     HUD.play(ctx, this);
+    W.Duel.hud(ctx, this);
     if (this.mode === "talk") HUD.talk(ctx, this);
     else if (this.mode === "rest") HUD.rest(ctx, this);
     else if (this.mode === "relics") HUD.relics(ctx, this);

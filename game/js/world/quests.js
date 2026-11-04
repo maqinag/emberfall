@@ -39,6 +39,21 @@
       giver: "board", title: "同路人", who: "委托板",
       desc: "和朋友联机打完一次副本。",
       goal: { ev: "coop", n: 1 }, reward: { souls: 800 }
+    },
+    first_pet: {
+      giver: "board", title: "认一只灯灵", who: "委托板",
+      desc: "在灯灵窝领养一只灯灵。",
+      goal: { ev: "pet", n: 1 }, reward: { souls: 300 }
+    },
+    first_duel: {
+      giver: "board", title: "石上论高下", who: "委托板",
+      desc: "在同火石赢下一场决斗。",
+      goal: { ev: "duel", n: 1 }, reward: { souls: 500 }
+    },
+    first_build: {
+      giver: "board", title: "第一根梁", who: "委托板",
+      desc: "在修缮台修好任意一处。",
+      goal: { ev: "build", n: 1 }, reward: { souls: 400 }
     }
   };
 
@@ -58,6 +73,9 @@
       if (e.ev === "read") return g.flags["read_" + e.key] ? 1 : 0;
       if (e.ev === "run") return g.flags["run_" + e.key] ? 1 : 0;
       if (e.ev === "wave") return g.flags.arena_best || 0;
+      if (e.ev === "pet") return Object.keys(g.player.pets).length ? 1 : 0;
+      if (e.ev === "duel") return g.flags.duel_wins ? 1 : 0;
+      if (e.ev === "build") return Object.keys(g.player.build).length ? 1 : 0;
       return 0;
     },
 

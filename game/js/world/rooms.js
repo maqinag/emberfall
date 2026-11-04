@@ -198,8 +198,8 @@
     glow: [[26, 5.4, 700], [12.6, 10, 240], [30.4, 10, 240], [43.4, 10, 240], [36, 10, 300]],
     objects: [{ kind: "npc", who: "atai", x: 7, y: 12, talk: "atai_camp" }, { kind: "fire", id: "camp", x: 10, y: 12 },
       { kind: "npc", who: "refugee", v: 0, x: 14, y: 12, talk: "refugee_a" }, { kind: "shop", x: 18, y: 12 }, { kind: "board", x: 22, y: 12 },
-      { kind: "npc", who: "wenqiu", x: 24, y: 12, talk: "wenqiu_camp" }, { kind: "npc", who: "refugee", v: 1, x: 31, y: 12, talk: "refugee_b" },
-      { kind: "portal", x: 36, y: 12 }, { kind: "npc", who: "refugee", v: 2, x: 42, y: 12, talk: "refugee_c" }, { kind: "netstone", x: 47, y: 12 }]
+      { kind: "npc", who: "wenqiu", x: 24, y: 12, talk: "wenqiu_camp" }, { kind: "build", x: 27.5, y: 12 }, { kind: "npc", who: "refugee", v: 1, x: 31, y: 12, talk: "refugee_b" },
+      { kind: "portal", x: 36, y: 12 }, { kind: "nest", x: 39.5, y: 12 }, { kind: "npc", who: "refugee", v: 2, x: 42, y: 12, talk: "refugee_c" }, { kind: "netstone", x: 47, y: 12 }]
   }));
   add(room("rift_a", "裂隙 · 囚道", 30, 15, 12, {}, {
     tint: "#5a5e7e", plats: [[7, 8, 5], [18, 8, 5]], torches: [[6, 6], [15, 5], [24, 6]]

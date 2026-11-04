@@ -111,6 +111,11 @@
     },
 
     host: function (g, runId) {
+      if (runId === "duel") {
+        this.send({ t: "duel", hero: this.hero });
+        W.Duel.begin(g);
+        return;
+      }
       this.send({ t: "start", id: runId, hero: this.hero });
       this.begin(g, runId);
     },
@@ -146,8 +151,8 @@
 
     leaveRun: function (g) {
       if (!g.coop) return;
-      var won = g.result && g.result.win;
-      g.coop = false; g.netGuest = false; g.ghost = null; g.netShots = []; g.netRocks = [];
+      var won = g.result && g.result.win && !g.duel;
+      g.coop = false; g.netGuest = false; g.duel = null; g.ghost = null; g.netShots = []; g.netRocks = [];
       this.close();
       if (won) W.Quests.event(g, "coop", null, 1);
     },
@@ -171,6 +176,7 @@
       g.toast = "队友断开了连接";
       g.toastT = 4;
       g.ghost = null;
+      if (g.duel && !g.duel.over) { W.Duel.end(g, true); return; }
       if (!g.run || g.run.over) return;
       if (g.netGuest) { W.Run.finish(g, false); return; }
       if (g.run.hold && this.myBoon) W.Run.advance(g);
@@ -203,6 +209,10 @@
       },
       hero: function (g, m) { this.peerHero = m.id; },
       start: function (g, m) { this.peerHero = m.hero; this.begin(g, m.id); },
+      duel: function (g, m) { this.peerHero = m.hero; W.Duel.begin(g); },
+      dhit: function (g, m) { W.Duel.struck(g, m); },
+      dparry: function (g) { W.Duel.parried(g); },
+      dlose: function (g) { W.Duel.score(g, true); },
       floor: function (g, m) {
         if (!g.run) return;
         g.mode = "play";
@@ -224,6 +234,7 @@
         Object.assign(gh, s);
         gh.x = x; gh.y = y;
         gh.shots = m.b || [];
+        gh.pet = m.pet || null;
         if (wid && wid !== gh.weaponId && gh.weapons.indexOf(wid) < 0) gh.weapons.push(wid);
         if (wid && wid !== gh.weaponId) gh.equip(wid);
       },
@@ -251,6 +262,7 @@
       kill: function (g, m) {
         var pl = g.player;
         pl.souls += Math.round(m.souls * pl.relicMul("souls"));
+        W.Pets.onKill(g);
         W.Quests.event(g, "kill", m.key, 1);
         if (m.elite) W.Quests.event(g, "elite", m.key, 1);
       }
@@ -312,7 +324,7 @@
       for (var k in pl) if (typeof pl[k] === "number" || typeof pl[k] === "boolean") s[k] = pl[k];
       s.weaponId = pl.weaponId;
       var b = g.shots.filter(function (q) { return q.owner === "hero"; }).map(function (q) { return [q.x, q.y, q.vx, q.vy, q.r, q.kind]; });
-      this.send({ t: "p", s: s, b: b });
+      this.send({ t: "p", s: s, b: b, pet: pl.pet });
     },
 
     tick: function (g, dt) {
@@ -323,7 +335,7 @@
         var far = Math.abs(gh.tx - gh.x) > 240;
         gh.x = far ? gh.tx : U.lerp(gh.x, gh.tx, Math.min(1, dt * 16));
         gh.y = far ? gh.ty : U.lerp(gh.y, gh.ty, Math.min(1, dt * 16));
-        if (gh.downed && !pl.downed && Math.abs(gh.x - pl.x) < REVIVE_RANGE && Math.abs(gh.y - pl.y) < 90) {
+        if (!g.duel && gh.downed && !pl.downed && Math.abs(gh.x - pl.x) < REVIVE_RANGE && Math.abs(gh.y - pl.y) < 90) {
           this.reviveT += dt;
           if (this.reviveT >= REVIVE_TIME) { this.reviveT = 0; gh.downed = false; this.send({ t: "revive" }); }
         } else this.reviveT = 0;
@@ -340,7 +352,7 @@
       if (this.sendT > 0) return;
       this.sendT = SEND_GAP;
       this.playerState(g);
-      if (!g.netGuest) this.snapshot(g);
+      if (!g.netGuest && !g.duel) this.snapshot(g);
     },
 
     draw: function (ctx, g, t) {
@@ -352,6 +364,7 @@
       var gh = g.ghost;
       if (!gh) return;
       G.Art.drawHero(ctx, gh, t);
+      W.Pets.draw(ctx, gh, t);
       gh.shots.forEach(function (q) { W.Props.shot(ctx, { x: q[0], y: q[1], vx: q[2], vy: q[3], r: q[4], kind: q[5], owner: "hero" }); });
       var top = gh.y - gh.h - 18;
       ctx.fillStyle = "rgba(6,4,10,0.7)";

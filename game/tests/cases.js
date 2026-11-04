@@ -815,6 +815,8 @@
   g.mode = "hub"; g.cursor = 4; press("interact"); tick(1);
   check("总览能进同火石", g.mode === "netlobby", g.mode);
   press("pause"); tick(1);
+  g.mode = "hub"; g.cursor = 5; press("interact"); tick(1);
+  check("总览能进灯灵窝", g.mode === "pets", g.mode);
   g.mode = "hub"; press("map"); tick(1);
   check("再按 M 关闭总览", g.mode === "play", g.mode);
   check("营地进入传送列表", W.Camp.fires(g).some(function (f) { return f.room === "camp"; }), "");
@@ -963,6 +965,50 @@
   var reSave = JSON.parse(localStorage.getItem("emberfall.rpg.v1"));
   check("任务进度进存档", reSave.flags.q_deep_walk && reSave.flags.q_deep_walk.done, "");
 
+  /* ---------- 灯灵 ---------- */
+  var PT = W.Pets;
+  p = arena("vanguard", "camp", [39, 12]); p.x = 39.5 * T; g.foes = []; tick(1);
+  check("灯灵窝可交互", g.nearObject() && g.nearObject().kind === "nest", g.prompt);
+  press("interact"); tick(2);
+  check("打开灯灵窝", g.mode === "pets", g.mode);
+  W.Modes.pets.draw(document.createElement("canvas").getContext("2d"), g);
+  p.souls = 100; g.cursor = 0; press("interact"); tick(2);
+  check("钱不够领养不了", !p.pets.fox && p.souls === 100, p.souls);
+  p.souls = 5000; press("interact"); tick(2);
+  check("领养后自动跟随", p.pets.fox === 1 && p.pet === "fox" && p.souls === 4400, p.pet);
+  press("interact"); tick(2);
+  check("再按收回灯灵", p.pet === null, p.pet);
+  press("interact"); tick(2);
+  check("再按放出灯灵", p.pet === "fox", p.pet);
+  press("skill"); tick(2);
+  check("升级扣钱", p.pets.fox === 2 && p.souls === 3900, p.souls);
+  press("skill"); tick(2); press("skill"); tick(2);
+  check("满级不再扣钱", p.pets.fox === 3 && PT.cost(p, "fox") === 0 && p.souls === 1900, p.souls);
+  g.mode = "play";
+  g.writeSave();
+  var petSave = new W.Player("vanguard", JSON.parse(localStorage.getItem("emberfall.rpg.v1")));
+  check("灯灵进存档", petSave.pet === "fox" && petSave.pets.fox === 3, petSave.pet);
+
+  p = arena("vanguard"); p.pets = { fox: 2 }; p.pet = "fox"; p.iframe = 99; e = foeAt("scaleguard", 150);
+  tick(10);
+  check("烬狐自动咬人", e.hp < e.maxHp, e.hp);
+  var bit = e.hp; tick(30);
+  check("烬狐有冷却", e.hp === bit, e.hp);
+  e.x = p.x + 900; p.petS.cd = 0; bit = e.hp; tick(5);
+  check("烬狐不追远处的敌人", e.hp === bit, e.hp);
+  for (i = 0; i < 80; i++) tick();
+  check("灯灵跟在主人身边", Math.abs(p.petS.x - p.x) < 90, p.petS.x - p.x);
+
+  p = arena("vanguard"); p.pets = { moth: 3 }; p.pet = "moth"; p.hp = 100;
+  foeAt("rat", 900).damage(9e9, 1, g);
+  check("灯蛾击杀回血", Math.abs(p.hp - (100 + p.maxHp * 0.04)) < 0.01, p.hp);
+
+  p = arena("vanguard"); p.pets = { turtle: 1 }; p.pet = "turtle"; e = foeAt("wolf", 60);
+  hpBefore = p.hp; p.takeHit(40, e.x, g, e);
+  check("石龟挡下一击", p.hp === hpBefore && p.petS.cd === 25, p.hp);
+  p.iframe = 0; p.takeHit(40, e.x, g, e);
+  check("石龟冷却中不再挡", p.hp === hpBefore - 40, p.hp);
+
   /* ---------- 打击反馈 ---------- */
   p = arena("vanguard"); p.flip = 1; e = foeAt("scaleguard", 60);
   press("attack");
@@ -986,6 +1032,57 @@
   g.fire = { room: "gate", at: [4, 12] };
   g.enter("hall", [20, 12]);
   check("击杀记录保留：已死的怪不刷", g.foes.length === W.ROOMS.hall.foes.length - 1, g.foes.length);
+
+  /* ---------- 修缮营地 ---------- */
+  var BD = W.Build;
+  p = arena("vanguard", "camp", [27, 12]); p.x = 27.5 * T; g.foes = []; tick(1);
+  check("修缮台可交互", g.nearObject() && g.nearObject().kind === "build", g.prompt);
+  press("interact"); tick(2);
+  check("打开修缮台", g.mode === "build", g.mode);
+  W.Modes.build.draw(document.createElement("canvas").getContext("2d"), g);
+  p.souls = 5000; p.wicks = 1; g.cursor = 0; press("interact"); tick(2);
+  check("残芯不够修不了", !p.build.forge && p.souls === 5000 && p.wicks === 1, p.wicks);
+  p.souls = 100; p.wicks = 9; press("interact"); tick(2);
+  check("龙魂不够修不了", !p.build.forge && p.wicks === 9, p.souls);
+  var atk0 = p.atk; p.souls = 9000; p.wicks = 20; press("interact"); tick(2);
+  check("修铁砧扣料涨攻击", p.build.forge === 1 && p.wicks === 18 && p.souls === 8200 && p.atk > atk0, p.atk);
+  var fl0 = p.flaskMax; BD.raise(g, "still");
+  check("药炉加药瓶上限并补满", p.flaskMax === fl0 + 1 && p.flasks === p.flaskMax, p.flaskMax);
+  BD.raise(g, "forge"); BD.raise(g, "forge");
+  check("修到顶后不再扣料", !BD.raise(g, "forge") && p.build.forge === 3 && BD.next(p, "forge") === null, p.wicks);
+  var buildSave = JSON.parse(localStorage.getItem("emberfall.rpg.v1"));
+  check("修缮进度和残芯进存档", buildSave.build.forge === 3 && buildSave.wicks === p.wicks, buildSave.wicks);
+
+  p = arena("vanguard"); p.build = { watch: 2 };
+  g.run = { id: "corridor1", def: W.TUNE.RUNS.corridor1, floor: 4 };
+  W.Run.finish(g, true);
+  check("副本结算发残芯，望火台加龙魂", g.result.wicks === 2 && g.result.souls === 1040 && p.wicks === 2, g.result.souls);
+  W.Modes.runend.draw(document.createElement("canvas").getContext("2d"), g);
+  p = arena("vanguard"); g.run = { id: "corridor1", def: W.TUNE.RUNS.corridor1, floor: 2 };
+  W.Run.finish(g, false);
+  check("失败不发残芯", g.result.wicks === 0 && p.wicks === 0, g.result.wicks);
+  p = arena("vanguard"); g.run = { id: "arena", def: W.TUNE.RUNS.arena, floor: 12 };
+  W.Run.finish(g, false);
+  check("竞技场每 5 波一个残芯", g.result.wicks === 2, g.result.wicks);
+  g.run = null;
+
+  /* ---------- 决斗彩头 ---------- */
+  p = arena("vanguard"); g.flags.duel_day = null;
+  var paid = [0, 1, 2, 3].map(function () {
+    g.duel = { round: 1, me: 2, them: 0, count: 0, over: false };
+    W.Duel.end(g, true);
+    return g.result.souls;
+  });
+  check("决斗彩头每天 3 次，第 4 次不发", paid.join() === "300,300,300,0" && g.result.capped && p.wicks === 3, paid.join());
+  check("没彩头也记胜场", g.flags.duel_wins >= 4, g.flags.duel_wins);
+  g.flags.duel_day = "昨天"; g.duel = { round: 1, me: 2, them: 0, count: 0, over: false };
+  W.Duel.end(g, true);
+  check("隔天彩头恢复", g.result.souls === 300, g.result.souls);
+  g.duel = { round: 1, me: 0, them: 2, count: 0, over: false }; W.Duel.end(g, false);
+  check("输家没有彩头也不算领完", g.result.souls === 0 && !g.result.capped, g.result.capped);
+  g.duel = { round: 2, me: 1, them: 1, count: 0, over: false }; W.Duel.nextRound(g);
+  check("局数从比分算，同时倒下不跳号", g.duel.round === 3, g.duel.round);
+  g.duel = null;
 
   CB.feint = savedFeint; CB.unblockElite = savedUnblock;
   try { localStorage.removeItem("emberfall.rpg.v1"); } catch (err) { results.push({ name: "storage", pass: false, info: err.message }); }

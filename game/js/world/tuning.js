@@ -119,11 +119,26 @@
       ashlord: { def: "ashlord", name: "灰烬领主", hp: 2100, dmg: 62, speed: 92, souls: 1200, w: 130, h: 210, scale: 0.62, poiseMax: 760 }
     },
     COOP_SCALE: 1.6,
+    DUEL: { hp: 600, base: 34, reward: 300, wicks: 1, daily: 3 },
+    ARENA_WICK_WAVES: 5,
+    BUILD: {
+      forge: { name: "铁砧", desc: "每级攻击 +4%", line: "刀口终于有人磨了", site: 15.9, atk: 0.04,
+        tiers: [{ wicks: 2, souls: 800 }, { wicks: 4, souls: 1600 }, { wicks: 6, souls: 3000 }] },
+      still: { name: "药炉", desc: "每级药瓶 +1", line: "炉子一开，帐篷里暖了些", site: 20, flasks: 1,
+        tiers: [{ wicks: 3, souls: 1000 }, { wicks: 6, souls: 2500 }] },
+      watch: { name: "望火台", desc: "每级副本龙魂 +15%", line: "从上面能看见裂隙里的火", site: 44.6, souls: 0.15,
+        tiers: [{ wicks: 2, souls: 600 }, { wicks: 5, souls: 2000 }] }
+    },
+    PETS: {
+      fox: { name: "烬狐", desc: "自动扑咬身边的敌人", cost: 600, skill: "bite", gap: 2.5, mul: [0.35, 0.5, 0.7] },
+      moth: { name: "灯蛾", desc: "每次击杀回复少量生命", cost: 600, fly: true, skill: "heal", heal: [0.02, 0.03, 0.04] },
+      turtle: { name: "石龟", desc: "定时替你挡下一次伤害", cost: 900, skill: "guard", gap: [25, 20, 15] }
+    },
     RUNS: {
-      corridor1: { kind: "tower", name: "余烬回廊 · 浅层", desc: "4 层，尽头是断誓者的残影", floors: 4, boss: "oath", scale: 1, pool: 0, reward: { souls: 800 } },
-      corridor2: { kind: "tower", name: "余烬回廊 · 深层", desc: "6 层，尽头是灰烬领主的残影", floors: 6, boss: "ashlord", scale: 1.5, pool: 2, reward: { souls: 2500 }, needs: "run_corridor1" },
+      corridor1: { kind: "tower", name: "余烬回廊 · 浅层", desc: "4 层，尽头是断誓者的残影", floors: 4, boss: "oath", scale: 1, pool: 0, reward: { souls: 800, wicks: 2 } },
+      corridor2: { kind: "tower", name: "余烬回廊 · 深层", desc: "6 层，尽头是灰烬领主的残影", floors: 6, boss: "ashlord", scale: 1.5, pool: 2, reward: { souls: 2500, wicks: 4 }, needs: "run_corridor1" },
       arena: { kind: "endless", name: "燃烬竞技场", desc: "一波接一波，每 3 波选一次祝福", scale: 1.1, pool: 0 },
-      rush: { kind: "rush", name: "Boss 连战", desc: "连续击败两位首领", stages: ["oath", "ashlord"], scale: 1.25, reward: { souls: 2000 }, needs: "run_corridor1" }
+      rush: { kind: "rush", name: "Boss 连战", desc: "连续击败两位首领", stages: ["oath", "ashlord"], scale: 1.25, reward: { souls: 2000, wicks: 5 }, needs: "run_corridor1" }
     },
     BOONS: [
       { name: "烈焰", desc: "攻击 +18%", atk: 1.18 },

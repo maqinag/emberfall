@@ -304,7 +304,7 @@
 
   /* ---------- 末灯营地：活动的部分 ---------- */
 
-  var SIGNS = { shop: "灰商", board: "委托板", portal: "裂隙", netstone: "同火石", fire: "篝火" };
+  var SIGNS = { shop: "灰商", board: "委托板", portal: "裂隙", netstone: "同火石", fire: "篝火", nest: "灯灵窝", build: "修缮台" };
 
   W.HubArt.scene = function (ctx, g, t) {
     var T = W.T, fl = g.room.floor * T, cx = 26 * T, fy = LAMP_TOP - 9;
@@ -328,6 +328,7 @@
       ctx.lineWidth = 1.6;
       ctx.strokeRect(x - 5 + sway, y - 8, 10, 15);
     });
+    W.Build.scene(ctx, g, t);
     var pl = g.player;
     ctx.textAlign = "center";
     ctx.font = "600 15px serif";
