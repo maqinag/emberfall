@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 100" width="800" height="800">
+<!-- 幼龙 · 手绘立绘 -->
+<defs><filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9544a"/><stop offset="1" stop-color="#6b2a26"/></linearGradient><linearGradient id="wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f3c36"/><stop offset="1" stop-color="#3f1616"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#ffcf6e" stop-opacity="0.9"/><stop offset="1" stop-color="#ffcf6e" stop-opacity="0"/></radialGradient></defs>
+<g filter="url(#rough)" stroke="#120a0c" stroke-width="0.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-4,-36 C-12,-54 -26,-66 -42,-66 C-38,-60 -38,-56 -40,-50 C-35,-52 -33,-50 -33,-44 C-28,-47 -24,-44 -24,-38 C-18,-40 -12,-36 -10,-32 Z" fill="url(#wing)"/>
+<path d="M-6,-36 L-40,-50 M-6,-36 L-33,-44 M-6,-36 L-24,-38" fill="none" stroke="#2a0d0e" stroke-width="0.6"/>
+</g>
+</svg>

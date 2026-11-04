@@ -4,7 +4,7 @@ import math
 import os
 import random
 
-from gen_monsters import INK, clipped, doc, fur, mix, tufts
+from gen_monsters import INK, clipped, cut, doc, fur, mix, tufts
 
 OUT = os.path.dirname(os.path.abspath(__file__))
 
@@ -56,31 +56,42 @@ def hound(seed, title, top, low, hot, core, char):
     coat = shade(low, top)
     back = lambda x, y: math.pi + 0.1
     p = [f'<g filter="url(#rough)" {INK}>']
+    p.append(cut("legFH"))
     p.append(f'<g transform="translate(-6,-.5)"><path d="{hind}" fill="{mix(low, "#000000", .45)}"/></g>')
+    p.append(cut("legFF"))
     p.append(f'<g transform="translate(7,-.5)"><path d="{front}" fill="{mix(low, "#000000", .45)}"/></g>')
     for name, d, box, n in (("t", tail, (-42, -50, -22, -30), 40), ("b", body, (-27, -44, 24, -20), 330),
                             ("h", hind, (-26, -35, -8, 0), 100), ("f", front, (7, -31, 20, 0), 70)):
+        p.append(cut({"t": "tail", "b": "body", "h": "legNH", "f": "legNF"}[name]))
         p.append(f'<path d="{d}" fill="url(#coat)"/>')
         p.append(clipped("c" + name, d, fur(rng, box, n, back, 1.7, coat, 0.28, 0.7)))
+        if name == "h":
+            p.append(vein("M-19,-22 L-18,-13 L-14,-6", hot, 0.7))
+        if name == "f":
+            p.append(vein("M11,-22 L12,-12 L14,-5", hot, 0.7))
+    p.append(cut("jaw"))
     p.append(f'<path d="{jaw}" fill="{low}"/>')
     p.append(f'<path d="M24.6,-35.4 L39.8,-38 L38.2,-33.6 L24.6,-34.4 Z" fill="{mix(hot, "#300808", .6)}" stroke="none"/>')
+    p.append(cut("head"))
     p.append(f'<path d="{head}" fill="url(#coat)"/>')
     p.append(clipped("cd", head, fur(rng, (15, -49, 42, -33), 80, back, 1.2, coat, 0.24, 0.7)))
     p.append(f'<path d="M18,-45.6 L15,-54 L24,-47.6 Z" fill="url(#coat)"/></g>')
+    p.append(cut("back"))
     for d in ("M-20,-34 L-13,-30 L-9,-35 L-2,-31 L3,-37 L10,-33 L16,-37",
-              "M-17,-26 L-12,-30 M-2,-31 L-1,-26 L5,-28 M10,-33 L12,-26",
-              "M11,-22 L12,-12 L14,-5", "M-19,-22 L-18,-13 L-14,-6"):
+              "M-17,-26 L-12,-30 M-2,-31 L-1,-26 L5,-28 M10,-33 L12,-26"):
         p.append(vein(d, hot, 0.7))
     if char:
         for _ in range(26):
             x, y = rng.uniform(-24, 30), rng.uniform(-46, -24)
             p.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rng.uniform(.18, .5):.2f}" fill="{hot}"/>')
+    p.append(cut("face"))
     p.append(f'<g {INK}>')
     for tx, ty, h in ((37.6, -37.6, 2.4), (34.2, -37, 1.8), (30.6, -36, 1.4)):
         p.append(f'<path d="M{tx - .7},{ty} L{tx},{ty + h} L{tx + .7},{ty} Z" fill="#f1e9d6" stroke-width="0.2"/>')
     p.append('<ellipse cx="41" cy="-39.6" rx="1.3" ry="1" fill="#0b0a0d"/></g>')
     p.append(eye(30, -43.4, 1.3, core))
     p.append('<path d="M26.4,-45.8 L32.6,-43.6" stroke="#0c0d11" stroke-width="0.9" stroke-linecap="round"/>')
+    p.append(cut("rim"))
     p.append(rim("M-24,-37 C-12,-43 4,-44 14,-41.6"))
     return doc(title, grad("coat", top, low) + glowdef(core), "\n".join(p))
 
@@ -107,19 +118,20 @@ def spider(seed, title, hi, lo, mark, core, frost):
         return s
 
     p = ['<g fill="none" stroke-linecap="round" filter="url(#rough)">']
-    for spec in legs["far"]:
+    for i, spec in enumerate(legs["far"]):
+        p.append(cut(f"lf{i}"))
         p.append(f'<g stroke="#0b090d">{leg(*spec, "#0b090d", 3.2)}</g>')
         p.append(leg(*spec, mix(lo, "#000000", .35), 2.4))
-    for spec in legs["near"]:
+    for i, spec in enumerate(legs["near"]):
+        p.append(cut(f"ln{i}"))
+        if not frost:
+            p.append(tufts(rng, [spec[1], spec[2]], 10, 1.5, -0.6, mix(hi, "#000000", .3), 0.3))
         p.append(leg(*spec, "#0b090d", 3.6))
         p.append(leg(*spec, lo, 2.8))
         (ax, ay), (bx, by), _ = spec
         p.append(rim(f"M{ax},{ay - 1} L{bx},{by - 1}", mix(hi, "#ffffff", .25), 0.5, 0.65))
     p.append("</g>")
-    if not frost:
-        for spec in legs["near"]:
-            _, k, f = spec
-            p.append(tufts(rng, [k, f], 10, 1.5, -0.6, mix(hi, "#000000", .3), 0.3))
+    p.append(cut("body"))
     p.append(f'<g filter="url(#rough)" {INK}><path d="{abdomen}" fill="url(#coat)"/>')
     body = fur(rng, (-36, -42, -1, -7), 240, lambda x, y: math.pi + .3, 1.6, shade(lo, hi), 0.28, 0.75)
     body += (f'<path d="M-16,-36 L-11,-27 L-16,-14 L-22,-27 Z" fill="{mark}" opacity="0.9"/>'
@@ -140,6 +152,13 @@ def spider(seed, title, hi, lo, mark, core, frost):
 
 def colossus(seed, title, hi, lo, hot, core, wood):
     rng = random.Random(seed)
+
+    def moss(x, y, r):
+        blob = "".join(f'<circle cx="{x + rng.uniform(-r, r):.1f}" cy="{y + rng.uniform(-r * .5, r * .5):.1f}" '
+                       f'r="{rng.uniform(1.2, 2.8):.1f}" fill="{rng.choice(["#6f9a48", "#4e7a3a", "#8fb56a"])}"/>'
+                       for _ in range(9))
+        return f'<g filter="url(#rough)">{blob}</g>'
+
     parts = {
         "b": ("M-22,-72 L-32,-66 L-35,-44 L-30,-30 L-36,-22 L-30,-12 L-18,-14 L-15,-26 L-20,-36 L-17,-62 Z", True),
         "l1": ("M-14,-30 L-3,-30 L-2,-4 L3,0 L-17,0 L-15,-4 Z", True),
@@ -156,25 +175,32 @@ def colossus(seed, title, hi, lo, hot, core, wood):
                  '<path d="M-14,-74 C-18,-84 -24,-88 -30,-94 M-20,-82 L-30,-82"/><path d="M15,-74 C20,-84 24,-90 31,-95 M22,-84 L32,-84"/></g>')
     p.append(f'<g filter="url(#rough)" {INK}>')
     for k, (d, dark) in parts.items():
+        p.append(cut({"b": "armF", "l1": "legF", "l2": "legN", "t": "body", "h": "head", "f": "armN"}[k]))
         fill = f'{mix(lo, "#000000", .3)}' if dark else "url(#coat)"
         p.append(f'<path d="{d}" fill="{fill}"/>')
         n = 220 if k == "t" else 90
         p.append(clipped("c" + k, d, fur(rng, (-37, -90, 38, 0), n * 2, tex, 3.2 if wood else 2.0, coat, 0.34, 0.65)))
+        if wood:
+            for x, y, r in {"b": ((-29, -60, 5),), "f": ((29, -60, 5),), "l1": ((-8, -30, 5),), "l2": ((9, -29, 5),)}.get(k, ()):
+                p.append(moss(x, y, r))
+        if not wood and k == "f":
+            p.append(vein("M27,-66 L24,-54 L30,-44", hot, 0.9) + vein("M26,-28 L28,-20", hot, 0.9))
+        if not wood and k == "b":
+            p.append(vein("M-28,-62 L-26,-50 L-31,-40", hot, 0.9))
     p.append("</g>")
+    p.append(cut("detail"))
     if wood:
-        for x, y, r in ((-13, -72, 7), (15, -71, 6), (-29, -60, 5), (29, -60, 5), (4, -82, 5), (-8, -30, 5), (9, -29, 5)):
-            blob = "".join(f'<circle cx="{x + rng.uniform(-r, r):.1f}" cy="{y + rng.uniform(-r * .5, r * .5):.1f}" '
-                           f'r="{rng.uniform(1.2, 2.8):.1f}" fill="{rng.choice(["#6f9a48", "#4e7a3a", "#8fb56a"])}"/>'
-                           for _ in range(9))
-            p.append(f'<g filter="url(#rough)">{blob}</g>')
+        for x, y, r in ((-13, -72, 7), (15, -71, 6), (4, -82, 5)):
+            p.append(moss(x, y, r))
         p.append(vein("M1,-68 C4,-60 -1,-52 2,-42", hot, 0.8))
     else:
-        for d in ("M-8,-74 L-3,-62 L-9,-54 L-2,-44 L-6,-30", "M12,-74 L6,-64 L13,-54 L7,-42 L11,-30", "M-3,-62 L6,-64",
-                  "M27,-66 L24,-54 L30,-44", "M26,-28 L28,-20", "M-28,-62 L-26,-50 L-31,-40"):
+        for d in ("M-8,-74 L-3,-62 L-9,-54 L-2,-44 L-6,-30", "M12,-74 L6,-64 L13,-54 L7,-42 L11,-30", "M-3,-62 L6,-64"):
             p.append(vein(d, hot, 0.9))
         p.append(f'<circle cx="3" cy="-55" r="11" fill="url(#eyeglow)"/>')
+    p.append(cut("face"))
     p.append(f'<path d="M0,-80 L9,-79" stroke="#0b0809" stroke-width="3.4" stroke-linecap="round"/>')
     p.append(eye(2, -80, 1.2, core) + eye(8.4, -79.6, 1.1, core))
+    p.append(cut("rim"))
     p.append(rim("M-20,-70 L-8,-76 L12,-76", "#ffc896", 0.6))
     return doc(title, grad("coat", hi, lo) + glowdef(hot if not wood else core), "\n".join(p))
 
@@ -203,23 +229,25 @@ def imp():
     wing = "M-8,-50 C-20,-66 -32,-64 -38,-54 L-31,-52 L-30,-44 L-23,-47 L-20,-39 L-14,-43 Z"
     torso = "M-9,-50 C-5,-55 7,-55 10,-50 L9,-34 C7,-30 -5,-30 -8,-34 Z"
     p = [f'<g filter="url(#rough)" {INK}>',
-         f'<path d="{wing}" fill="#5a1a14"/><path d="M-8,-50 L-31,-52 M-9,-48 L-23,-47 M-9,-46 L-14,-43" fill="none" stroke="#2a0b08" stroke-width="0.5"/>',
-         '<path d="M-6,-32 C-18,-30 -26,-22 -29,-12 L-33,-13 L-29,-6 L-23,-11 L-26,-12 C-22,-20 -15,-26 -4,-28 Z" fill="#7d2b1c"/>',
-         '<path d="M-6,-32 L-11,-20 L-5,-13 L-9,-2 L-13,0 L-2,0 L0,-12 L-2,-20 L1,-31 Z" fill="#4a1810"/>',
-         '<path d="M0,-32 L-2,-20 L6,-13 L3,-2 L0,0 L12,0 L10,-3 L12,-14 L7,-21 L8,-31 Z" fill="url(#coat)"/>',
-         '<path d="M-7,-35 L8,-35 L9,-27 L1,-25 L-7,-27 Z" fill="#6a4023"/>',
+         cut("wingN"), f'<path d="{wing}" fill="#5a1a14"/><path d="M-8,-50 L-31,-52 M-9,-48 L-23,-47 M-9,-46 L-14,-43" fill="none" stroke="#2a0b08" stroke-width="0.5"/>',
+         cut("tail"), '<path d="M-6,-32 C-18,-30 -26,-22 -29,-12 L-33,-13 L-29,-6 L-23,-11 L-26,-12 C-22,-20 -15,-26 -4,-28 Z" fill="#7d2b1c"/>',
+         cut("legF"), '<path d="M-6,-32 L-11,-20 L-5,-13 L-9,-2 L-13,0 L-2,0 L0,-12 L-2,-20 L1,-31 Z" fill="#4a1810"/>',
+         cut("legN"), '<path d="M0,-32 L-2,-20 L6,-13 L3,-2 L0,0 L12,0 L10,-3 L12,-14 L7,-21 L8,-31 Z" fill="url(#coat)"/>',
+         cut("body"), '<path d="M-7,-35 L8,-35 L9,-27 L1,-25 L-7,-27 Z" fill="#6a4023"/>',
          f'<path d="{torso}" fill="url(#coat)"/>']
     p.append(clipped("ct", torso, fur(rng, (-10, -55, 11, -30), 80, lambda x, y: 1.6, 1.2, coat, .24, .55)
                      + '<path d="M1,-52 L1,-37 M-5,-44 C-2,-42 4,-42 7,-44 M-5,-40 C-2,-38 4,-38 7,-40" fill="none" stroke="#4a140c" stroke-width="0.5"/>'))
-    p += ['<path d="M-7,-51 L-14,-42 L-13,-32 L-9,-33 L-9,-41 L-3,-47 Z" fill="#7d2b1c"/>',
-          '<path d="M7,-51 L16,-46 L24,-46 L25,-42 L14,-41 L5,-46 Z" fill="url(#coat)"/>',
-          '<path d="M-7,-58 C-7,-68 11,-70 14,-60 L21,-57 L15,-53 C11,-49 -3,-49 -7,-58 Z" fill="url(#coat)"/>',
+    p += [cut("armF"), '<path d="M-7,-51 L-14,-42 L-13,-32 L-9,-33 L-9,-41 L-3,-47 Z" fill="#7d2b1c"/>',
+          cut("armN"), '<path d="M7,-51 L16,-46 L24,-46 L25,-42 L14,-41 L5,-46 Z" fill="url(#coat)"/>',
+          cut("head"), '<path d="M-7,-58 C-7,-68 11,-70 14,-60 L21,-57 L15,-53 C11,-49 -3,-49 -7,-58 Z" fill="url(#coat)"/>',
           '<path d="M-5,-64 C-9,-69 -9,-74 -6,-78 C-4,-73 -1,-69 1,-67 Z M5,-67 C6,-73 10,-76 14,-77 C13,-72 12,-68 10,-65 Z" fill="#2c1a14"/>',
           '<path d="M-7,-60 L-15,-65 L-10,-56 Z" fill="#a84a34"/></g>']
     p.append('<path d="M9,-55 C12,-53 16,-53 19,-56 L18,-54 L16,-54.8 L15,-53 L13,-54.8 L12,-53 Z" fill="#f1e9d6" stroke="#2a0b08" stroke-width="0.3"/>')
     p.append(eye(8, -60, 1.25, "#ffe08a"))
     p.append('<path d="M5,-62.6 L11,-60.6" stroke="#2a0b08" stroke-width="0.8" stroke-linecap="round"/>')
+    p.append(cut("armN2"))
     p.append('<circle cx="29" cy="-46" r="11" fill="url(#fire)"/><circle cx="29" cy="-46" r="4" fill="#ffb05e"/><circle cx="28.4" cy="-46.6" r="2" fill="#fff3c4"/>')
+    p.append(cut("face"))
     p.append(rim("M-7,-58 C-6,-67 8,-69 13,-61"))
     return doc("熔窟小鬼 · 手绘立绘", grad("coat", "#c95a3c", "#7d2b1c") + glowdef("#ffe08a")
                + '<radialGradient id="fire"><stop offset="0" stop-color="#ffb05e" stop-opacity=".95"/><stop offset="1" stop-color="#ff5a1a" stop-opacity="0"/></radialGradient>',
@@ -239,18 +267,23 @@ def salamander():
                  f'C{x + 3},{-27 - h * .6} {x + 4},{-27 - h * .3} {x + 3.4},-27 Z" fill="url(#flame)"/>')
     p.append(f'<g filter="url(#rough)" {INK}>')
     for x in (-23, 6):
+        p.append(cut("legFH" if x < 0 else "legFF"))
         p.append('<path d="' + leg.format(x=x, a=x - 3, b=x - 4, c=x - 1, d=x + 3, e=x - 7, f=x - 7) + '" fill="#4a1c0c"/>')
+    p.append(cut("body"))
     p.append(f'<path d="{body}" fill="url(#coat)"/>')
     scales = "".join(f'<path d="M{x:.1f},{y:.1f} q1.2,1.4 2.4,0" fill="none" stroke="#3a1608" stroke-width="0.35"/>'
                      for x in range(-46, 16, 3) for y in range(-29, -10, 3))
     p.append(clipped("cb", body, fur(rng, (-48, -31, 18, -9), 150, lambda x, y: 3.1, 1.5, coat, .26, .5) + scales
                      + '<path d="M-44,-5 C-30,-10 0,-9 16,-13 L16,-10 L-44,-2 Z" fill="#f0b45a" opacity="0.55"/>'))
     for x in (-14, 15):
+        p.append(cut("legNH" if x < 0 else "legNF"))
         p.append('<path d="' + leg.format(x=x, a=x + 4, b=x + 3, c=x + 6, d=x + 10, e=x - 1, f=x) + '" fill="url(#coat)"/>')
+    p.append(cut("head"))
     p.append(f'<path d="{head}" fill="url(#coat)"/>')
     p.append('<path d="M28,-20.6 L41,-20" fill="none" stroke="#2a0d05" stroke-width="0.6"/></g>')
     p.append(eye(23, -27.6, 1.3, "#fff0a0"))
     p.append('<path d="M20,-30 L26,-28" stroke="#2a0d05" stroke-width="0.9" stroke-linecap="round"/>')
+    p.append(cut("rim"))
     p.append(rim("M-20,-26 C-10,-30 6,-30 14,-26"))
     return doc("焰脊火蜥 · 手绘立绘", grad("coat", "#d9743a", "#8a3a18") + glowdef("#ffd35e")
                + grad("flame", "#ffe89a", "#ff5a1a", "#ffa63a"), "\n".join(p))
@@ -306,13 +339,17 @@ def yeti():
     for k, d, box, n, dark in (("ab", arm_b, (-38, -72, -9, -13), 110, True), ("l1", leg1, (-22, -26, 3, 0), 90, True),
                                ("l2", leg2, (0, -26, 23, 0), 90, False), ("t", torso, (-24, -82, 27, -18), 420, False),
                                ("af", arm_f, (8, -76, 38, -14), 150, False), ("h", head, (-3, -94, 28, -65), 120, False)):
+        p.append(cut({"ab": "armF", "l1": "legF", "l2": "legN", "t": "body", "af": "armN", "h": "head"}[k]))
         p.append(f'<path d="{d}" fill="{"#31404a" if dark else "url(#coat)"}"/>')
         p.append(clipped("c" + k, d, fur(rng, box, n, down, 3.4, coat, .42, .9)))
     p.append("</g>")
+    p.append(cut("back"))
     p.append(tufts(rng, [(-22, -46), (-20, -70), (-6, -80), (8, -82)], 14, 3, -2.4, "#c4d3dc", .6))
+    p.append(cut("face"))
     p.append('<path d="M8,-78 C13,-73 23,-73 26,-78 C27,-74 24,-68 17,-67 C11,-67 7,-72 8,-78 Z" fill="#26343d" stroke="#101a20" stroke-width="0.4"/>')
     p.append('<path d="M12,-70 L14,-73 L16,-70 L18,-73 L20,-70.4 C17,-68.6 14,-68.6 12,-70 Z" fill="#f1e9d6" stroke="#101a20" stroke-width="0.25"/>')
     p.append(eye(13, -76, 1.1, "#d6fbff") + eye(21, -76, 1, "#d6fbff"))
+    p.append(cut("ice"))
     for x, y, h, a in ((-16, -74, 11, -20), (-8, -80, 13, -6), (1, -82, 10, 10), (17, -91, 8, 12), (32, -68, 8, 36)):
         p.append(f'<path d="M{x - 2.6},{y + 2} L{x},{y - h} L{x + 2.6},{y + 2} Z" transform="rotate({a} {x} {y})" '
                  'fill="url(#ice)" stroke="#20384c" stroke-width="0.35"/>')
@@ -328,7 +365,7 @@ def drake(seed, title, hi, lo, accent, core, armored):
     tail = "M-8,-34 C-20,-34 -34,-26 -46,-12 C-34,-18 -22,-22 -6,-24 Z"
     torso = "M-10,-62 C-4,-68 8,-68 12,-61 L10,-42 L9,-30 L-9,-30 L-11,-42 Z"
     head = "M-4,-68 C-2,-77 8,-79 13,-74 L25,-69 C26,-67 25,-65 23,-65 L13,-63 C7,-60 -2,-61 -4,-68 Z"
-    p = []
+    p = [cut("wep")]
     if armored:
         p.append(f'<g {INK} transform="translate(8 0)"><path d="M22,-90 L22,-18" stroke="#4a2c18" stroke-width="2.2"/>'
                  '<path d="M22,-86 C31,-90 37,-80 35,-66 C31,-71 27,-73 22,-72 Z" fill="url(#steel)"/>'
@@ -337,10 +374,14 @@ def drake(seed, title, hi, lo, accent, core, armored):
         p.append(f'<g {INK}><path d="M24,-92 L24,-1" stroke="#4a2c18" stroke-width="1.8"/>'
                  '<path d="M24,-103 L28,-90 L24,-84 L20,-90 Z" fill="url(#steel)"/></g>')
     p.append(f'<g filter="url(#rough)" {INK}>')
+    p.append(cut("tail"))
     p.append(f'<path d="{tail}" fill="url(#coat)"/>')
     p.append('<path d="M-46,-12 L-53,-6 L-42,-7 Z" fill="%s"/>' % accent)
+    p.append(cut("legF"))
     p.append(f'<path d="M-8,-32 L-13,-20 L-8,-12 L-12,-2 L-16,0 L-3,0 L-2,-12 L-4,-20 L1,-30 Z" fill="{mix(lo, "#000000", .35)}"/>')
+    p.append(cut("legN"))
     p.append('<path d="M0,-32 L-1,-20 L7,-13 L4,-2 L1,0 L14,0 L12,-3 L14,-14 L9,-21 L10,-31 Z" fill="url(#coat)"/>')
+    p.append(cut("body"))
     p.append(f'<path d="{torso}" fill="url(#coat)"/>')
     scales = "".join(f'<path d="M{x},{y} q1.4,1.6 2.8,0" fill="none" stroke="{lo}" stroke-width="0.4"/>'
                      for x in range(-12, 14, 3) for y in range(-68, -28, 3))
@@ -351,16 +392,20 @@ def drake(seed, title, hi, lo, accent, core, armored):
         p.append('<path d="M-11,-65 C-11,-71 -2,-72 1,-68 L0,-60 C-4,-58 -9,-59 -11,-65 Z M5,-66 C7,-72 16,-71 17,-65 C16,-60 10,-59 6,-60 Z" fill="url(#steel)"/>')
     else:
         p.append(f'<path d="M-9,-36 L9,-36 L10,-29 L1,-24 L-8,-29 Z" fill="{mix(lo, "#1a0a0c", .4)}"/>')
+    p.append(cut("armN"))
     p.append(f'<path d="M9,-61 L18,-54 L23,-52 L24,-48 L15,-49 L7,-55 Z" fill="url(#coat)"/>')
+    p.append(cut("head"))
     p.append(f'<path d="{head}" fill="url(#coat)"/>')
     p.append(f'<path d="M0,-74 C-6,-80 -13,-82 -19,-81 C-14,-77 -9,-72 -3,-68 Z" fill="{accent}"/>')
     p.append(f'<path d="M6,-77 L3,-86 L11,-79 Z" fill="{accent}"/>')
     p.append('<path d="M14,-64.6 L24,-66 M16,-64.8 L17,-62.6 L18.4,-65 M20,-65.4 L21,-63.4 L22,-65.8" fill="none" stroke="#f1e9d6" stroke-width="0.45"/></g>')
     p.append(eye(9, -72, 1.15, core))
     p.append('<path d="M6,-74.4 L12,-72.6" stroke="#160608" stroke-width="0.8" stroke-linecap="round"/>')
+    p.append(cut("shield"))
     if armored:
         p.append(f'<g {INK}><path d="M-26,-52 L-6,-52 L-6,-28 L-16,-18 L-26,-28 Z" fill="url(#shield)"/>'
                  f'<path d="M-16,-50 L-16,-22 M-24,-40 L-8,-40" stroke="{accent}" stroke-width="1"/></g>')
+    p.append(cut("face"))
     p.append(rim("M-3,-70 C0,-77 9,-78 13,-74"))
     return doc(title, grad("coat", hi, lo) + glowdef(core) + grad("steel", "#c8ced6", "#565c68")
                + grad("shield", "#6e2a34", "#2a0d14"), "\n".join(p))
@@ -372,20 +417,24 @@ def whelp():
     body = "M14,-34 C6,-40 -12,-38 -20,-30 C-26,-24 -24,-16 -16,-14 C-6,-12 8,-14 15,-18 C20,-22 20,-30 14,-34 Z"
     wing = "M-4,-36 C-12,-54 -26,-66 -42,-66 C-38,-60 -38,-56 -40,-50 C-35,-52 -33,-50 -33,-44 C-28,-47 -24,-44 -24,-38 C-18,-40 -12,-36 -10,-32 Z"
     head = "M14,-42 C18,-50 28,-50 32,-44 L42,-39 C43,-37 42,-35 40,-35 L30,-33 C24,-30 16,-31 13,-35 Z"
-    p = [f'<g {INK}><path d="M6,-38 C2,-52 -8,-66 -22,-74 C-18,-66 -18,-60 -20,-56 C-14,-57 -12,-54 -12,-50 C-7,-51 -3,-46 -2,-40 Z" fill="#3a1416"/></g>',
+    p = [cut("wingF"), f'<g {INK}><path d="M6,-38 C2,-52 -8,-66 -22,-74 C-18,-66 -18,-60 -20,-56 C-14,-57 -12,-54 -12,-50 C-7,-51 -3,-46 -2,-40 Z" fill="#3a1416"/></g>',
          f'<g filter="url(#rough)" {INK}>',
-         '<path d="M-20,-26 C-30,-24 -40,-16 -46,-6 L-50,-4 L-42,-1 L-40,-5 C-34,-12 -26,-16 -16,-16 Z" fill="url(#coat)"/>',
-         '<path d="M-14,-18 L-16,-8 L-13,-2 L-10,0 L-19,0 L-22,-9 L-20,-18 Z" fill="#2c1010"/>',
-         '<path d="M8,-18 L7,-8 L10,-2 L13,0 L4,0 L2,-9 L3,-18 Z" fill="#2c1010"/>',
-         f'<path d="{body}" fill="url(#coat)"/>']
+         cut("tail"), '<path d="M-20,-26 C-30,-24 -40,-16 -46,-6 L-50,-4 L-42,-1 L-40,-5 C-34,-12 -26,-16 -16,-16 Z" fill="url(#coat)"/>',
+         cut("legFH"), '<path d="M-14,-18 L-16,-8 L-13,-2 L-10,0 L-19,0 L-22,-9 L-20,-18 Z" fill="#2c1010"/>',
+         cut("legFF"), '<path d="M8,-18 L7,-8 L10,-2 L13,0 L4,0 L2,-9 L3,-18 Z" fill="#2c1010"/>',
+         cut("body"), f'<path d="{body}" fill="url(#coat)"/>']
     scales = "".join(f'<path d="M{x},{y} q1.3,1.5 2.6,0" fill="none" stroke="#3a1412" stroke-width="0.35"/>'
                      for x in range(-26, 20, 3) for y in range(-40, -12, 3))
     p.append(clipped("cb", body, scales + fur(rng, (-26, -40, 20, -12), 70, lambda x, y: 3.1, 1.3, coat, .22, .4)
                      + '<path d="M-14,-13 C-4,-12 8,-14 15,-18 L18,-26 C6,-20 -6,-18 -16,-18 Z" fill="#e8b878" opacity="0.6"/>'))
+    p.append(cut("legNH"))
     p.append('<path d="M-10,-20 L-12,-9 L-8,-2 L-5,0 L-15,0 L-17,-8 L-15,-20 Z" fill="url(#coat)"/>')
+    p.append(cut("legNF"))
     p.append('<path d="M13,-22 L12,-9 L15,-2 L18,0 L9,0 L7,-9 L8,-22 Z" fill="url(#coat)"/>')
+    p.append(cut("wingN"))
     p.append(f'<path d="{wing}" fill="url(#wing)"/>')
     p.append('<path d="M-6,-36 L-40,-50 M-6,-36 L-33,-44 M-6,-36 L-24,-38" fill="none" stroke="#2a0d0e" stroke-width="0.6"/>')
+    p.append(cut("head"))
     p.append('<path d="M8,-32 C10,-38 12,-40 16,-42 L18,-34 Z" fill="url(#coat)"/>')
     p.append(f'<path d="{head}" fill="url(#coat)"/>')
     p.append('<path d="M16,-46 L8,-54 L21,-48.6 Z M21,-48 L16,-56 L26,-48 Z" fill="#e6c98a"/>')
@@ -393,6 +442,7 @@ def whelp():
     p.append('<circle cx="24" cy="-34" r="7" fill="url(#eyeglow)" opacity="0.65"/>')
     p.append(eye(25, -43, 1.2, "#fff0b0"))
     p.append('<path d="M22,-45.4 L28,-43.4" stroke="#1f0808" stroke-width="0.8" stroke-linecap="round"/>')
+    p.append(cut("wingN2"))
     p.append(rim("M-40,-65 C-26,-65 -12,-54 -5,-38"))
     return doc("幼龙 · 手绘立绘", grad("coat", "#b9544a", "#6b2a26") + grad("wing", "#8f3c36", "#3f1616") + glowdef("#ffcf6e"),
                "\n".join(p))

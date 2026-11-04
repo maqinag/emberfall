@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 100" width="800" height="800">
+<!-- 灰鬃狼 · 手绘立绘：本地坐标，脚底 y=0，面朝右 -->
+<defs><filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f97a4"/><stop offset="0.5" stop-color="#4e5561"/><stop offset="1" stop-color="#1f2229"/></linearGradient><linearGradient id="mane" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#d2d8e0"/><stop offset="1" stop-color="#454c58"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#8ff0ff" stop-opacity="0.9"/><stop offset="1" stop-color="#8ff0ff" stop-opacity="0"/></radialGradient></defs>
+
+<g fill="none" stroke-linecap="round"><path d="M-24,-39.6 C-14,-44.4 2,-46.4 10,-46" stroke="#ffb878" stroke-width="0.55" opacity="0.7"/><path d="M22.6,-48 C25.6,-51 30,-50.8 32.6,-47.6" stroke="#ffc896" stroke-width="0.45" opacity="0.7"/><path d="M16,-23 L14.4,-8" stroke="#9fc4ff" stroke-width="0.4" opacity="0.45"/></g>
+
+</svg>

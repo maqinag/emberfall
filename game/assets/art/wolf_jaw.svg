@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 100" width="800" height="800">
+<!-- 灰鬃狼 · 手绘立绘：本地坐标，脚底 y=0，面朝右 -->
+<defs><filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f97a4"/><stop offset="0.5" stop-color="#4e5561"/><stop offset="1" stop-color="#1f2229"/></linearGradient><linearGradient id="mane" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#d2d8e0"/><stop offset="1" stop-color="#454c58"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#8ff0ff" stop-opacity="0.9"/><stop offset="1" stop-color="#8ff0ff" stop-opacity="0"/></radialGradient></defs>
+<g filter="url(#rough)" stroke="#120a0c" stroke-width="0.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M26,-37.8 L38.4,-36 C39,-35 38,-34 36.4,-34 L28,-34.4 C25.8,-35 24.8,-36.4 26,-37.8 Z" fill="#2c2f37"/>
+<path d="M26.6,-38.4 L39.6,-40.4 L38,-36.2 L26.6,-37 Z" fill="#4a0f16" stroke="none"/>
+</g>
+</svg>

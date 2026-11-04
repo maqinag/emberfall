@@ -12,6 +12,11 @@ ROUGH = '''<filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
 </filter>'''
 
 
+def cut(name):
+    """Part boundary: gen_puppets.py splits the drawing here."""
+    return f"<!--CUT {name}-->"
+
+
 def mix(a, b, t):
     ca = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
     cb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
@@ -84,28 +89,38 @@ def wolf():
     down = lambda x, y: math.pi * 0.62            # ruff falls down and back
     p = []
     p.append(f'<g filter="url(#rough)" {INK}>')
-    for dx, name in ((-6, "hf"), (7, "ff")):
-        leg = hind if name == "hf" else front
-        p.append(f'<g transform="translate({dx},-0.5)"><path d="{leg}" fill="#1c1f26"/></g>')
+    p.append(cut("legFH"))
+    p.append(f'<g transform="translate(-6,-0.5)"><path d="{hind}" fill="#1c1f26"/></g>')
+    p.append(cut("legFF"))
+    p.append(f'<g transform="translate(7,-0.5)"><path d="{front}" fill="#1c1f26"/></g>')
+    p.append(cut("tail"))
     p.append(f'<path d="{tail}" fill="url(#coat)"/>')
     p.append(clipped("ct", tail, fur(rng, (-42, -41, -21, -19), 90, lambda x, y: 2.5, 2.4, coat)))
+    p.append(cut("body"))
     p.append(f'<path d="{body}" fill="url(#coat)"/>')
     p.append(clipped("cb", body, fur(rng, (-26, -48, 24, -21), 430, back, 2.6, coat)))
+    p.append(cut("legNH"))
     p.append(f'<path d="{hind}" fill="url(#coat)"/>')
     p.append(clipped("ch", hind, fur(rng, (-27, -38, -8, 0), 150, lambda x, y: 1.9, 2.0, coat)))
+    p.append(cut("legNF"))
     p.append(f'<path d="{front}" fill="url(#coat)"/>')
     p.append(clipped("cf", front, fur(rng, (6, -32, 20, 0), 100, lambda x, y: 1.75, 1.8, coat)))
+    p.append(cut("chest"))
     p.append(f'<path d="M26,-49 L28.4,-56.4 L31,-49.6 Z" fill="#23262e"/>')
     p.append(f'<path d="{mane}" fill="url(#mane)"/>')
     p.append(clipped("cm", mane, fur(rng, (2, -54, 30, -22), 300, down, 3.0, mane_c, 0.36, 0.9)))
+    p.append(cut("jaw"))
     p.append(f'<path d="{jaw}" fill="#2c2f37"/>')
     p.append('<path d="M26.6,-38.4 L39.6,-40.4 L38,-36.2 L26.6,-37 Z" fill="#4a0f16" stroke="none"/>')
+    p.append(cut("head"))
     p.append(f'<path d="{head}" fill="url(#coat)"/>')
     p.append(clipped("cd", head, fur(rng, (20, -51, 42, -37), 130, lambda x, y: math.pi - 0.1, 1.5, coat, 0.26)))
     p.append('<path d="M23.4,-47.6 L22.6,-57 L28.6,-50 Z" fill="url(#coat)"/>')
     p.append('<path d="M24.2,-49 L23.6,-54.2 L27,-50 Z" fill="#5a2a30" stroke="none"/>')
     p.append("</g>")
+    p.append(cut("back"))
     p.append(tufts(rng, [(-24, -40), (-12, -44), (2, -46), (12, -48)], 16, 2.4, -2.3, "#8a92a0"))
+    p.append(cut("face"))
     p.append(f'<g {INK}>')
     for tx, ty, h in ((37.6, -40.2, 2.4), (34.6, -39.6, 1.8), (31, -38.8, 1.4)):
         p.append(f'<path d="M{tx - .7},{ty} L{tx},{ty + h} L{tx + .7},{ty} Z" fill="#f1e9d6" stroke-width="0.2"/>')
@@ -117,6 +132,7 @@ def wolf():
     p.append('<circle cx="31.4" cy="-44.7" r="4.6" fill="url(#eyeglow)"/>')
     p.append('<path d="M29.4,-45.4 C30.8,-45.8 32.4,-45 33.2,-44 C31.8,-43.6 30.2,-44 29.4,-45.4 Z" fill="#c8fbff"/>')
     p.append('<circle cx="31.5" cy="-44.7" r="0.42" fill="#07242c"/>')
+    p.append(cut("rim"))
     p.append('<g fill="none" stroke-linecap="round">'
              '<path d="M-24,-39.6 C-14,-44.4 2,-46.4 10,-46" stroke="#ffb878" stroke-width="0.55" opacity="0.7"/>'
              '<path d="M22.6,-48 C25.6,-51 30,-50.8 32.6,-47.6" stroke="#ffc896" stroke-width="0.45" opacity="0.7"/>'
@@ -190,30 +206,38 @@ def rat():
 
     tail_pts = [(-23, -21), (-32, -19), (-40, -13), (-45, -6), (-41, -2), (-34, -3)]
     td = "M-23,-21 C-33,-22 -42,-15 -45,-7 C-46,-2 -40,-1 -34,-3"
-    p = [f'<path d="{td}" fill="none" stroke="#120a0c" stroke-width="2.6" stroke-linecap="round"/>',
+    p = [cut("tail"), f'<path d="{td}" fill="none" stroke="#120a0c" stroke-width="2.6" stroke-linecap="round"/>',
          f'<path d="{td}" fill="none" stroke="#9c7a70" stroke-width="1.9" stroke-linecap="round"/>']
     for (ax, ay), (bx, by) in zip(tail_pts, tail_pts[1:]):       # scaly rings
         for k in range(4):
             t = k / 4
             p.append(f'<circle cx="{ax + (bx - ax) * t:.1f}" cy="{ay + (by - ay) * t:.1f}" r="0.5" fill="#5a403a"/>')
     p.append(f'<g filter="url(#rough)" {INK}>')
+    p.append(cut("legFH"))
     p.append(f'<g transform="translate(-6,-0.4)"><path d="{hind}" fill="#17110d"/></g>')
+    p.append(cut("legFF"))
     p.append(f'<g transform="translate(7,-0.4)"><path d="{front}" fill="#17110d"/></g>')
+    p.append(cut("body"))
     p.append(f'<path d="{body}" fill="url(#coat)"/>')
     ribs = "".join(
         f'<path d="M{x},-35 C{x + 5},-30 {x + 5},-22 {x + 1.6},-16.6" fill="none" stroke="#0f0a08" stroke-width="2.4"/>'
         f'<path d="M{x},-34.6 C{x + 4.2},-29.6 {x + 4.2},-22.4 {x + 1.2},-17.4" fill="none" stroke="#d9cdb6" stroke-width="1"/>'
         for x in (-11, -6, -1, 4))
     p.append(clipped("cb", body, fur(rng, (-27, -41, 21, -11), 340, lambda x, y: math.pi + 0.1, 2.3, coat) + ribs))
+    p.append(cut("legNH"))
     p.append(f'<path d="{hind}" fill="url(#coat)"/>')
     p.append(clipped("ch", hind, fur(rng, (-26, -29, -6, 0), 90, lambda x, y: 1.9, 1.6, coat)))
+    p.append(cut("legNF"))
     p.append(f'<path d="{front}" fill="url(#coat)"/>')
+    p.append(cut("head"))
     p.append('<path d="M9,-37.6 C7.4,-42.6 12,-45.6 15.6,-42.6 C17.6,-40.6 16.6,-36.6 14,-35.6 Z" fill="#5a4032"/>')
     p.append('<path d="M10.6,-38 C10,-41.4 13,-43 15,-41.2 C15.8,-39.6 15,-37.4 13.6,-36.8 Z" fill="#a86a64" stroke="none"/>')
     p.append(f'<path d="{head}" fill="url(#coat)"/>')
     p.append(clipped("cd", head, fur(rng, (10, -38, 37, -21), 120, lambda x, y: math.pi - 0.45, 1.4, coat, 0.26)))
     p.append("</g>")
+    p.append(cut("back"))
     p.append(tufts(rng, [(-21, -33), (-10, -39), (4, -39), (14, -34)], 12, 2.2, -1.9, "#7d6850", 0.45))
+    p.append(cut("face"))
     p.append(f'<g {INK}>')
     p.append('<ellipse cx="36.2" cy="-26" rx="1.3" ry="1" fill="#b56d6a"/>')
     p.append('<path d="M30.8,-24 L31.2,-20.8 L32.8,-20.8 L32.6,-24 Z" fill="#e6c97a" stroke-width="0.25"/>')
@@ -224,6 +248,7 @@ def rat():
     p.append('<circle cx="23.6" cy="-31.4" r="3.8" fill="url(#eyeglow)"/>')
     p.append('<ellipse cx="23.6" cy="-31.4" rx="1.4" ry="1.1" fill="#ffd27a" stroke="#120a0c" stroke-width="0.3"/>')
     p.append('<circle cx="23.9" cy="-31.4" r="0.5" fill="#1a0d04"/>')
+    p.append(cut("rim"))
     p.append('<path d="M-22,-31 C-13,-39.6 6,-40.6 13,-35.4" fill="none" stroke="#ffb878" stroke-width="0.5" opacity="0.65"/>')
     defs = ('<linearGradient id="coat" x1="0" y1="0" x2="0" y2="1">'
             '<stop offset="0" stop-color="#83705a"/><stop offset="0.55" stop-color="#4a392b"/>'

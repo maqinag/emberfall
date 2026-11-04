@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 100" width="800" height="800">
+<!-- 焰脊火蜥 · 手绘立绘 -->
+<defs><filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9743a"/><stop offset="1" stop-color="#8a3a18"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#ffd35e" stop-opacity="0.9"/><stop offset="1" stop-color="#ffd35e" stop-opacity="0"/></radialGradient><linearGradient id="flame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe89a"/><stop offset="0.5" stop-color="#ffa63a"/><stop offset="1" stop-color="#ff5a1a"/></linearGradient></defs>
+<g filter="url(#rough)" stroke="#120a0c" stroke-width="0.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M10,-27 C16,-33 25,-32 29,-27 L42,-22 C43,-20 42,-18 40,-18 L28,-16 C22,-14 14,-15 10,-19 Z" fill="url(#coat)"/>
+<path d="M28,-20.6 L41,-20" fill="none" stroke="#2a0d05" stroke-width="0.6"/></g>
+<circle cx="23" cy="-27.6" r="3.9000000000000004" fill="url(#eyeglow)"/><ellipse cx="23" cy="-27.6" rx="1.6900000000000002" ry="1.105" fill="#fff0a0" stroke="#120a0c" stroke-width="0.25"/><circle cx="23.26" cy="-27.6" r="0.46799999999999997" fill="#120808"/>
+<path d="M20,-30 L26,-28" stroke="#2a0d05" stroke-width="0.9" stroke-linecap="round"/>
+
+</svg>

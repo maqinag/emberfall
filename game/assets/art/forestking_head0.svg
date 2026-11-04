@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 100" width="800" height="800">
+<!-- 林中古王 · 手绘立绘 -->
+<defs><filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b5338"/><stop offset="1" stop-color="#2a1e14"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#9fe07a" stop-opacity="0.9"/><stop offset="1" stop-color="#9fe07a" stop-opacity="0"/></radialGradient><radialGradient id="heart"><stop offset="0" stop-color="#f4ffd0"/><stop offset=".55" stop-color="#9fe07a"/><stop offset="1" stop-color="#3f8a3a"/></radialGradient></defs>
+<g transform="scale(0.88)">
+<g fill="none" stroke="#2c1e12" stroke-linecap="round" filter="url(#rough)"><path stroke-width="3.4" d="M-4,-92 C-10,-98 -20,-100 -34,-96"/><path stroke-width="2.2" d="M-16,-98 L-22,-104 M-25,-98 L-32,-104"/><path stroke-width="3.4" d="M10,-92 C16,-98 26,-100 40,-96"/><path stroke-width="2.2" d="M24,-98 L30,-104 M33,-98 L40,-104"/><path stroke-width="2.6" d="M3,-94 L3,-103"/></g>
+<g filter="url(#rough)" stroke="#120a0c" stroke-width="0.4" stroke-linejoin="round" stroke-linecap="round">
+</g></g>
+</svg>

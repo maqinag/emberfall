@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 100" width="800" height="800">
+<!-- 裂鳞卫 · 手绘立绘 -->
+<defs><filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f4252"/><stop offset="1" stop-color="#381420"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#ffe2b0" stop-opacity="0.9"/><stop offset="1" stop-color="#ffe2b0" stop-opacity="0"/></radialGradient><linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8ced6"/><stop offset="1" stop-color="#565c68"/></linearGradient><linearGradient id="shield" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e2a34"/><stop offset="1" stop-color="#2a0d14"/></linearGradient></defs>
+
+<g stroke="#120a0c" stroke-width="0.4" stroke-linejoin="round" stroke-linecap="round" transform="translate(8 0)"><path d="M22,-90 L22,-18" stroke="#4a2c18" stroke-width="2.2"/><path d="M22,-86 C31,-90 37,-80 35,-66 C31,-71 27,-73 22,-72 Z" fill="url(#steel)"/><path d="M24,-84 C29,-84 33,-78 33.6,-71" fill="none" stroke="#f4f6fa" stroke-width="0.5"/></g>
+<g filter="url(#rough)" stroke="#120a0c" stroke-width="0.4" stroke-linejoin="round" stroke-linecap="round">
+</g>
+</svg>

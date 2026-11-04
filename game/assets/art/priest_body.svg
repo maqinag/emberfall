@@ -13,4 +13,5 @@
 <g stroke="#120a0c" stroke-width="0.4" stroke-linejoin="round" stroke-linecap="round"><path d="M-1,-76 C1,-83 11,-83 13,-77 L23,-71 L21,-66 L14,-67 L13,-62 L9,-64 L5,-62 L4,-67 C1,-69 -1,-72 -1,-76 Z" fill="#e6dcc6"/><path d="M3,-82 C-1,-88 -7,-90 -13,-89 C-8,-85 -5,-81 0,-78 Z M10,-82 L14,-90 L15,-80 Z" fill="#cfc4aa"/><path d="M15,-70 L21,-69" fill="none" stroke="#3a3424" stroke-width="0.5"/></g>
 <circle cx="8.6" cy="-75.6" r="3.75" fill="url(#eyeglow)"/><ellipse cx="8.6" cy="-75.6" rx="1.625" ry="1.0625" fill="#e6ffcf" stroke="#120a0c" stroke-width="0.25"/><circle cx="8.85" cy="-75.6" r="0.44999999999999996" fill="#120808"/>
 <path d="M-6,-70 C-3,-83 8,-85 13,-80" fill="none" stroke="#c1ffb0" stroke-width="0.5" opacity="0.6" stroke-linecap="round"/>
+
 </svg>

@@ -19,16 +19,15 @@
   // 手绘分层立绘：画在角色本地坐标里，不裁边、不按身高缩放，才能和代码画的手臂/武器对齐。
   // 分层是为了让披风和双腿能各自摆动。用户放了同名 PNG 时 PNG 优先。
   var ART_FRAME = [-50, -100, 100, 100];
-  var ART_ORDER = ["cape", "legb", "legf", "body", "top"];
+  // 英雄按骨骼拆件：每件以自己的关节为原点，由 js/rig.js 组装
+  var BONE_FRAME = [-40, -50, 80, 90];
+  var HERO_BONES = ["head", "torso", "pelvis", "thigh", "shin", "foot", "upper", "fore", "hand", "pauld"];
   var ART = {
-    hero_vanguard: ART_ORDER,
-    hero_ranger: ART_ORDER,
-    hero_mage: ["body"]
+    hero_vanguard: HERO_BONES,
+    hero_ranger: HERO_BONES.concat(["back"]),
+    hero_mage: ["head", "torso", "pelvis", "foot", "upper", "fore", "hand"]
   };
-  ["slime", "rat", "wolf", "spider", "treant", "swarm", "imp", "golem", "salamander", "wraith", "yeti",
-    "frostspider", "dragonspawn", "whelp", "priest", "cinderhound", "sporeling", "lavahound", "frostwisp",
-    "scaleguard", "ashlord", "forestking", "magma", "frostqueen", "abyssdragon"
-  ].forEach(function (id) { ART[id] = ["body"]; });
+  for (var pid in G.PUPPETS) ART[pid] = G.PUPPETS[pid].parts;
   // 手绘怪物相对本地坐标的缩放：对齐原画法的体量，血条和判定才落在身上
   var ART_SCALE = {
     golem: 0.74, treant: 0.74, yeti: 0.74, wraith: 0.8, dragonspawn: 0.8,
@@ -41,8 +40,8 @@
 
   // 立绘只占画框一小块，裁到内容范围能省掉大部分透明像素的绘制开销。
   // file:// 下读不了像素，退回整框绘制：只是慢一点，画面一样。
-  function trimArt(c) {
-    var full = { canvas: c, x: ART_FRAME[0], y: ART_FRAME[1], w: ART_FRAME[2], h: ART_FRAME[3] };
+  function trimArt(c, frame, px) {
+    var full = { canvas: c, x: frame[0], y: frame[1], w: frame[2], h: frame[3] };
     try {
       var d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
       var minX = c.width, minY = c.height, maxX = -1, maxY = -1;
@@ -62,12 +61,40 @@
       t.width = w; t.height = h;
       t.getContext("2d").drawImage(c, minX, minY, w, h, 0, 0, w, h);
       return {
-        canvas: t, x: ART_FRAME[0] + minX / ART_PX, y: ART_FRAME[1] + minY / ART_PX,
-        w: w / ART_PX, h: h / ART_PX
+        canvas: t, x: frame[0] + minX / px, y: frame[1] + minY / px,
+        w: w / px, h: h / px
       };
     } catch (e) {
       return full;
     }
+  }
+
+  function band(c, y0, y1) {
+    var d = document.createElement("canvas");
+    d.width = c.width; d.height = c.height;
+    d.getContext("2d").drawImage(c, 0, y0, c.width, y1 - y0, 0, y0, c.width, y1 - y0);
+    return d;
+  }
+
+  function topOf(parts) {
+    var top = 0;
+    for (var k in parts) {
+      var p = parts[k].upper || parts[k];
+      if (p.y < top) top = p.y;
+    }
+    return top;
+  }
+
+  // 远侧肢体压暗一档，前后层次靠这个读出来
+  function shaded(c) {
+    var d = document.createElement("canvas");
+    d.width = c.width; d.height = c.height;
+    var x = d.getContext("2d");
+    x.drawImage(c, 0, 0);
+    x.globalCompositeOperation = "source-atop";
+    x.fillStyle = "rgba(24,14,30,0.34)";
+    x.fillRect(0, 0, d.width, d.height);
+    return d;
   }
 
   function loadArt(id, entry) {
@@ -75,29 +102,44 @@
     if (!names) return;
     var parts = {};
     var left = names.length;
+    var bones = id.indexOf("hero_") === 0;
+    var frame = bones ? BONE_FRAME : ART_FRAME;
+    var px = bones ? 10 : ART_PX;
     names.forEach(function (name) {
-      var src = "assets/art/" + id + "_" + name + ".svg";
+      var svg = G.ART_SVG && G.ART_SVG[id + "_" + name];
+      var src = svg ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg) : "assets/art/" + id + "_" + name + ".svg";
       var img = new Image();
       img.onload = function () {
         // 每帧画 SVG 会反复栅格化，先烘焙到画布
         var c = document.createElement("canvas");
-        c.width = Math.round(ART_FRAME[2] * ART_PX);
-        c.height = Math.round(ART_FRAME[3] * ART_PX);
+        c.width = Math.round(frame[2] * px);
+        c.height = Math.round(frame[3] * px);
         try {
           c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         } catch (e) {
-          if (window.console) console.warn("[sprites] 立绘栅格化失败：", src, e);
+          if (window.console) console.warn("[sprites] 立绘栅格化失败：", id, name, e);
           return;
         }
-        parts[name] = trimArt(c);
+        var limb = !bones && G.PUPPETS[id].limbs && G.PUPPETS[id].limbs[name];
+        if (limb) {
+          // 带关节的肢体在膝/肘处切成上下两段，IK 分别转
+          var cutY = (limb.pts[1][1] - frame[1]) * px;
+          parts[name] = {
+            upper: trimArt(band(c, 0, cutY + 2), frame, px),
+            lower: trimArt(band(c, cutY - 2, c.height), frame, px)
+          };
+        } else {
+          parts[name] = trimArt(c, frame, px);
+        }
+        if (bones) parts[name].dark = shaded(parts[name].canvas);
         left--;
         if (left > 0) return;
         // 分层到齐才启用，否则会闪出缺腿的半成品
-        entry.art = { frame: ART_FRAME, parts: parts, img: parts.body.canvas, box: { x: 0, y: 0, w: c.width, h: c.height } };
+        entry.art = { frame: frame, parts: parts, top: topOf(parts), box: { x: 0, y: 0, w: c.width, h: c.height } };
         entry.waiters.splice(0).forEach(function (fn) { fn(); });
       };
       img.onerror = function () {
-        if (window.console) console.warn("[sprites] 立绘加载失败：", src);
+        if (window.console) console.warn("[sprites] 立绘加载失败：", id, name);
       };
       img.src = src;
     });
@@ -166,7 +208,12 @@
     var k;
     if (G.MONSTERS) for (k in G.MONSTERS) ids.push(G.MONSTERS[k].id);
     if (G.BOSSES) for (k in G.BOSSES) ids.push(G.BOSSES[k].id);
-    if (G.HEROES) for (var i = 0; i < G.HEROES.length; i++) ids.push("hero_" + G.HEROES[i].id);
+    if (G.HEROES) {
+      for (var i = 0; i < G.HEROES.length; i++) {
+        var hid = "hero_" + G.HEROES[i].id;
+        loadArt(hid, (store[hid] = { base: null, art: null, frames: {}, waiters: [] }));
+      }
+    }
     ids.forEach(register);
   }
 
@@ -219,6 +266,7 @@
 
   G.Sprites = {
     init: init, pick: pick, draw: draw, drawPart: drawPart, whenArt: whenArt,
+    artOf: function (id) { return store[id] ? store[id].art : null; },
     artScale: function (id) { return ART_SCALE[id] || 1; },
     heightFor: heightFor, _store: store
   };

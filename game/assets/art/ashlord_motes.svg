@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 100" width="800" height="800">
+<!-- 灰烬领主 · 手绘立绘 -->
+<defs><filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4c44"/><stop offset="1" stop-color="#2a1715"/></linearGradient><linearGradient id="obs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3a3a"/><stop offset="1" stop-color="#120c0c"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#8a5a1c"/></linearGradient><linearGradient id="flame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset="0.5" stop-color="#ffa63a"/><stop offset="1" stop-color="#ff4a12"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#ff8a3d" stop-opacity="0.9"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient><radialGradient id="core"><stop offset="0" stop-color="#ffa64a" stop-opacity=".75"/><stop offset="1" stop-color="#ff5a1a" stop-opacity="0"/></radialGradient><radialGradient id="heart"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffb04a"/><stop offset="1" stop-color="#ff5a1a"/></radialGradient></defs>
+<g transform="scale(0.88)">
+<circle cx="26.2" cy="-44.6" r="0.56" fill="#ffd27a"/>
+<circle cx="45.6" cy="-53.0" r="0.23" fill="#ffd27a"/>
+<circle cx="35.0" cy="-60.8" r="0.24" fill="#ffd27a"/>
+<circle cx="-34.6" cy="-82.9" r="0.60" fill="#ffd27a"/>
+<circle cx="2.1" cy="-75.5" r="0.41" fill="#ff8a3d"/>
+<circle cx="5.1" cy="-49.0" r="0.20" fill="#ffd27a"/>
+<circle cx="4.7" cy="-79.6" r="0.54" fill="#ff8a3d"/>
+<circle cx="42.4" cy="-18.8" r="0.31" fill="#ff8a3d"/>
+<circle cx="-37.1" cy="-66.1" r="0.28" fill="#ffd27a"/>
+<circle cx="-43.0" cy="-50.7" r="0.27" fill="#ffd27a"/>
+<circle cx="9.6" cy="-24.9" r="0.37" fill="#ff8a3d"/>
+<circle cx="27.8" cy="-92.0" r="0.27" fill="#ffd27a"/>
+<circle cx="-5.7" cy="-39.7" r="0.41" fill="#ffd27a"/>
+<circle cx="45.4" cy="-19.4" r="0.25" fill="#ffd27a"/>
+<circle cx="-22.0" cy="-28.6" r="0.34" fill="#ffd27a"/>
+<circle cx="-46.3" cy="-61.2" r="0.21" fill="#ff8a3d"/>
+<circle cx="-34.8" cy="-30.2" r="0.32" fill="#ffd27a"/>
+<circle cx="13.7" cy="-69.9" r="0.48" fill="#ff8a3d"/>
+<circle cx="34.7" cy="-81.0" r="0.56" fill="#ff8a3d"/>
+<circle cx="39.5" cy="-100.0" r="0.23" fill="#ff8a3d"/>
+<circle cx="-31.3" cy="-50.5" r="0.35" fill="#ff8a3d"/>
+<circle cx="15.0" cy="-37.6" r="0.41" fill="#ff8a3d"/>
+<circle cx="-36.2" cy="-86.2" r="0.23" fill="#ffd27a"/>
+<circle cx="-23.4" cy="-90.5" r="0.48" fill="#ffd27a"/>
+<circle cx="-11.0" cy="-63.6" r="0.37" fill="#ffd27a"/>
+<circle cx="47.9" cy="-61.4" r="0.56" fill="#ffd27a"/>
+<circle cx="8.6" cy="-30.0" r="0.46" fill="#ffd27a"/>
+<circle cx="0.2" cy="-35.7" r="0.42" fill="#ff8a3d"/>
+<circle cx="21.5" cy="-43.3" r="0.60" fill="#ff8a3d"/>
+<circle cx="39.7" cy="-52.6" r="0.53" fill="#ffd27a"/>
+<circle cx="-33.7" cy="-85.2" r="0.35" fill="#ff8a3d"/>
+<circle cx="26.3" cy="-85.8" r="0.58" fill="#ff8a3d"/>
+<circle cx="-28.8" cy="-47.4" r="0.24" fill="#ffd27a"/>
+<circle cx="-17.0" cy="-41.6" r="0.46" fill="#ff8a3d"/>
+<path d="M-28,-74 L-12,-84 L14,-84" fill="none" stroke="#ffc896" stroke-width="0.7" opacity="0.75" stroke-linecap="round"/>
+</g>
+</svg>

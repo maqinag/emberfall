@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 100" width="800" height="800">
+<!-- 幼龙 · 手绘立绘 -->
+<defs><filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9544a"/><stop offset="1" stop-color="#6b2a26"/></linearGradient><linearGradient id="wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f3c36"/><stop offset="1" stop-color="#3f1616"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#ffcf6e" stop-opacity="0.9"/><stop offset="1" stop-color="#ffcf6e" stop-opacity="0"/></radialGradient></defs>
+<g filter="url(#rough)" stroke="#120a0c" stroke-width="0.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M8,-32 C10,-38 12,-40 16,-42 L18,-34 Z" fill="url(#coat)"/>
+<path d="M14,-42 C18,-50 28,-50 32,-44 L42,-39 C43,-37 42,-35 40,-35 L30,-33 C24,-30 16,-31 13,-35 Z" fill="url(#coat)"/>
+<path d="M16,-46 L8,-54 L21,-48.6 Z M21,-48 L16,-56 L26,-48 Z" fill="#e6c98a"/>
+<path d="M30,-36 L42,-36.6 M33,-36 L34,-34 L35.4,-36.2 M38,-36.4 L39,-34.6 L40,-36.4" fill="none" stroke="#f1e9d6" stroke-width="0.45"/></g>
+<circle cx="24" cy="-34" r="7" fill="url(#eyeglow)" opacity="0.65"/>
+<circle cx="25" cy="-43" r="3.5999999999999996" fill="url(#eyeglow)"/><ellipse cx="25" cy="-43" rx="1.56" ry="1.02" fill="#fff0b0" stroke="#120a0c" stroke-width="0.25"/><circle cx="25.24" cy="-43" r="0.432" fill="#120808"/>
+<path d="M22,-45.4 L28,-43.4" stroke="#1f0808" stroke-width="0.8" stroke-linecap="round"/>
+
+</svg>

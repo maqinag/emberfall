@@ -4,8 +4,7 @@
   <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
   <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
 </filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d4e6"/><stop offset="0.5" stop-color="#5f94b2"/><stop offset="1" stop-color="#1f3c50"/></linearGradient><linearGradient id="ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6feff"/><stop offset="1" stop-color="#7cc8e8"/></linearGradient><linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf9ff"/><stop offset="1" stop-color="#7fb3cf"/></linearGradient><linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf6fb"/><stop offset="1" stop-color="#b6d6e4"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#bff2ff" stop-opacity="0.9"/><stop offset="1" stop-color="#bff2ff" stop-opacity="0"/></radialGradient></defs>
-<g transform="scale(0.88)">
-<circle cx="2" cy="-58" r="42" fill="url(#eyeglow)" opacity="0.35"/>
+<g transform="scale(0.88)"><circle cx="2" cy="-58" r="42" fill="url(#eyeglow)" opacity="0.35"/>
 <path d="M-6,-84 C-16,-80 -20,-66 -24,-50 C-27,-38 -33,-30 -38,-24 C-28,-28 -20,-34 -14,-44 C-10,-52 -6,-60 -4,-68 Z" fill="url(#hair)" stroke="#20384c" stroke-width="0.45"/>
 <path d="M38,-92 L38,-2" stroke="#0e2432" stroke-width="2.6" stroke-linecap="round"/>
 <path d="M38,-92 L38,-2" stroke="#9fd8ee" stroke-width="1.6" stroke-linecap="round"/>

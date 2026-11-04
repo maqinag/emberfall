@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 100" width="800" height="800">
+<!-- 林中古王 · 手绘立绘 -->
+<defs><filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b5338"/><stop offset="1" stop-color="#2a1e14"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#9fe07a" stop-opacity="0.9"/><stop offset="1" stop-color="#9fe07a" stop-opacity="0"/></radialGradient><radialGradient id="heart"><stop offset="0" stop-color="#f4ffd0"/><stop offset=".55" stop-color="#9fe07a"/><stop offset="1" stop-color="#3f8a3a"/></radialGradient></defs>
+<g transform="scale(0.88)">
+<circle cx="15.2" cy="-29.2" r="0.39" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="-25.7" cy="-59.0" r="0.48" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="28.7" cy="-45.6" r="0.21" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="36.3" cy="-12.7" r="0.25" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="-26.5" cy="-35.3" r="0.26" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="2.0" cy="-78.4" r="0.26" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="-19.4" cy="-92.2" r="0.40" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="33.6" cy="-28.7" r="0.22" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="0.8" cy="-46.9" r="0.46" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="-43.0" cy="-16.5" r="0.27" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="-23.4" cy="-44.5" r="0.44" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="23.8" cy="-48.2" r="0.53" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="25.8" cy="-63.8" r="0.43" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="8.5" cy="-12.1" r="0.51" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="-2.9" cy="-16.2" r="0.48" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="9.3" cy="-78.2" r="0.51" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="-39.9" cy="-84.6" r="0.40" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="29.6" cy="-55.4" r="0.32" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="36.1" cy="-73.6" r="0.29" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="26.2" cy="-16.2" r="0.46" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="-14.7" cy="-53.7" r="0.48" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="38.2" cy="-16.1" r="0.22" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="5.7" cy="-60.0" r="0.35" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="41.8" cy="-51.9" r="0.39" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="41.5" cy="-44.8" r="0.21" fill="#d8ff9e" opacity="0.8"/>
+<circle cx="-20.3" cy="-46.4" r="0.34" fill="#d8ff9e" opacity="0.8"/>
+<path d="M-26,-72 C-16,-84 14,-84 26,-74" fill="none" stroke="#ffd9a0" stroke-width="0.6" opacity="0.6" stroke-linecap="round"/>
+</g>
+</svg>

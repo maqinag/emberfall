@@ -13,4 +13,5 @@
 <path d="M-12,-36 L12,-36 L9,-31 L-9,-31 Z" fill="#3a566a" stroke="#142430" stroke-width="0.4"/>
 <path d="M0,-52 C5,-46 4,-40 0,-38 C-4,-40 -5,-46 0,-52 Z" fill="#f4feff"/>
 <ellipse cx="-2.6" cy="-45" rx="1" ry="1.5" fill="#21506a"/><ellipse cx="2.6" cy="-45" rx="1" ry="1.5" fill="#21506a"/>
+
 </svg>

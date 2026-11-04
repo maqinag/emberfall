@@ -62,15 +62,10 @@ cool rim light from behind, highly detailed, consistent art style
 | `frostqueen.png` | 霜冠女王 | towering spectral ice queen, crown of ice shards, flowing frozen gown, crystal scepter |
 | `abyssdragon.png` | 深渊龙王 | huge crimson abyss dragon, massive wings half-spread, glowing chest scales, horned head |
 
-## 第三批：主角（3 张）
+## 主角：不走图片素材
 
-主角手里的武器会随装备变化，所以**主角图不要画武器，也不要画盾**，双手空出来、做好持握姿势；武器和盾由游戏叠加，并跟着出招动作挥动。
-
-| 文件名 | 名称 | 描述提示词 |
-|---|---|---|
-| `hero_vanguard.png` | 凯恩 · 先锋 | young male knight, dark steel plate armor, tattered crimson cape, short blond hair, battle-ready stance, no shield, empty hands in gripping pose |
-| `hero_ranger.png` | 莉亚 · 游侠 | young female ranger, green hooded cloak, leather armor, quiver on back, agile stance, empty hands in gripping pose |
-| `hero_mage.png` | 薇拉 · 法师 | young female mage, long silver-violet hair, dark purple robes with ember embroidery, empty hands in casting pose |
+主角已改成骨骼动画（`js/rig.js`），身体按关节拆成部件，由 `assets/art/gen_heroes.py` 生成。
+单张主角 PNG 不会生效；要换主角造型，改这个脚本里的部件后重新运行。
 
 ## 可选：多帧动作
 

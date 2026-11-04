@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 100" width="800" height="800">
+<!-- 幼龙 · 手绘立绘 -->
+<defs><filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9544a"/><stop offset="1" stop-color="#6b2a26"/></linearGradient><linearGradient id="wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f3c36"/><stop offset="1" stop-color="#3f1616"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#ffcf6e" stop-opacity="0.9"/><stop offset="1" stop-color="#ffcf6e" stop-opacity="0"/></radialGradient></defs>
+<g filter="url(#rough)" stroke="#120a0c" stroke-width="0.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-10,-20 L-12,-9 L-8,-2 L-5,0 L-15,0 L-17,-8 L-15,-20 Z" fill="url(#coat)"/>
+</g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 100" width="800" height="800">
+<!-- 灰烬领主 · 手绘立绘 -->
+<defs><filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4c44"/><stop offset="1" stop-color="#2a1715"/></linearGradient><linearGradient id="obs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3a3a"/><stop offset="1" stop-color="#120c0c"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#8a5a1c"/></linearGradient><linearGradient id="flame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset="0.5" stop-color="#ffa63a"/><stop offset="1" stop-color="#ff4a12"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#ff8a3d" stop-opacity="0.9"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient><radialGradient id="core"><stop offset="0" stop-color="#ffa64a" stop-opacity=".75"/><stop offset="1" stop-color="#ff5a1a" stop-opacity="0"/></radialGradient><radialGradient id="heart"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffb04a"/><stop offset="1" stop-color="#ff5a1a"/></radialGradient></defs>
+<g transform="scale(0.88)">
+<path d="M-15,-90.8 C-15,-96.3 -12,-98.5 -11,-101.8 C-9,-97.39999999999999 -7,-95.2 -7,-90.8 Z" fill="url(#flame)" stroke="#6b1e08" stroke-width="0.35"/>
+<path d="M-9,-91.4 C-9,-98.9 -6,-101.9 -5,-106.4 C-3,-100.4 -1,-97.4 -1,-91.4 Z" fill="url(#flame)" stroke="#6b1e08" stroke-width="0.35"/>
+<path d="M-2,-92.0 C-2,-101.0 1,-104.6 2,-110.0 C4,-102.8 6,-99.2 6,-92.0 Z" fill="url(#flame)" stroke="#6b1e08" stroke-width="0.35"/>
+<path d="M5,-91.4 C5,-98.9 8,-101.9 9,-106.4 C11,-100.4 13,-97.4 13,-91.4 Z" fill="url(#flame)" stroke="#6b1e08" stroke-width="0.35"/>
+<path d="M11,-90.8 C11,-96.3 14,-98.5 15,-101.8 C17,-97.39999999999999 19,-95.2 19,-90.8 Z" fill="url(#flame)" stroke="#6b1e08" stroke-width="0.35"/>
+<path d="M-11,-93 L15,-94 L14,-89 L-10,-88 Z" fill="url(#gold)" stroke="#120a0c" stroke-width="0.4"/>
+<path d="M-1,-84.6 L11,-84" stroke="#0b0606" stroke-width="3.8" stroke-linecap="round"/>
+<circle cx="1.6" cy="-84.4" r="4.199999999999999" fill="url(#eyeglow)"/><ellipse cx="1.6" cy="-84.4" rx="1.8199999999999998" ry="1.19" fill="#ffd98a" stroke="#120a0c" stroke-width="0.25"/><circle cx="1.8800000000000001" cy="-84.4" r="0.504" fill="#120808"/><circle cx="9" cy="-84" r="3.9000000000000004" fill="url(#eyeglow)"/><ellipse cx="9" cy="-84" rx="1.6900000000000002" ry="1.105" fill="#ffd98a" stroke="#120a0c" stroke-width="0.25"/><circle cx="9.26" cy="-84" r="0.46799999999999997" fill="#120808"/>
+</g>
+</svg>

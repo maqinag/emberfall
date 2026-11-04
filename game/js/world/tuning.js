@@ -1,0 +1,98 @@
+/* 全部可调数值。调手感只改这里；每项后面是安全范围和影响 */
+(function () {
+  "use strict";
+
+  var G = (window.G = window.G || {});
+  G.World = G.World || {};
+
+  // 挥刀节奏：前摇短、命中早，按键到打中不超过 0.1 秒
+  if (G.ATTACK_TIMING) {
+    G.ATTACK_TIMING.slash = { dur: 0.3, wind: 0.18, hit: 0.42 };
+    G.ATTACK_TIMING.bow = { dur: 0.34, wind: 0.3, hit: 0.5 };
+    G.ATTACK_TIMING.staff = { dur: 0.46, wind: 0.36, hit: 0.56 };
+  }
+
+  G.World.TUNE = {
+    // 主角基础属性
+    CLASS: {
+      vanguard: { hp: 210, atk: 26, stam: 100, base: "iron_sword", ranged: false },
+      ranger: { hp: 155, atk: 19, stam: 120, base: "bow", ranged: true },
+      mage: { hp: 135, atk: 30, stam: 90, base: "staff", ranged: true }
+    },
+    PLAYER: {
+      run: 262,          // 220~300 跑速
+      jump: 690,         // 单跳最高 = jump²/(2·gravity)，地图台阶按 2.6 格设计，别低于 680
+      jump2: 620,        // 二段跳；地图的能力门需要总高超过 4 格
+      gravity: 1850,     // 1600~2200 越大越“沉”
+      fallMax: 980,
+      dodgeTime: 0.34,   // 0.28~0.42
+      dodgeSpeed: 560,
+      dodgeCost: 24,     // 15~35 闪避耐力
+      dodgeIframe: 0.28, // 0.2~0.4 越大越宽容
+      hurtIframe: 0.7,
+      attackTime: 0.3,   // 0.24~0.4 一刀总时长
+      attackBuffer: 0.2, // 提前按攻击也算数，连招不吃键
+      dodgeBuffer: 0.16,
+      chainAt: 0.5,      // 一刀过了这个比例就能接下一刀
+      groundAccel: 3400, // 越大起步和转身越利落
+      airAccel: 2200,
+      apexGravity: 0.62, // 跳到顶点附近的重力倍率：滞空感
+      fallGravity: 1.22, // 下落更快，不飘
+      cutGravity: 2.4,   // 松手后的上升重力：小跳
+      attackMoveSlow: 0.5,
+      attackCost: 9,
+      flaskTime: 0.7,    // 喝药硬直，太短就没有风险
+      flaskHeal: 0.45,   // 0.3~0.6 回血比例
+      flasks: 3,
+      staminaRegen: 55,  // 每秒
+      staminaDelay: 0.7,
+      emberPerHit: 7,    // 5~12 技能频率
+      skillCost: 35,
+      parryWindow: 0.24, // 0.12~0.3 按下格挡后的弹反窗口，越大越简单
+      guardStamina: 0.5, // 普通格挡的耐力消耗 = 伤害 × 此值
+      parryStun: 1.3,    // 敌人被弹反后的硬直
+      guardReduce: 0.25, // 格挡后承受的伤害比例
+      perLevel: { hp: 24, atk: 4, stam: 14 }
+    },
+    ECONOMY: {
+      levelBase: 50,     // 第一次升级价格；要低于到第一堆篝火前能攒到的 58 龙魂
+      levelGrowth: 1.32  // 1.2~1.45 升级变贵的速度
+    },
+    // atk 是基础攻击倍率，time 一次出手时长，guard 格挡受伤倍率（越大挡得越差）
+    // 远程秒伤必须低于同主角的近战；只有长剑带盾
+    WEAPONS: {
+      iron_sword: { name: "长剑", desc: "攻守均衡，唯一带盾", style: "slash", atk: 1, time: 0.3, reach: 100, tall: 84, stam: 1, slow: 0.5, guard: 1, combo: 1.5 },
+      greatsword: { name: "焚誓巨剑", desc: "慢而重，挥砍中不被打断，破架势", style: "slam", atk: 2.2, time: 0.62, reach: 150, tall: 110, stam: 2, slow: 0.2, guard: 2, combo: 1.3, chain: 0.8, heavy: true, armor: true, step: 120 },
+      spear: { name: "长枪", desc: "距离最远，判定窄", style: "pierce", atk: 1, time: 0.34, reach: 190, tall: 40, stam: 1.1, slow: 0.45, guard: 2.4, combo: 1.3, step: 240 },
+      twin_daggers: { name: "双匕", desc: "极快，省耐力，余烬积攒快", style: "flurry", atk: 0.68, time: 0.2, reach: 84, tall: 76, stam: 0.55, slow: 0.75, guard: 3, combo: 1.2, chain: 0.55, ember: 1.4, step: 120 },
+      bow: { name: "猎弓", desc: "远程直射", style: "bow", atk: 1, time: 0.34, stam: 1, slow: 0.5, guard: 1, combo: 1, ranged: "arrow" },
+      staff: { name: "炎杖", desc: "法球威力高，出手慢", style: "staff", atk: 1, time: 0.46, stam: 1, slow: 0.5, guard: 1, combo: 1, ranged: "orb" },
+      frost_wand: { name: "霜枝", desc: "伤害较低，命中减速敌人", style: "staff", atk: 0.72, time: 0.36, stam: 0.9, slow: 0.6, guard: 1, combo: 1, ranged: "ice", chill: 2.5 }
+    },
+    HERO_WEAPONS: {
+      vanguard: ["iron_sword", "greatsword", "spear"],
+      ranger: ["bow", "twin_daggers", "spear"],
+      mage: ["staff", "frost_wand"]
+    },
+    RELICS: {
+      ember_ring: { name: "余烬指环", desc: "命中积攒的余烬 +60%", ember: 1.6 },
+      iron_heart: { name: "铁心", desc: "最大生命 +15%", hp: 1.15 },
+      wind_boots: { name: "风靴", desc: "闪避耐力消耗 -35%", dodge: 0.65 },
+      hunter_fang: { name: "猎牙", desc: "攻击 +12%", atk: 1.12 },
+      soul_cup: { name: "魂杯", desc: "获得的龙魂 +25%", souls: 1.25 }
+    },
+    RELIC_SLOTS: 2,      // 同时佩戴上限，构筑靠取舍
+    FOES: {
+      rat: { ai: "pounce", hp: 34, dmg: 20, speed: 150, aggro: 300, reach: 120, souls: 12, w: 40, h: 34, wind: 0.42 },
+      wolf: { ai: "pounce", hp: 78, dmg: 32, speed: 190, aggro: 430, reach: 190, souls: 34, w: 60, h: 48, wind: 0.5 },
+      cinderhound: { ai: "pounce", hp: 104, dmg: 38, speed: 210, aggro: 460, reach: 210, souls: 48, w: 60, h: 48, wind: 0.46 },
+      slime: { ai: "hop", hp: 66, dmg: 24, speed: 80, aggro: 320, reach: 110, souls: 18, w: 54, h: 36, wind: 0.6 },
+      imp: { ai: "ranged", hp: 54, dmg: 26, speed: 110, aggro: 560, reach: 420, souls: 30, w: 34, h: 58, wind: 0.65 },
+      scaleguard: { ai: "heavy", hp: 190, dmg: 52, speed: 74, aggro: 380, reach: 96, souls: 70, w: 44, h: 84, wind: 0.8, poise: 1 }
+    },
+    BOSSES: {
+      oath: { def: "scaleguard", name: "断誓者", hp: 780, dmg: 48, speed: 120, souls: 400, w: 70, h: 130, scale: 0.95 },
+      ashlord: { def: "ashlord", name: "灰烬领主", hp: 1500, dmg: 62, speed: 92, souls: 1200, w: 130, h: 210, scale: 0.62 }
+    }
+  };
+})();

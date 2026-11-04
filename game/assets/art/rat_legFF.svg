@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 100" width="800" height="800">
+<!-- 荒原骨鼠 · 手绘立绘：本地坐标，脚底 y=0，面朝右 -->
+<defs><filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#83705a"/><stop offset="0.55" stop-color="#4a392b"/><stop offset="1" stop-color="#1c1410"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#ffcf7a" stop-opacity="0.85"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs>
+<g filter="url(#rough)" stroke="#120a0c" stroke-width="0.4" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(7,-0.4)"><path d="M9,-20 C12.4,-20.4 14,-18 13.4,-15 L12.4,-7 L14.4,-2.4 L17.4,-1.4 L17.4,0 L10.6,0 L9.4,-7 C9,-11 8,-16 9,-20 Z" fill="#17110d"/></g>
+</g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 100" width="800" height="800">
+<!-- 荒原骨鼠 · 手绘立绘：本地坐标，脚底 y=0，面朝右 -->
+<defs><filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#83705a"/><stop offset="0.55" stop-color="#4a392b"/><stop offset="1" stop-color="#1c1410"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#ffcf7a" stop-opacity="0.85"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs>
+
+<g fill="none" stroke="#7d6850" stroke-width="0.45" stroke-linecap="round"><path d="M-11.7,-38.1l-0.21,-2.16"/><path d="M-13.5,-37.1l-1.06,-2.50"/><path d="M-11.9,-38.0l-1.27,-1.91"/><path d="M-18.9,-34.1l-0.20,-2.54"/><path d="M-16.7,-35.3l-0.33,-2.36"/><path d="M-20.5,-33.3l-0.56,-1.78"/><path d="M-20.9,-33.0l-1.63,-2.05"/><path d="M-14.7,-36.4l-1.16,-1.51"/><path d="M-17.0,-35.2l-0.89,-1.16"/><path d="M-14.1,-36.8l-0.58,-1.90"/><path d="M-16.3,-35.6l-0.06,-2.17"/><path d="M-16.4,-35.5l-0.75,-1.94"/><path d="M3.8,-39.0l-0.74,-1.48"/><path d="M-9.6,-39.0l-0.62,-1.24"/><path d="M2.5,-39.0l-0.90,-1.48"/><path d="M2.5,-39.0l-1.01,-1.58"/><path d="M-8.7,-39.0l-1.38,-2.49"/><path d="M3.0,-39.0l-0.16,-1.44"/><path d="M-9.8,-39.0l-1.14,-2.11"/><path d="M-2.5,-39.0l-0.86,-1.39"/><path d="M4.0,-39.0l-0.81,-2.14"/><path d="M2.5,-39.0l-0.15,-2.20"/><path d="M-8.6,-39.0l0.03,-2.01"/><path d="M-9.6,-39.0l-0.06,-1.65"/><path d="M12.9,-34.6l-0.53,-2.32"/><path d="M8.7,-36.6l-0.48,-1.24"/><path d="M13.5,-34.2l-1.17,-1.76"/><path d="M9.7,-36.2l-0.98,-1.56"/><path d="M6.9,-37.5l-1.17,-2.08"/><path d="M7.7,-37.2l-0.03,-1.92"/><path d="M4.8,-38.6l-0.58,-1.88"/><path d="M5.8,-38.1l-0.90,-1.75"/><path d="M6.3,-37.8l-0.67,-1.60"/><path d="M13.7,-34.1l-0.74,-1.10"/><path d="M13.2,-34.4l-0.20,-1.68"/><path d="M5.1,-38.5l-0.26,-1.37"/></g>
+
+</svg>

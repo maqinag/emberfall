@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 100" width="800" height="800">
+<!-- 熔心巨兽 · 手绘立绘 -->
+<defs><filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e3226"/><stop offset="1" stop-color="#2c100a"/></linearGradient><linearGradient id="spike" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4038"/><stop offset="1" stop-color="#140a08"/></linearGradient><linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset="1" stop-color="#ff5a1a"/></linearGradient><linearGradient id="maw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd070"/><stop offset="1" stop-color="#ff4a12"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#ff6a2a" stop-opacity="0.9"/><stop offset="1" stop-color="#ff6a2a" stop-opacity="0"/></radialGradient></defs>
+<g transform="scale(0.88)">
+<path d="M28,-62 L34,-56 L41,-56" fill="none" stroke="#ff6a2a" stroke-width="3.08" opacity="0.32" stroke-linecap="round"/><path d="M28,-62 L34,-56 L41,-56" fill="none" stroke="#ff6a2a" stroke-width="1.1" stroke-linecap="round"/><path d="M28,-62 L34,-56 L41,-56" fill="none" stroke="#fff3c4" stroke-width="0.35200000000000004" stroke-linecap="round"/>
+<path d="M26,-42 L27,-38.6 L28,-42 Z" fill="#f1e0c0" stroke="#2a100a" stroke-width="0.25"/>
+<path d="M32,-43 L33,-39.2 L34,-43 Z" fill="#f1e0c0" stroke="#2a100a" stroke-width="0.25"/>
+<path d="M38,-44 L39,-40.6 L40,-44 Z" fill="#f1e0c0" stroke="#2a100a" stroke-width="0.25"/>
+<path d="M43,-45 L44,-42.2 L45,-45 Z" fill="#f1e0c0" stroke="#2a100a" stroke-width="0.25"/>
+</g>
+</svg>

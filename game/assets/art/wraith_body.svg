@@ -15,4 +15,5 @@
 <path d="M13,-56 C20,-54 26,-50 30,-48" stroke="#8fb9cf" stroke-width="3.6" fill="none" stroke-linecap="round"/>
 <circle cx="30.6" cy="-48" r="2" fill="#bfe6f4" stroke="#20384c" stroke-width="0.3"/>
 <path d="M-10,-74 C-5,-90 11,-90 15,-76" fill="none" stroke="#d6f6ff" stroke-width="0.6" opacity="0.8" stroke-linecap="round"/>
+
 </svg>

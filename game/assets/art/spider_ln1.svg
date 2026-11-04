@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 100" width="800" height="800">
+<!-- 幽林毒蛛 · 手绘立绘 -->
+<defs><filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f5a86"/><stop offset="1" stop-color="#241c2e"/></linearGradient><radialGradient id="eyeglow"><stop offset="0" stop-color="#b6ff8f" stop-opacity="0.9"/><stop offset="1" stop-color="#b6ff8f" stop-opacity="0"/></radialGradient><linearGradient id="ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0fdff"/><stop offset="1" stop-color="#7cc8e8"/></linearGradient></defs>
+<g fill="none" stroke-linecap="round" filter="url(#rough)">
+<g fill="none" stroke="#4e3f5e" stroke-width="0.3" stroke-linecap="round"><path d="M22.7,-14.7l0.95,-0.75"/><path d="M19.3,-26.7l1.64,-0.70"/><path d="M24.1,-10.2l1.58,-0.54"/><path d="M19.3,-26.7l1.06,-1.06"/><path d="M22.7,-14.9l1.70,-0.72"/><path d="M24.8,-7.7l1.55,-0.42"/><path d="M23.5,-12.1l1.31,-0.54"/><path d="M24.8,-7.7l1.36,-0.48"/><path d="M19.8,-25.0l1.20,-0.97"/><path d="M22.2,-16.5l1.08,-0.74"/></g>
+<path d="M5,-18 L16,-38" stroke="#0b090d" stroke-width="3.6"/><path d="M16,-38 L24.1,-22.8" stroke="#0b090d" stroke-width="2.8080000000000003"/><path d="M24.1,-22.8 L27,0" stroke="#0b090d" stroke-width="1.6560000000000001"/><circle cx="16" cy="-38" r="2.232" fill="#0b090d" stroke="none"/>
+<path d="M5,-18 L16,-38" stroke="#241c2e" stroke-width="2.8"/><path d="M16,-38 L24.1,-22.8" stroke="#241c2e" stroke-width="2.1839999999999997"/><path d="M24.1,-22.8 L27,0" stroke="#241c2e" stroke-width="1.288"/><circle cx="16" cy="-38" r="1.736" fill="#241c2e" stroke="none"/>
+<path d="M5,-19 L16,-39" fill="none" stroke="#9383a4" stroke-width="0.5" opacity="0.65" stroke-linecap="round"/>
+</g>
+</svg>
