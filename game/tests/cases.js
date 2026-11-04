@@ -1084,6 +1084,215 @@
   check("局数从比分算，同时倒下不跳号", g.duel.round === 3, g.duel.round);
   g.duel = null;
 
+  /* ---------- 联机插值 ---------- */
+  var NS = W.NetSync;
+  // 同一段匀速移动，带抖动地收包，比较每帧位移的波动。旧做法 20Hz 向最新位置 lerp，新做法 30Hz 插值
+  function jitterRun(gap, step) {
+    var seed = 7, pk = [], x0 = 0, out = [], i = 0;
+    function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    for (var ts = 0; ts < 4000; ts += gap) pk.push({ ts: ts, at: ts + 40 + rnd() * 30, x: ts * 0.262 });
+    pk.sort(function (a, b) { return a.at - b.at; });
+    var st = {};
+    for (var now = 100; now < 3900; now += 1000 / 60) {
+      while (i < pk.length && pk[i].at <= now) step.recv(st, pk[i++], now);
+      var x = step.frame(st, now);
+      out.push(x - x0); x0 = x;
+    }
+    out = out.slice(20);
+    var mean = out.reduce(function (a, b) { return a + b; }, 0) / out.length;
+    return Math.sqrt(out.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / out.length);
+  }
+  var oldJit = jitterRun(50, {
+    recv: function (st, q) { st.t = q.x; },
+    frame: function (st) { st.x = (st.x || 0) + ((st.t || 0) - (st.x || 0)) * (16 / 60); return st.x; }
+  });
+  var newJit = jitterRun(1000 / 30, {
+    recv: function (st, q, now) { st.c = st.c || NS.clock(); st.r = st.r || NS.track(); NS.note(st.c, q.ts, now); NS.push(st.r, q.ts, q.x, 0); },
+    frame: function (st, now) { var a = st.r && NS.sample(st.r, NS.at(st.c, now)); return a ? a.x : 0; }
+  });
+  check("抖动网络下逐帧位移波动至少减半", newJit < oldJit * 0.5, "旧 " + oldJit.toFixed(2) + " 新 " + newJit.toFixed(2));
+
+  var tr = NS.track();
+  check("空轨迹不给位置", NS.sample(tr, 100) === null, "");
+  NS.push(tr, 100, 10, 0);
+  check("只有一帧时停在原地", NS.sample(tr, 500).x === 10, "");
+  NS.push(tr, 200, 20, 0);
+  check("两帧之间走直线", NS.sample(tr, 150).x === 15, NS.sample(tr, 150).x);
+  check("快照断档时外推有上限", NS.sample(tr, 9999).x === 30, NS.sample(tr, 9999).x);
+  NS.push(tr, 300, 900, 0);
+  check("传送不滑行", NS.sample(tr, 250).x === 900 && tr.buf.length === 1, NS.sample(tr, 250).x);
+  var ck = NS.clock();
+  NS.note(ck, 0, 5080); NS.note(ck, 33, 5095); NS.note(ck, 66, 5190);
+  check("时钟差取最小值，不被一次卡顿带偏", ck.skew === 5062, ck.skew);
+  check("空列表推进弹道不报错", (NS.drift([], 1), true), "");
+  var sh = [[0, 0, 100, 50]]; NS.drift(sh, 0.5);
+  check("弹道按速度前推", sh[0][0] === 50 && sh[0][1] === 25, sh[0]);
+
+  p = arena("vanguard");
+  var wire = 0, oldWs = W.Net.ws;
+  W.Net.ws = { readyState: 1, send: function (s) { wire = s.length; } };
+  W.Net.playerState(g);
+  W.Net.ws = oldWs;
+  var fat = {};
+  for (var fk in p) if (typeof p[fk] === "number" || typeof p[fk] === "boolean") fat[fk] = p[fk];
+  var fatLen = JSON.stringify({ t: "p", s: fat, b: [], pet: null }).length;
+  check("玩家状态包至少减半", wire > 0 && wire < fatLen / 2, wire + " / " + fatLen);
+
+  /* ---------- 人物技能 ---------- */
+  var SK = W.Skills;
+  function learned(hero, level, skills) {
+    var q = arena(hero); q.level = level; q.skills = skills; q.ember = 100; q.flip = 1; g.foes = [];
+    return q;
+  }
+  check("每位英雄 4 招", ["vanguard", "ranger", "mage"].every(function (h) { return SK.list(h).length === 4; }), "");
+  p = arena("mage");
+  check("开局只装原技能", p.skills[0] === "meteor" && p.skills[1] === null, p.skills);
+  check("空槽放不出来", !SK.ready(p, 1) && SK.cost(p, 1) === Infinity, SK.cost(p, 1));
+  check("没到等级不能装", !SK.equip(g, "chain", 1) && p.skills[1] === null, p.skills);
+  p.level = 9;
+  check("到等级能装第二槽", SK.equip(g, "chain", 1) && p.skills[1] === "chain", p.skills);
+  SK.equip(g, "chain", 0);
+  check("装到另一槽时两槽互换", p.skills[0] === "chain" && p.skills[1] === "meteor", p.skills);
+  check("别人的技能装不上", !SK.equip(g, "quake", 0), p.skills);
+  check("读档恢复技能", new W.Player("mage", { level: 9, skills: ["nova", "blink"] }).skills.join() === "nova,blink", "");
+  check("旧存档默认原技能", new W.Player("ranger", { level: 5 }).skills.join() === "pierce,", "");
+  check("坏存档不装陌生技能", new W.Player("mage", { skills: ["quake", 7] }).skills.join() === "meteor,", "");
+  p = learned("vanguard", 9, ["quake", "bash"]); p.ember = 10; press("skill2"); tick(1);
+  check("余烬不够放不出第二技能", p.ember === 10, p.ember);
+
+  p = learned("vanguard", 9, ["quake", "bash"]); e = foeAt("scaleguard", 120); hp = e.hp; var x0b = p.x;
+  press("skill2"); tick(1);
+  check("盾冲按第二技能键放出", p.ember < 100 && e.hp < hp && p.iframe > 0, p.ember);
+  tick(20);
+  check("盾冲向前位移", p.x > x0b + 60, p.x - x0b);
+  p = learned("vanguard", 9, ["cry", null]); var pow0 = p.power(); SK.cast(p, g, 0);
+  check("战吼加攻击", Math.abs(p.power() / pow0 - 1.25) < 0.01, p.power() / pow0);
+  tick(380);
+  check("战吼到时结束", p.cryT === 0, p.cryT);
+  p = learned("vanguard", 9, ["whirl", null]); e = foeAt("scaleguard", -100); hp = e.hp; SK.cast(p, g, 0);
+  var after1 = e.hp; tick(20);
+  check("旋斩打到身后并连斩两次", after1 < hp && e.hp < after1, hp + "/" + after1 + "/" + e.hp);
+  p = learned("ranger", 9, ["smoke", null]); var pow1 = p.power(); SK.cast(p, g, 0);
+  check("烟步无敌并标记下一箭", p.iframe >= 0.6 && p.power() > pow1 * 1.7, p.iframe);
+  p = learned("ranger", 9, ["snare", null]); e = foeAt("wolf", 120); SK.cast(p, g, 0); tick(4);
+  check("钉锁定住普通敌人", e.state === "recover" && e.chillT > 0, e.state);
+  p = learned("ranger", 9, ["snare", null]); e = foeAt("wolf", 120); e.isBoss = true; var st0 = e.state; g.chillFoe(e, 3, 2);
+  check("定身对首领只减速", e.state === st0 && e.chillT === 3, e.state);
+  var fired = 0, realShoot = g.shoot;
+  g.shoot = function (o) { fired++; realShoot.call(g, o); };
+  p = learned("ranger", 9, ["rain", null]); SK.cast(p, g, 0); tick(40);
+  check("箭雨落下 5 支", fired === 5 && p.later.length === 0, fired);
+  g.shoot = realShoot;
+  p = learned("ranger", 9, ["rain", null]); SK.cast(p, g, 0); p.downed = true; tick(2);
+  check("倒下后排队的技能作废", p.later.length === 0, p.later.length);
+  p = learned("mage", 9, ["blink", null]); var bx = p.x; SK.cast(p, g, 0);
+  check("闪现向前瞬移", p.x > bx + 100 && p.iframe > 0, p.x - bx);
+  p = learned("mage", 9, ["blink", null]); g.room.rects.push({ x: p.x + 60, y: 0, w: 48, h: 2000, gate: true }); bx = p.x; SK.cast(p, g, 0);
+  g.room.rects.pop();
+  check("闪现穿不过封门", p.x < bx + 60, p.x - bx);
+  p = learned("mage", 9, ["nova", null]); e = foeAt("scaleguard", 100); hp = e.hp; SK.cast(p, g, 0);
+  check("冰环伤害并减速", e.hp < hp && e.chillT > 0, e.chillT);
+  p = learned("mage", 9, ["chain", null]); var c1 = foeAt("scaleguard", 80), c2 = foeAt("scaleguard", 160), c3 = foeAt("scaleguard", 240), c4 = foeAt("scaleguard", 300);
+  SK.cast(p, g, 0);
+  check("烬链打最近 3 个", c1.hp < c1.maxHp && c3.hp < c3.maxHp && c4.hp === c4.maxHp, c4.hp);
+  p = learned("mage", 9, ["chain", null]); SK.cast(p, g, 0);
+  check("烬链身边没敌人不报错", p.ember === 60, p.ember);
+  W.Modes.skills.draw(document.createElement("canvas").getContext("2d"), g);
+
+  // 决斗：技能走同一条上报通道
+  function duelCast(hero, skill, dist) {
+    var q = learned(hero, 9, [skill, null]), out = [], ws = W.Net.ws;
+    g.ghost = W.Net.makeGhost("ranger"); g.ghost.x = q.x + dist; g.ghost.y = q.y;
+    g.duel = { round: 1, me: 0, them: 0, count: 0, over: false };
+    W.Net.ws = { readyState: 1, send: function (s) { out.push(JSON.parse(s)); } };
+    SK.cast(q, g, 0);
+    W.Net.ws = ws; g.duel = null; g.ghost = null;
+    return out.filter(function (m) { return m.t === "dhit"; });
+  }
+  check("裂地能打到决斗对手", duelCast("vanguard", "quake", 90).length === 1, "");
+  check("烬链能打到决斗对手", duelCast("mage", "chain", 120).length === 1, "");
+  check("冰环能打到决斗对手", duelCast("mage", "nova", 100).length === 1, "");
+  p = learned("vanguard", 9, ["cry", null]); p.cryT = 3;
+  check("战吼算进决斗倍率", SK.duelMul(p) === 1.25, SK.duelMul(p));
+
+  /* ---------- 天赋二选一 ---------- */
+  function full(hero, ids) { var q = arena(hero); q.level = 30; ids.forEach(function (id) { TL.learn(q, id); }); return q; }
+  check("每位英雄 24 个节点", ["vanguard", "ranger", "mage"].every(function (h) {
+    return TL.branches(h).reduce(function (n, b) { return n + b.nodes.length; }, 0) === 24;
+  }), "");
+  check("新节点的效果都有描述和数值", ["vanguard", "ranger", "mage"].every(function (h) {
+    return TL.branches(h).every(function (b) { return b.nodes.every(function (n) { return n.desc && Object.keys(n.mods).length; }); });
+  }), "");
+  var M4 = ["m1", "m2", "m3", "m4"], G4 = ["g1", "g2", "g3", "g4"];
+  p = full("vanguard", ["m1", "m2", "m3"]);
+  check("第 4 层没学不能选第 5 层", !TL.learn(p, "m5a"), p.talents.length);
+  p = full("vanguard", M4);
+  check("学完第 4 层能选第 5 层", TL.learn(p, "m5a"), p.talents.length);
+  check("同层另一项不能再学", !TL.learn(p, "m5b") && TL.taken(p, "m5b"), p.talents.length);
+  check("选了任一项都能进第 6 层", TL.learn(p, "m6b"), p.talents.length);
+  check("二选一后第 6 层也互斥", !TL.learn(p, "m6a"), p.talents.length);
+  p.souls = 500;
+  check("重置后能换另一项", TL.reset(p) && M4.every(function (id) { return TL.learn(p, id); }) && TL.learn(p, "m5b"), p.talents.length);
+  check("旧存档的天赋照常读", new W.Player("vanguard", { level: 5, talents: ["m1", "g1"] }).tal("atk") === 1.1, "");
+  var maxPts = TL.branches("mage").reduce(function (n, b) { return n + TL.ROWS; }, 0);
+  check("点满 18 点", maxPts === 18, maxPts);
+
+  // 菜单
+  p = full("vanguard", M4); g.mode = "talents"; g.tcur = { col: 0, row: 4, side: 0 };
+  press("right"); tick(1);
+  check("二选一行右键先到右项", g.tcur.col === 0 && g.tcur.side === 1, JSON.stringify(g.tcur));
+  press("interact"); tick(1);
+  check("菜单学到右项", p.talents.indexOf("m5b") >= 0, p.talents);
+  press("right"); tick(1);
+  check("再按右键换列", g.tcur.col === 1 && g.tcur.side === 0, JSON.stringify(g.tcur));
+  press("left"); tick(1);
+  check("左键回来落在右项", g.tcur.col === 0 && g.tcur.side === 1, JSON.stringify(g.tcur));
+  g.tcur = { col: 1, row: 5, side: 1 }; press("down"); tick(1);
+  check("移到底行后不留左右状态", g.tcur.row === 6 && !g.tcur.side, JSON.stringify(g.tcur));
+  W.HUD.talents(document.createElement("canvas").getContext("2d"), g);
+  press("interact"); tick(1);
+  check("底行返回", g.mode === "rest", g.mode);
+  g.mode = "play";
+
+  // 效果
+  p = full("vanguard", M4.concat("m5a")); e = foeAt("scaleguard", 70);
+  var st = p.power(); g.hitFoe(e, 1, 1); g.hitFoe(e, 1, 1); g.hitFoe(e, 1, 1); p.startAttack(g, {});
+  check("连斩：三连后下一击加伤", Math.abs(p.power() / st - 1.4) < 0.01 && p.streakN === 0, p.power() / st);
+  p.startAttack(g, {});
+  check("连斩只算一击", Math.abs(p.power() / st - 1) < 0.01, p.power() / st);
+  p = full("vanguard", G4.concat("g5a")); p.hp = 5; p.iframe = 0; p.takeHit(999, p.x + 50, g, null);
+  check("不屈留 1 血", p.hp === 1 && !p.downed, p.hp);
+  p.iframe = 0; p.takeHit(999, p.x + 50, g, null);
+  check("不屈只有一次", p.downed, p.hp);
+  g.mode = "play"; g.stain = null;
+  p = full("vanguard", G4.concat("g5a")); p.hp = 5; p.iframe = 0; g.duel = { round: 1, me: 0, them: 0, count: 0, over: false };
+  var gMode = W.Duel.lost; W.Duel.lost = function () {};
+  p.takeHit(999, p.x + 50, g, { duel: true, state: "act", atkDir: -1 });
+  W.Duel.lost = gMode; g.duel = null;
+  check("不屈决斗里无效", p.downed, p.hp);
+  p = full("vanguard", G4.concat("g5b")); var q0 = arena("vanguard"); q0 = null;
+  p = full("vanguard", G4.concat("g5b")); p.hp = 1000; p.maxHp = 2000; p.iframe = 0; p.takeHit(100, p.x + 50, g, null);
+  check("铁骨减伤", Math.round(1000 - p.hp) === 88, 1000 - p.hp);
+  p = full("vanguard", ["v1", "v2", "v3", "v4", "v5b"]); e = foeAt("scaleguard", 70); hp = e.hp;
+  p.flip = 1; p.guardT = 1; p.guard = true; p.perfectT = 0; p.iframe = 0; e.state = "act"; e.atkDir = -1; p.takeHit(40, e.x, g, e);
+  check("荆棘反弹", e.hp < hp, e.hp);
+  p = full("vanguard", ["v1", "v2", "v3", "v4", "v5a", "v6a"]); p.skills = ["quake", null]; p.flip = 1; p.ember = 100; g.foes = []; e = foeAt("scaleguard", 300); hp = e.hp;
+  SK.cast(p, g, 0);
+  check("余震扩大裂地范围", e.hp < hp, e.hp);
+  p = full("ranger", ["r1", "r2", "r3", "r4", "r5a"]); g.shots = []; p.shotN = 2; p.flip = 1; fired = 0;
+  g.shoot = function (o) { fired++; realShoot.call(g, o); };
+  p.startAttack(g, {}); tick(30);
+  g.shoot = realShoot;
+  check("连珠第 3 箭多一支", fired === 2, fired);
+  p = full("ranger", ["r1", "r2", "r3", "r4", "r5b"]); e = foeAt("scaleguard", 70); e.chillT = 3; hp = e.hp; g.hitFoe(e, 100, 1);
+  check("猎手对减速敌人加伤", Math.round(hp - e.hp) === 135, hp - e.hp);
+  p = full("ranger", ["r1", "r2", "r3", "r4", "r5a", "r6b"]); p.skills = ["smoke", null]; p.ember = 100; p.stam = 1; SK.cast(p, g, 0);
+  check("回气回满耐力", p.stam === p.maxStam, p.stam);
+  p = full("mage", ["s1", "s2", "s3", "s4", "s5b"]); p.ember = 80; g.shots = []; p.flip = 1; p.startAttack(g, {}); tick(30);
+  var hot = g.shots[0] && g.shots[0].dmg; p = arena("mage"); p.ember = 80; g.shots = []; p.flip = 1; p.startAttack(g, {}); tick(30);
+  check("过载法球加伤", hot > g.shots[0].dmg, hot);
+  g.shots = [];
+
   CB.feint = savedFeint; CB.unblockElite = savedUnblock;
   try { localStorage.removeItem("emberfall.rpg.v1"); } catch (err) { results.push({ name: "storage", pass: false, info: err.message }); }
   return results;

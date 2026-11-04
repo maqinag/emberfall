@@ -29,6 +29,7 @@
     this.pet = (save && save.pet) || null;
     this.wicks = (save && save.wicks) || 0;
     this.build = (save && save.build) || {};
+    W.Skills.load(this, save);
     this.relics = (save && save.relics) || [];
     this.worn = (save && save.worn) || [];
     this.shards = (save && save.shards) || 0;
@@ -80,10 +81,13 @@
     var v = this.atk * W.Arms.levelMul(this);
     if (this.hp < this.maxHp * 0.35) v *= this.tal("wrath");
     if (this.riposteT > 0) v *= 1 + this.tal("riposte");
+    if (this.cryT > 0) v *= W.TUNE.SKILL_RULES.cry;
+    if (this.markT > 0) v *= W.TUNE.SKILL_RULES.mark;
+    if (this.streakOn) v *= 1.4;
     return v;
   };
 
-  Player.prototype.skillCost = function () { return N.skillCost * this.tal("skillCost"); };
+  Player.prototype.skillCost = function () { return W.Skills.cost(this, 0); };
 
   Player.prototype.maxAir = function () { return this.abilities.djump ? 1 + this.tal("airJump") : 0; };
 
@@ -103,7 +107,7 @@
 
   Player.prototype.refill = function () {
     this.hp = this.maxHp; this.stam = this.maxStam; this.flasks = this.flaskMax;
-    this.downed = false; this.iframe = 0; this.stun = 0;
+    this.downed = false; this.iframe = 0; this.stun = 0; this.undyingUsed = false;
   };
 
   Player.prototype.spend = function (n) {
@@ -125,9 +129,12 @@
     this.barrier = Math.max(0, this.barrier - dt);
     this.riposteT = Math.max(0, (this.riposteT || 0) - dt);
     this.webT = Math.max(0, (this.webT || 0) - dt);
+    this.cryT = Math.max(0, (this.cryT || 0) - dt);
+    this.markT = Math.max(0, (this.markT || 0) - dt);
     this.stamWait = Math.max(0, this.stamWait - dt);
     if (this.stamWait === 0) this.stam = Math.min(this.maxStam, this.stam + N.staminaRegen * dt);
-    if (this.downed) { this.vx *= 0.9; this.vy += N.gravity * dt; W.Physics.move(this, room, dt); return; }
+    if (this.downed) { this.later.length = 0; this.vx *= 0.9; this.vy += N.gravity * dt; W.Physics.move(this, room, dt); return; }
+    W.Skills.tick(this, dt);
 
     if (this.drink > 0) {
       this.drink -= dt;
@@ -223,14 +230,16 @@
         this.startAttack(g, inp);
       } else if (inp.specialPress) {
         this.special(g);
-      } else if (inp.skillPress && this.ember >= this.skillCost()) {
-        this.skill(g);
+      } else if (inp.skillPress && W.Skills.ready(this, 0)) {
+        W.Skills.cast(this, g, 0);
+      } else if (inp.skill2Press && W.Skills.ready(this, 1)) {
+        W.Skills.cast(this, g, 1);
       } else if (inp.swapPress && !attacking && W.Arms.cycle(this)) {
         g.toast = "切换为 " + this.wdef.name;
         g.toastT = 1.5;
         G.Sound.play("click");
       } else if (inp.flaskPress && this.flasks > 0 && this.hp < this.maxHp) {
-        this.flasks--; this.drink = N.flaskTime;
+        this.flasks--; this.drink = N.flaskTime * this.tal("drink");
       }
     }
     if (this.id === "vanguard") {
@@ -260,12 +269,12 @@
     if (holdOk) {
       this.holdT = (this.holdT || 0) + dt;
       if (this.holdT > 0.12) {
-        var was = this.chargeT || 0;
-        this.chargeT = Math.min(C.chargeMin + 0.1, was + dt);
-        if (was < C.chargeMin && this.chargeT >= C.chargeMin) { g.burst(this.x, this.y - 40, "#ffd98a", 14); G.Sound.play("charge"); }
+        var was = this.chargeT || 0, full = C.chargeMin * this.tal("chargeTime");
+        this.chargeT = Math.min(full + 0.1, was + dt);
+        if (was < full && this.chargeT >= full) { g.burst(this.x, this.y - 40, "#ffd98a", 14); G.Sound.play("charge"); }
       }
     } else {
-      if (this.chargeT >= C.chargeMin && !inp.attack && !this.busy() && this.rollT <= 0) this.startAttack(g, inp, true);
+      if (this.chargeT >= C.chargeMin * this.tal("chargeTime") && !inp.attack && !this.busy() && this.rollT <= 0) this.startAttack(g, inp, true);
       this.chargeT = 0;
       this.holdT = 0;
     }
@@ -297,6 +306,8 @@
   Player.prototype.startAttack = function (g, inp, charged) {
     var w = this.wdef;
     this.charged = !!charged;
+    this.streakOn = this.tal("streak") > 0 && (this.streakN || 0) >= 3;
+    if (this.streakOn) this.streakN = 0;
     this.spend(N.attackCost * w.stam * (charged ? 2 : 1));
     this.combo = this.comboT > 0 ? (this.combo + 1) % 3 : 0;
     this.comboT = 0.62;
@@ -335,20 +346,24 @@
     this.atkHit = true;
     var dir = this.flip;
     if (w.ranged) {
-      var pw = this.power() * w.atk * (this.charged ? C.chargeMul : 1);
+      var pw = this.power() * w.atk * (this.charged ? C.chargeMul * this.tal("chargeDmg") : 1);
+      this.markT = 0;
+      if (w.ranged !== "arrow" && this.ember > 60) pw *= this.tal("overload");
       if (w.ranged === "arrow") {
+        this.shotN = (this.shotN || 0) + 1;
+        if (this.tal("volley") && this.shotN % 3 === 0) g.shoot({ x: this.x + dir * 30, y: this.y - 42, vx: dir * 900, vy: 0, r: 7, dmg: pw, owner: "hero", kind: "arrow", life: 1 });
         g.shoot({ x: this.x + dir * 30, y: this.y - 26, vx: dir * 900, vy: 0, r: this.charged ? 11 : 7, dmg: pw, owner: "hero", kind: "arrow", life: 1, pierce: this.charged || this.tal("pierce") > 0, heavy: this.charged });
       } else {
         g.shoot({
           x: this.x + dir * 34, y: this.y - 26, vx: dir * (w.ranged === "ice" ? 680 : 560), vy: 0, r: 12, dmg: pw, owner: "hero", kind: w.ranged, life: 1.1,
-          blast: this.tal("orbBlast") || (this.charged ? 90 : 0), blastMul: 0.5, chill: w.chill, heavy: this.charged
+          blast: this.tal("orbBlast") || (this.charged ? 90 : 0), blastMul: 0.5, chill: w.chill || this.tal("orbChill"), heavy: this.charged
         });
       }
       return;
     }
     var mul = w.atk * (this.combo === 2 ? w.combo + this.tal("finisher") : 1);
     var reach = w.reach;
-    if (this.charged) { mul = w.atk * C.chargeMul; reach *= C.chargeReach; }
+    if (this.charged) { mul = w.atk * C.chargeMul * this.tal("chargeDmg"); reach *= C.chargeReach; }
     if (!this.onGround) this.vx += dir * 60;
     else this.vx = dir * (w.step || 200);
     if (w.style === "pierce" || w.style === "flurry") W.Feel.thrust(g, this.x + dir * 30, this.y - 40, dir, reach);
@@ -357,6 +372,7 @@
     if (tall >= 76) top = this.y - tall;
     g.hitArea(dir > 0 ? this.x - 8 : this.x - reach, top, reach + 8, tall, this.power() * mul, dir, !!w.heavy || this.charged || this.combo === 2 || this.riposteT > 0);
     this.riposteT = 0;
+    this.markT = 0;
   };
 
   Player.prototype.special = function (g) {
@@ -376,23 +392,7 @@
     }
   };
 
-  Player.prototype.skill = function (g) {
-    this.ember -= this.skillCost();
-    this.atkAnim = this.atkAnimMax = 0.42;
-    this.atkHit = true;
-    var dir = this.flip, pw = this.power() * this.tal("skill");
-    this.riposteT = 0;
-    if (this.id === "vanguard") {
-      g.quake(this.x + dir * 90, this.y, 170, pw * 2.4);
-      G.Sound.play("heavy");
-    } else if (this.id === "ranger") {
-      g.shoot({ x: this.x + dir * 30, y: this.y - 26, vx: dir * 1200, vy: 0, r: 11, dmg: pw * 2.2, owner: "hero", kind: "arrow", life: 1, pierce: true });
-      G.Sound.play("arrow");
-    } else {
-      g.shoot({ x: this.x + dir * 240, y: this.y - 420, vx: dir * 60, vy: 760, r: 22, dmg: pw * 2.6, owner: "hero", kind: "meteor", life: 1.2, blast: 130 });
-      G.Sound.play("meteor");
-    }
-  };
+  Player.prototype.skill = function (g) { W.Skills.cast(this, g, 0); };
 
   // 返回实际结算：格挡、弹反、护罩都在这里
   Player.prototype.takeHit = function (dmg, fromX, g, src) {
@@ -410,7 +410,8 @@
         g.parried(src, this);
         return;
       }
-      this.spend(dmg * N.guardStamina);
+      this.spend(dmg * N.guardStamina * this.tal("guardCost"));
+      if (this.tal("thorns") && src && src.damage) g.hitFoe(src, dmg * this.tal("thorns"), this.flip, false);
       dmg *= N.guardReduce * this.tal("guard") * this.wdef.guard;
       this.vx = dir * 120;
       W.Feel.spark(g, this.x + this.flip * 24, this.y - 42, this.flip, "#e8ecf1");
@@ -428,9 +429,20 @@
       g.shake(7); g.hitstop(0.05);
       G.Sound.play("hit");
     }
+    // 决斗的血量和伤害是统一的，减伤和保命天赋不算
+    var fair = !!(src && src.duel);
+    if (!fair) dmg *= this.tal("taken") * (this.ember >= 100 ? this.tal("emberArmor") : 1);
     this.hp -= dmg;
     this.iframe = N.hurtIframe;
     g.number(this.x, this.y - 80, Math.round(dmg), "#ff7a6a");
+    if (this.hp <= 0 && !fair && this.tal("undying") && !this.undyingUsed) {
+      this.undyingUsed = true;
+      this.hp = 1;
+      this.iframe = 1.2;
+      g.number(this.x, this.y - 104, "不屈", "#ffd98a");
+      g.burst(this.x, this.y - 40, "#ffd98a", 26);
+      return;
+    }
     if (this.hp <= 0) { this.hp = 0; this.downed = true; g.onDeath(); }
   };
 

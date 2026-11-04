@@ -53,7 +53,7 @@
       g.onKill(this);
       return;
     }
-    this.addPoise(dmg * (heavy ? C.poiseHeavy : 1) * (this.isBoss ? C.bossPoise : 1) * g.player.relicMul("poise"));
+    this.addPoise(dmg * (heavy ? C.poiseHeavy : 1) * (this.isBoss ? C.bossPoise : 1) * g.player.relicMul("poise") * g.player.tal("poise"));
   };
 
   // 架势打满就跪地，留出处决的窗口。小怪几刀就死，不走这套
@@ -95,7 +95,9 @@
   Enemy.prototype.strike = function (g, x, y, w, h, dmg) {
     var box = { x: x, y: y, w: w, h: h }, landed = false;
     g.allies().forEach(function (p) {
-      if (p.downed || !W.Physics.overlap(p.x - p.w / 2, p.y - p.h, p.w, p.h, box)) return;
+      // 队友画面比实际晚一点，判定用收到的最新位置
+      var px = p.tx === undefined ? p.x : p.tx, py = p.ty === undefined ? p.y : p.ty;
+      if (p.downed || !W.Physics.overlap(px - p.w / 2, py - p.h, p.w, p.h, box)) return;
       var was = p.hp;
       p.takeHit(dmg, this.x, g, this);
       if (p.hp !== was) landed = true;

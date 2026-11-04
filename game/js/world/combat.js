@@ -27,7 +27,7 @@
 
   p.executeHit = function (pl, e) {
     if (e.dead) return;
-    var dmg = e.isBoss ? e.maxHp * C.execBoss + pl.power() * 2 : pl.power() * C.execMul;
+    var dmg = (e.isBoss ? e.maxHp * C.execBoss + pl.power() * 2 : pl.power() * C.execMul) * pl.tal("execDmg");
     this.hitFoe(e, dmg, pl.flip, true);
     if (this.netGuest) W.Net.send({ t: "exec", id: e.netId });
     e.brokenT = 0;
@@ -35,7 +35,7 @@
     e.state = "recover";
     e.timer = 0.6;
     pl.hp = Math.min(pl.maxHp, pl.hp + pl.maxHp * C.execHeal * pl.relicMul("execHeal"));
-    pl.ember = Math.min(100, pl.ember + C.execEmber);
+    pl.ember = Math.min(100, pl.ember + C.execEmber + pl.tal("execEmber"));
     this.number(e.x, e.y - e.h - 34, "处决", "#ff9a52");
     W.Feel.spark(this, e.x, e.y - e.h * 0.5, pl.flip, "#ffb04a");
     this.burst(e.x, e.y - e.h * 0.5, "#ff7a3a", 34);
@@ -59,6 +59,8 @@
   p.shoot = function (o) { this.shots.push(o); };
 
   p.hitFoe = function (e, dmg, dir, heavy) {
+    if (e.chillT > 0 || e.freeze > 0) dmg *= this.player.tal("hunter");
+    if (this.player.tal("streak")) this.player.streakN = (this.player.streakN || 0) + 1;
     e.damage(dmg, dir, this, heavy);
     this.kick = (dir || 0) * (heavy ? 10 : 5);
     if (G.Sound.ctx) {
@@ -80,6 +82,17 @@
     }, this);
     if (this.duel && W.Duel.hit(this, box, dmg, dir, heavy === true)) any = true;
     return W.Mechs.strike(this, box, heavy === true) || any;
+  };
+
+  // 减速和定身归房主管，客机只是先把效果画出来
+  p.chillFoe = function (e, t, root) {
+    if (this.netGuest) {
+      e.freeze = t;
+      W.Net.send({ t: "chill", id: e.netId, c: t, root: root || 0 });
+      return;
+    }
+    e.chillT = Math.max(e.chillT || 0, t);
+    if (root && !e.isBoss && !e.dead) { e.windup = 0; e.vx = 0; e.state = "recover"; e.timer = root; }
   };
 
   p.quake = function (x, y, r, dmg) {

@@ -14,7 +14,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = 0, passed = 0;
 
 function check(name, ok, detail) {
-  if (ok) { passed++; console.log("ok   " + name); } else { failed++; console.log("FAIL " + name + "  -> " + JSON.stringify(detail)); }
+  if (ok) { passed++; console.log("ok   " + name + (process.env.SHOW_INFO && detail !== undefined ? "  -> " + detail : "")); } else { failed++; console.log("FAIL " + name + "  -> " + JSON.stringify(detail)); }
 }
 
 async function browser(port) {
@@ -134,6 +134,32 @@ try {
   check("房主看到队友移动", await until(() => A.ev("Math.abs(__game.ghost.x - 900) < 80")));
   check("敌人刷出", await until(() => A.ev("__game.foes.filter(function(e){return !e.dead}).length >= 2")));
   check("敌人同步到队友", await until(() => B.ev("__game.foes.length >= 2 && __game.foes[0].remote === true")));
+
+  /* 技能同步 */
+  await A.ev("window.__fx=0;(function(){var S=G.World.Skills,o=S.show;S.show=function(){window.__fx++;return o.apply(this,arguments)}})();1");
+  await B.ev("(function(){var g=__game,p=g.player;p.level=9;p.skills=['smoke',null];p.ember=100;G.World.Skills.cast(p,g,0);return 1})()");
+  check("对方看得到技能特效", await until(() => A.ev("window.__fx > 0")));
+  await B.ev("(function(){var g=__game;g.chillFoe(g.foes[0],3,0);return 1})()");
+  check("客机的减速在房主生效", await until(() => A.ev("__game.foes.some(function(e){return e.chillT>0})")));
+  check("房主的减速同步回客机", await until(() => B.ev("__game.foes.some(function(e){return e.freeze>0})")));
+  check("延迟数字有值", await until(() => B.ev("G.World.Net.rtt > 0")));
+
+  /* 人为加 80±15ms 单程延迟，保持发送顺序，看队友走路是否连续 */
+  const lag = "(function(){var s=WebSocket.prototype.send,last=0;window.__send=s;WebSocket.prototype.send=function(d){var w=this,at=Math.max(last,performance.now()+65+Math.random()*30);last=at;setTimeout(function(){if(w.readyState===1)s.call(w,d)},at-performance.now())};return 1})()";
+  await A.ev(lag); await B.ev(lag);
+  await sleep(700);
+  await A.ev("(function(){var g=__game;g.player.x=200;g.input.right=true;return 1})()");
+  await sleep(300);
+  await B.ev("window.__walk=[];(function f(){window.__walk.push(__game.ghost.x);if(window.__walk.length<100)requestAnimationFrame(f)})();1");
+  await until(() => B.ev("window.__walk.length >= 100"));
+  await A.ev("__game.input.right=false;1");
+  const walk = await B.ev("JSON.stringify(window.__walk)").then(JSON.parse);
+  const steps = walk.slice(1).map((v, i) => Math.abs(v - walk[i]));
+  const stalls = steps.filter((s) => s < 0.2).length;
+  check("80ms 延迟下队友走路连续", walk[99] - walk[0] > 120 && Math.max(...steps) < 40 && stalls < 5, "总位移 " + Math.round(walk[99] - walk[0]) + " 最大步长 " + Math.max(...steps).toFixed(1) + " 停顿帧 " + stalls);
+  check("延迟数字反映网络", await until(() => B.ev("G.World.Net.rtt > 100")), await B.ev("Math.round(G.World.Net.rtt)"));
+  await A.ev("WebSocket.prototype.send=window.__send;1"); await B.ev("WebSocket.prototype.send=window.__send;1");
+  await sleep(300);
   check("联机敌人血量翻倍", await A.ev("(function(){var e=__game.foes[0];return e.maxHp >= G.World.TUNE.FOES[e.key].hp * 1.5})()"));
 
   /* 队友打敌人，房主结算 */

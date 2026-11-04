@@ -41,7 +41,7 @@ try {
   if (ex) throw new Error(ex.exception?.description || ex.text);
   const rows = res.result.result.value;
   const bad = rows.filter((r) => !r.pass);
-  for (const r of rows) console.log(`${r.pass ? "ok  " : "FAIL"} ${r.name}${r.pass ? "" : "  -> " + r.info}`);
+  for (const r of rows) console.log(`${r.pass ? "ok  " : "FAIL"} ${r.name}${r.pass && !process.env.SHOW_INFO ? "" : "  -> " + r.info}`);
   console.log(`\n${rows.length - bad.length} passed, ${bad.length} failed`);
   code = bad.length ? 1 : 0;
 } catch (e) {

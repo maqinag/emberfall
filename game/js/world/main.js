@@ -43,7 +43,7 @@
     var pl = this.player;
     this.save = {
       hero: pl.id, fire: this.fire, souls: pl.souls, level: pl.level, up: pl.up, abilities: pl.abilities,
-      relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents, bonusPts: pl.bonusPts, pets: pl.pets, pet: pl.pet, wicks: pl.wicks, build: pl.build,
+      relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents, bonusPts: pl.bonusPts, pets: pl.pets, pet: pl.pet, wicks: pl.wicks, build: pl.build, skills: pl.skills,
       weapons: pl.weapons, wlevels: pl.wlevels, equipped: pl.weaponId,
       flags: this.flags, visited: this.visited, stain: this.stain || null, savedAt: Date.now()
     };
@@ -220,7 +220,7 @@
           if (P.overlap(e.x - e.w / 2, e.y - e.h, e.w, e.h, box)) {
             s.hit.push(e);
             this.hitFoe(e, s.dmg, s.vx > 0 ? 1 : -1, !!s.heavy);
-            if (s.chill) e.chillT = s.chill;
+            if (s.chill) this.chillFoe(e, s.chill, s.root);
             if (!s.pierce) gone = true;
           }
         }
@@ -228,7 +228,7 @@
           s.landed = true;
           if (!s.pierce) gone = true;
         }
-      } else if (this.ghost && !this.ghost.downed && P.overlap(this.ghost.x - pl.w / 2, this.ghost.y - pl.h, pl.w, pl.h, box)) {
+      } else if (this.ghost && !this.ghost.downed && P.overlap(this.ghost.tx - pl.w / 2, this.ghost.ty - pl.h, pl.w, pl.h, box)) {
         this.ghost.takeHit(s.dmg, s.x, this, s.src);
         if (s.kind !== "wave") gone = true;
       } else if (!pl.downed && P.overlap(pl.x - pl.w / 2, pl.y - pl.h, pl.w, pl.h, box)) {
@@ -467,6 +467,7 @@
 
     HUD.play(ctx, this);
     W.Duel.hud(ctx, this);
+    W.Net.hud(ctx, this);
     if (this.mode === "talk") HUD.talk(ctx, this);
     else if (this.mode === "rest") HUD.rest(ctx, this);
     else if (this.mode === "relics") HUD.relics(ctx, this);

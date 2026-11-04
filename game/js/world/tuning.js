@@ -121,6 +121,27 @@
     COOP_SCALE: 1.6,
     DUEL: { hp: 600, base: 34, reward: 300, wicks: 1, daily: 3 },
     ARENA_WICK_WAVES: 5,
+    SKILL_RULES: { cry: 1.25, mark: 1.8 },
+    SKILLS: {
+      vanguard: [
+        { id: "quake", name: "裂地", desc: "重击地面，震伤前方敌人", lv: 1, cost: 35, mul: 2.4, area: 170 },
+        { id: "bash", name: "盾冲", desc: "无敌前冲撞开敌人，积累大量架势", lv: 3, cost: 30, mul: 1.6, reach: 210 },
+        { id: "cry", name: "战吼", desc: "6 秒内攻击 +25%", lv: 6, cost: 40, time: 6 },
+        { id: "whirl", name: "旋斩", desc: "前后范围连斩两次", lv: 9, cost: 45, mul: 1.5, area: 150, gap: 0.2 }
+      ],
+      ranger: [
+        { id: "pierce", name: "贯穿箭", desc: "穿透一线的重箭", lv: 1, cost: 35, mul: 2.2 },
+        { id: "smoke", name: "烟步", desc: "无敌后撤，4 秒内下一箭伤害 ×1.8", lv: 3, cost: 25, iframe: 0.6, time: 4 },
+        { id: "snare", name: "钉锁", desc: "布下陷阱，定住踩中的敌人", lv: 6, cost: 30, mul: 0.8, reach: 120, life: 6, root: 2 },
+        { id: "rain", name: "箭雨", desc: "前方连续落下 5 支箭", lv: 9, cost: 45, mul: 0.7, reach: 110, spread: 46, count: 5, gap: 0.09 }
+      ],
+      mage: [
+        { id: "meteor", name: "陨星", desc: "召下陨石，落点爆炸", lv: 1, cost: 35, mul: 2.6, area: 130 },
+        { id: "blink", name: "闪现", desc: "向前瞬移，穿不过墙", lv: 3, cost: 25, reach: 240, iframe: 0.3 },
+        { id: "nova", name: "冰环", desc: "震伤周身敌人并减速 3 秒", lv: 6, cost: 35, mul: 1.6, area: 170, chill: 3 },
+        { id: "chain", name: "烬链", desc: "电弧连锁最近的 3 个敌人", lv: 9, cost: 40, mul: 1.3, range: 340, count: 3 }
+      ]
+    },
     BUILD: {
       forge: { name: "铁砧", desc: "每级攻击 +4%", line: "刀口终于有人磨了", site: 15.9, atk: 0.04,
         tiers: [{ wicks: 2, souls: 800 }, { wicks: 4, souls: 1600 }, { wicks: 6, souls: 3000 }] },

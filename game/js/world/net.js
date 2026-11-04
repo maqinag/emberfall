@@ -2,51 +2,21 @@
 (function () {
   "use strict";
 
-  var G = window.G, W = G.World, U = G.U;
-  var SEND_GAP = 0.05, REVIVE_TIME = 2, REVIVE_RANGE = 90;
-  var SAVE_KEY = "emberfall.rpg.v1", DEFAULT_PORT = 5181, FORWARD_TRIES = 6;
+  var G = window.G, W = G.World, U = G.U, S = W.NetSync;
+  var SEND_GAP = 1 / 30, WORLD_GAP = 0.05, PING_GAP = 1, REVIVE_TIME = 2, REVIVE_RANGE = 90;
+  var SAVE_KEY = "emberfall.rpg.v1", FORWARD_TRIES = 6;
   var FOE = ["x", "y", "vx", "dir", "state", "windup", "windupMax", "lungeT", "lungeMax", "lungeDir", "atkDir", "hurtT", "hurtDir",
     "hp", "maxHp", "poiseV", "poiseMax", "brokenT", "unblock", "moving", "dead", "deathT", "deathDir", "hitFlash", "atkAnim", "freeze", "phase2", "onGround"];
+  // 只发对方画得出来、用得上的字段。按位置发数组，不带键名
+  var HERO = ["x", "y", "vx", "vy", "flip", "hp", "maxHp", "atkAnim", "atkAnimMax", "swingSide", "combo", "rollT", "hitFlash", "landT", "chargeT",
+    "stun", "drink", "barrier", "guard", "downed", "air", "onGround"];
+  var FLAGS = { guard: 1, downed: 1, air: 1, onGround: 1 };
 
   var N = W.Net = {
     SAVE_KEY: SAVE_KEY,
     lan: false, ips: [], port: 0,
     ws: null, status: "off", role: null, peer: false, hero: "vanguard", peerHero: null,
-    sendT: 0, reviveT: 0, myBoon: false, peerBoon: false,
-
-    // 双击打开的文件和 localhost 是两个来源，浏览器不让它们共享存档。
-    // 服务器开着时统一到 localhost，把这边的存档和设置带过去
-    forward: function (tries) {
-      var m = location.search.match(/[?&]lan=(\d{2,5})/);
-      var base = "http://localhost:" + (m ? m[1] : DEFAULT_PORT) + "/";
-      fetch(base + "net/info").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-        if (!d || !d.lan) return;
-        var pack = { save: localStorage.getItem(SAVE_KEY), settings: localStorage.getItem(W.Settings.KEY) };
-        location.replace(base + "#import=" + encodeURIComponent(JSON.stringify(pack)));
-      }).catch(function () {
-        // 服务器可能还在启动；一直连不上就是单机打开，留在本页
-        if (tries > 0) setTimeout(function () { N.forward(tries - 1); }, 500);
-      });
-    },
-
-    importSave: function () {
-      var m = location.hash.match(/^#import=(.+)$/);
-      if (!m) return;
-      history.replaceState(null, "", location.pathname);
-      try {
-        var pack = JSON.parse(decodeURIComponent(m[1]));
-        var incoming = pack.save ? JSON.parse(pack.save) : null;
-        var own = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
-        var valid = incoming && G.HEROES.some(function (h) { return h.id === incoming.hero; });
-        if (valid && (!own || (incoming.savedAt || 0) > (own.savedAt || 0))) localStorage.setItem(SAVE_KEY, pack.save);
-        if (pack.settings && !localStorage.getItem(W.Settings.KEY)) {
-          localStorage.setItem(W.Settings.KEY, pack.settings);
-          W.Settings.load();
-        }
-      } catch (e) {
-        if (window.console) console.warn("[net] 存档迁移失败，保留现有存档", e);
-      }
-    },
+    sendT: 0, worldT: 0, pingT: 0, rtt: 0, clock: S.clock(), rt: 0, reviveT: 0, myBoon: false, peerBoon: false,
 
     probe: function () {
       if (location.protocol === "file:") {
@@ -91,6 +61,9 @@
       var gh = new W.Player(hero);
       gh.hitCd = 0;
       gh.tx = gh.x; gh.ty = gh.y; gh.shots = [];
+      gh.track = S.track();
+      this.clock = S.clock();
+      this.rtt = 0;
       // 房主的敌人打到队友时只发通知，判定在队友自己那边
       gh.takeHit = function (dmg, fromX, g, src) {
         if (this.hitCd > 0 || this.downed) return;
@@ -183,6 +156,10 @@
       else if (g.player.downed) W.Run.finish(g, false);
     },
 
+    fx: function (g, id, x, y, dir) {
+      if (g.coop) this.send({ t: "fx", k: id, x: Math.round(x), y: Math.round(y), d: dir });
+    },
+
     /* ---- 收消息 ---- */
 
     receive: function (g, m) {
@@ -226,19 +203,30 @@
       },
       end: function (g, m) { if (g.run) W.Run.finish(g, m.win); },
       p: function (g, m) {
-        var gh = g.ghost, s = m.s;
+        var gh = g.ghost;
         if (!gh) return;
-        var x = gh.x, y = gh.y, wid = s.weaponId;
+        var s = {};
+        HERO.forEach(function (k, i) { s[k] = FLAGS[k] ? !!m.s[i] : m.s[i]; });
+        S.note(this.clock, m.ts, performance.now());
+        S.push(gh.track, m.ts, s.x, s.y, s);
         gh.tx = s.x; gh.ty = s.y;
-        delete s.x; delete s.y; delete s.weaponId;
-        Object.assign(gh, s);
-        gh.x = x; gh.y = y;
         gh.shots = m.b || [];
         gh.pet = m.pet || null;
+        var wid = m.w;
         if (wid && wid !== gh.weaponId && gh.weapons.indexOf(wid) < 0) gh.weapons.push(wid);
         if (wid && wid !== gh.weaponId) gh.equip(wid);
       },
       w: function (g, m) { this.applyWorld(g, m); },
+      fx: function (g, m) { W.Skills.show(g, m.k, m.x, m.y, m.d); },
+      chill: function (g, m) {
+        var e = this.foe(g, m.id);
+        if (e) g.chillFoe(e, m.c, m.root);
+      },
+      ping: function (g, m) { this.send({ t: "pong", ts: m.ts }); },
+      pong: function (g, m) {
+        var d = performance.now() - m.ts;
+        this.rtt = this.rtt ? this.rtt * 0.7 + d * 0.3 : d;
+      },
       hit: function (g, m) {
         var e = this.foe(g, m.id);
         if (e) e.damage(m.dmg, m.dir, g, m.heavy);
@@ -270,6 +258,7 @@
 
     applyWorld: function (g, m) {
       var seen = {};
+      S.note(this.clock, m.ts, performance.now());
       m.f.forEach(function (d) {
         var e = N.foe(g, d[0]);
         seen[d[0]] = 1;
@@ -277,11 +266,13 @@
           if (d[4 + FOE.indexOf("dead")]) return;
           e = new W.Enemy(d[1], d[4], d[5], !!d[2], !!d[3]);
           e.netId = d[0]; e.remote = true; e.active = true; e.target = g.player;
-          e.tx = d[4]; e.ty = d[5];
+          e.track = S.track();
           g.foes.push(e);
         }
+        var hp = e.hp;
         for (var i = 2; i < FOE.length; i++) e[FOE[i]] = d[4 + i];
-        e.tx = d[4]; e.ty = d[5];
+        if (e.hpHold > 0 && e.hp > hp) e.hp = hp; // 这份快照还没算上刚打的那一下
+        S.push(e.track, m.ts, d[4], d[5]);
         if (e.isBoss) g.boss = e;
       });
       g.foes = g.foes.filter(function (e) { return seen[e.netId]; });
@@ -293,18 +284,17 @@
     /* ---- 每帧 ---- */
 
     foeTick: function (e, dt) {
-      var k = Math.min(1, dt * 16);
-      e.x += (e.tx - e.x) * k;
-      e.y += (e.ty - e.y) * k;
-      e.hitFlash = Math.max(0, e.hitFlash - dt);
-      e.hurtT = Math.max(0, e.hurtT - dt);
-      e.lungeT = Math.max(0, e.lungeT - dt);
-      e.atkAnim = Math.max(0, e.atkAnim - dt);
+      var at = S.sample(e.track, this.rt);
+      if (at) { e.x = at.x; e.y = at.y; }
+      ["hitFlash", "hurtT", "lungeT", "atkAnim", "windup", "brokenT", "freeze", "hpHold"].forEach(function (k) { e[k] = Math.max(0, (e[k] || 0) - dt); });
       if (e.dead) e.deathT = Math.max(0, e.deathT - dt);
     },
 
     foeHit: function (g, e, dmg, dir, heavy) {
       e.hitFlash = 0.18;
+      // 血量以房主为准，这里只是先让血条动起来。不预测击杀，留 1 点等房主确认
+      e.hp = Math.max(1, e.hp - dmg);
+      e.hpHold = 0.3;
       g.number(e.x, e.y - e.h - 12, Math.round(dmg), "#ffe08a");
       this.send({ t: "hit", id: e.netId, dmg: dmg, dir: dir, heavy: !!heavy });
     },
@@ -312,29 +302,30 @@
     snapshot: function (g) {
       var f = g.foes.map(function (e) {
         var row = [e.netId, e.key, e.isBoss ? 1 : 0, e.elite ? 1 : 0];
-        for (var i = 0; i < FOE.length; i++) row.push(e[FOE[i]]);
+        for (var i = 0; i < FOE.length; i++) row.push(S.round(e[FOE[i]]));
         return row;
       });
       var s = g.shots.filter(function (q) { return q.owner === "foe"; }).map(function (q) { return [q.x, q.y, q.vx, q.vy, q.r, q.kind]; });
-      this.send({ t: "w", f: f, s: s, r: g.rocks.map(function (r) { return r.x; }) });
+      this.send({ t: "w", ts: performance.now(), f: f, s: s, r: g.rocks.map(function (r) { return r.x; }) });
     },
 
     playerState: function (g) {
-      var pl = g.player, s = {};
-      for (var k in pl) if (typeof pl[k] === "number" || typeof pl[k] === "boolean") s[k] = pl[k];
-      s.weaponId = pl.weaponId;
-      var b = g.shots.filter(function (q) { return q.owner === "hero"; }).map(function (q) { return [q.x, q.y, q.vx, q.vy, q.r, q.kind]; });
-      this.send({ t: "p", s: s, b: b, pet: pl.pet });
+      var pl = g.player;
+      var s = HERO.map(function (k) { return FLAGS[k] ? (pl[k] ? 1 : 0) : S.round(pl[k] || 0); });
+      var b = g.shots.filter(function (q) { return q.owner === "hero"; }).map(function (q) { return [Math.round(q.x), Math.round(q.y), q.vx, q.vy, q.r, q.kind]; });
+      var msg = { t: "p", ts: performance.now(), s: s, w: pl.weaponId, pet: pl.pet };
+      if (b.length) msg.b = b;
+      this.send(msg);
     },
 
     tick: function (g, dt) {
       if (!g.coop) return;
       var gh = g.ghost, pl = g.player;
+      this.rt = S.at(this.clock, performance.now());
+      S.drift(g.netShots || [], dt);
       if (gh) {
         gh.hitCd = Math.max(0, gh.hitCd - dt);
-        var far = Math.abs(gh.tx - gh.x) > 240;
-        gh.x = far ? gh.tx : U.lerp(gh.x, gh.tx, Math.min(1, dt * 16));
-        gh.y = far ? gh.ty : U.lerp(gh.y, gh.ty, Math.min(1, dt * 16));
+        S.ghostStep(gh, this.rt, dt);
         if (!g.duel && gh.downed && !pl.downed && Math.abs(gh.x - pl.x) < REVIVE_RANGE && Math.abs(gh.y - pl.y) < 90) {
           this.reviveT += dt;
           if (this.reviveT >= REVIVE_TIME) { this.reviveT = 0; gh.downed = false; this.send({ t: "revive" }); }
@@ -348,11 +339,16 @@
         g.updatePlay(dt);
         g.input = keep;
       }
-      this.sendT -= dt;
-      if (this.sendT > 0) return;
-      this.sendT = SEND_GAP;
-      this.playerState(g);
-      if (!g.netGuest && !g.duel) this.snapshot(g);
+      this.sendT -= dt; this.worldT -= dt; this.pingT -= dt;
+      if (this.pingT <= 0) { this.pingT = PING_GAP; this.send({ t: "ping", ts: performance.now() }); }
+      if (this.sendT <= 0) { this.sendT += SEND_GAP; if (this.sendT < 0) this.sendT = SEND_GAP; this.playerState(g); }
+      if (this.worldT <= 0 && !g.netGuest && !g.duel) { this.worldT = WORLD_GAP; this.snapshot(g); }
+    },
+
+    hud: function (ctx, g) {
+      if (!g.coop || !this.rtt) return;
+      var ms = Math.round(this.rtt), K = W.HUD.kit;
+      K.text(ctx, "延迟 " + ms + " ms", 1250, 72, "400 14px " + K.SANS, ms < 60 ? "#8fc98f" : ms < 120 ? "#e3b23c" : "#d8705a", "right");
     },
 
     draw: function (ctx, g, t) {
@@ -385,6 +381,4 @@
     }
   };
 
-  N.importSave();
-  N.probe();
 })();

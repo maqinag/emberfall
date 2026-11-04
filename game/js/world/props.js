@@ -18,7 +18,22 @@
     return g;
   }
 
+  function trap(ctx, s) {
+    ctx.strokeStyle = "#d8e8c8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(s.x, s.y + 8, 30, 8, 0, 0, 7);
+    ctx.stroke();
+    ctx.fillStyle = "#8a8490";
+    [-20, -7, 7, 20].forEach(function (d) {
+      ctx.beginPath();
+      ctx.moveTo(s.x + d - 4, s.y + 8); ctx.lineTo(s.x + d, s.y - 6); ctx.lineTo(s.x + d + 4, s.y + 8);
+      ctx.fill();
+    });
+  }
+
   function shot(ctx, s) {
+    if (s.kind === "trap") { trap(ctx, s); return; }
     var col = s.owner === "hero" ? (s.kind === "ice" ? "#bff2ff" : s.kind === "orb" || s.kind === "meteor" ? "#c79bff" : "#fff4dc") : s.kind === "rock" ? "#8a6a58" : s.kind === "web" ? "#d8e8c8" : "#ff7a3a";
     ctx.save();
     ctx.globalCompositeOperation = "lighter";

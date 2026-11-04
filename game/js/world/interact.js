@@ -131,7 +131,8 @@
           var c = self.levelCost();
           if (pl.souls < c) { G.Sound.play("click"); return; }
           pl.souls -= c; pl.level++; pl.up[key]++; pl.recalc(); pl.refill();
-          self.toast = "升到 " + pl.level + " 级，获得 1 点天赋";
+          var fresh = W.Skills.newAt(pl);
+          self.toast = "升到 " + pl.level + " 级，获得 1 点天赋" + (fresh ? "，学会技能 " + fresh.name : "");
           self.toastT = 3;
           G.Sound.play("level");
           self.writeSave();
@@ -149,6 +150,7 @@
       { label: "武器", val: function () { return pl.wdef.name; }, act: function () { self.mode = "weapons"; self.cursor = 0; } },
       { label: "遗物", val: function () { return pl.worn.length + " / " + W.TUNE.RELIC_SLOTS; }, act: function () { self.mode = "relics"; self.cursor = 0; } },
       { label: "传送", val: function () { return W.Camp.fires(self).length + " 处篝火"; }, act: function () { self.mode = "travel"; self.cursor = 0; } },
+      { label: "技能", val: function () { return pl.skills.filter(Boolean).length + " / 2"; }, act: function () { self.mode = "skills"; self.cursor = 0; } },
       { label: "起身", act: function () { self.enter(self.room.id, self.fire.at); self.mode = "play"; self.writeSave(); } }
     ];
   };

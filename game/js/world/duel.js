@@ -51,7 +51,7 @@
       var gh = g.ghost, d = g.duel;
       if (!gh || d.over || d.count > 0 || gh.downed) return false;
       if (!W.Physics.overlap(gh.x - gh.w / 2, gh.y - gh.h, gh.w, gh.h, box)) return false;
-      W.Net.send({ t: "dhit", mul: dmg / g.player.power(), x: g.player.x, dir: dir || g.player.flip, heavy: !!heavy });
+      W.Net.send({ t: "dhit", mul: dmg / g.player.power() * W.Skills.duelMul(g.player), x: g.player.x, dir: dir || g.player.flip, heavy: !!heavy });
       W.Feel.spark(g, gh.x, gh.y - gh.h * 0.55, dir || 1);
       g.shake(heavy ? 5 : 2);
       g.hitstop(heavy ? 0.07 : 0.04);

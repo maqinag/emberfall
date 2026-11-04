@@ -80,7 +80,7 @@
       var lv = p.wlevels[p.weaponId] || 0;
       text(ctx, p.wdef.name + (lv ? " +" + lv : "") + (p.weapons.length > 1 ? "   " + key("swap") : ""), 116, 92, "600 15px " + SERIF, "#c8b89a");
       text(ctx, "龙魂 " + p.souls, 1246, 44, "600 20px " + SERIF, "#e8d6a8", "right");
-      if (p.ember >= p.skillCost()) text(ctx, key("skill"), 222, 72, "700 12px " + SANS, "#ffb04a");
+      W.Skills.hud(ctx, p);
       var b = g.boss;
       if (b && !b.dead && b.active) {
         b.hpGhost = b.hpGhost === undefined ? b.hp : b.hpGhost - (b.hpGhost - b.hp) * 0.05;
@@ -233,45 +233,6 @@
       text(ctx, key("up") + " " + key("down") + " 选择    " + key("interact") + " 装备    " + key("skill") + " 强化    Esc 返回", 640, 562, "400 14px " + SANS, "#6e6450", "center");
     },
 
-    talents: function (ctx, g) {
-      var p = g.player, TL = W.Talents, list = TL.branches(p.id), c = g.tcur;
-      fade(ctx, 0.72);
-      panel(ctx, 150, 60, 980, 600);
-      text(ctx, "天赋", 640, 106, "600 32px " + SERIF, "#efe2c4", "center");
-      text(ctx, "可用点数 " + TL.points(p) + "    已学 " + p.talents.length, 640, 136, "400 16px " + SANS, "#a89878", "center");
-      var hover = null;
-      list.forEach(function (b, ci) {
-        var cx = 300 + ci * 340;
-        text(ctx, b.name, cx, 180, "600 24px " + SERIF, ci === 2 ? "#ffb04a" : "#e8d6a8", "center");
-        b.nodes.forEach(function (n, ri) {
-          var y = 206 + ri * 74, on = c.col === ci && c.row === ri;
-          var has = p.talents.indexOf(n.id) >= 0, can = TL.can(p, n.id);
-          if (ri < 3) {
-            ctx.fillStyle = p.talents.indexOf(b.nodes[ri + 1].id) >= 0 ? "#e3b23c" : "#3a3440";
-            ctx.fillRect(cx - 1, y + 56, 2, 18);
-          }
-          ctx.fillStyle = has ? "rgba(227,178,60,0.22)" : "rgba(30,26,34,0.9)";
-          ctx.fillRect(cx - 120, y, 240, 56);
-          ctx.strokeStyle = on ? "#ffd98a" : has ? "#e3b23c" : can ? "#a89878" : "#3a3440";
-          ctx.lineWidth = on ? 2.5 : 1;
-          ctx.strokeRect(cx - 120, y, 240, 56);
-          text(ctx, n.name, cx, y + 34, "600 20px " + SERIF, has ? "#ffd98a" : can ? "#efe2c4" : "#6e6450", "center");
-          if (on) hover = n;
-        });
-      });
-      if (hover) {
-        var taken = p.talents.indexOf(hover.id) >= 0;
-        var note = taken ? "已学会" : TL.can(p, hover.id) ? "F 学习" : TL.points(p) <= 0 ? "点数不足" : "需要先学上一层";
-        text(ctx, hover.desc, 640, 524, "600 19px " + SERIF, "#e8d6a8", "center");
-        text(ctx, note, 640, 550, "400 15px " + SANS, "#a89878", "center");
-      }
-      [["重置（" + TL.RESET_COST + " 龙魂）", 0], ["返回", 1]].forEach(function (it) {
-        var on = c.row === 4 && c.col === it[1];
-        text(ctx, (on ? "›  " : "") + it[0], it[1] ? 760 : 520, 620, "600 19px " + SERIF, on ? "#ffd98a" : "#9a8c74", "center");
-      });
-      text(ctx, nav("up", "down") + "    Esc 返回", 640, 648, "400 13px " + SANS, "#6e6450", "center");
-    },
-
     relics: function (ctx, g) {
       var p = g.player, R = W.TUNE.RELICS;
       fade(ctx, 0.6);
@@ -319,7 +280,7 @@
       [
         key("left") + " " + key("right") + " 移动    " + key("jump") + " 跳跃（空中再按二段跳）    " + key("dodge") + " 闪避",
         key("attack") + " 攻击（按住蓄力）    空中按住 " + key("down") + " 下劈    " + key("special") + " 格挡 / 专属动作",
-        key("skill") + " 技能    " + key("flask") + " 喝药    " + key("swap") + " 换武器    " + key("interact") + " 交互    " + key("map") + " 地图"
+        key("skill") + " " + key("skill2") + " 技能    " + key("flask") + " 喝药    " + key("swap") + " 换武器    " + key("interact") + " 交互    " + key("map") + " 地图"
       ].forEach(function (s, i) {
         text(ctx, s, 640, 420 + i * 32, "400 17px " + SANS, "#a89878", "center");
       });
@@ -343,7 +304,7 @@
       panel(ctx, 340, 40, 600, 640);
       text(ctx, "按键设置", 640, 84, "600 28px " + SERIF, "#efe2c4", "center");
       A.forEach(function (a, i) {
-        var y = 124 + i * 37, on = i === g.cursor, wait = on && g.listening;
+        var y = 124 + i * 34, on = i === g.cursor, wait = on && g.listening;
         text(ctx, (on ? "›  " : "") + a[1], 400, y, "600 19px " + SERIF, on ? "#ffd98a" : "#b8a888");
         text(ctx, wait ? "按下新按键…" : key(a[0]), 880, y, "400 18px " + SANS, wait ? "#ffb04a" : on ? "#e8d6a8" : "#8a7c64", "right");
       });

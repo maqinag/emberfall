@@ -30,6 +30,15 @@
       }
     },
 
+    ring: function (g, x, y, r, col) { g.fx.push({ kind: "ring", x: x, y: y, r: r, col: col, t: 0, life: 0.32 }); },
+
+    bolt: function (g, x, y, x2, y2) {
+      var pts = [[x, y]];
+      for (var i = 1; i < 6; i++) pts.push([x + (x2 - x) * i / 6 + U.rand(-16, 16), y + (y2 - y) * i / 6 + U.rand(-16, 16)]);
+      pts.push([x2, y2]);
+      g.fx.push({ kind: "bolt", x: x, y: y, pts: pts, t: 0, life: 0.2 });
+    },
+
     update: function (g, dt) {
       for (var i = g.fx.length - 1; i >= 0; i--) {
         var f = g.fx[i];
@@ -77,6 +86,18 @@
           ctx.arc(R * 0.16, 0, R * 0.8, sweep, a0, !f.up ? true : false);
           ctx.closePath();
           ctx.fill();
+        } else if (f.kind === "ring") {
+          ctx.strokeStyle = U.rgba(f.col, 1 - p);
+          ctx.lineWidth = 6 * (1 - p) + 1;
+          ctx.beginPath();
+          ctx.ellipse(f.x, f.y + 34, f.r * (0.3 + p * 0.7), f.r * (0.3 + p * 0.7) * 0.35, 0, 0, 7);
+          ctx.stroke();
+        } else if (f.kind === "bolt") {
+          ctx.strokeStyle = U.rgba("#d8b8ff", 1 - p);
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          f.pts.forEach(function (q, k) { if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
+          ctx.stroke();
         } else if (f.kind === "star") {
           var r = f.r * (0.6 + p * 0.8);
           ctx.fillStyle = U.rgba(f.col, 1 - p);
