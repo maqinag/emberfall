@@ -7,10 +7,14 @@
   var U = G.U;
   var GRAV = W.TUNE.PLAYER.gravity;
 
-  var TYPES = W.TUNE.FOES, BOSS = W.TUNE.BOSSES;
+  var TYPES = W.TUNE.FOES, BOSS = W.TUNE.BOSSES, C = W.TUNE.COMBAT;
 
-  function Enemy(id, x, y, isBoss) {
+  function Enemy(id, x, y, isBoss, elite) {
     var t = isBoss ? BOSS[id] : TYPES[id];
+    if (elite) {
+      var E = W.TUNE.ELITE;
+      t = Object.assign({}, t, { hp: t.hp * E.hp, dmg: t.dmg * E.dmg, souls: t.souls * E.souls, w: t.w * 1.15, h: t.h * 1.15, poise: 1 });
+    }
     var monsterId = isBoss ? t.def : id;
     this.key = id; this.t = t;
     this.def = G.MONSTERS[monsterId] || G.BOSSES[monsterId];
@@ -18,14 +22,14 @@
     this.isBoss = !!isBoss; this.name = t.name;
     this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.w = t.w; this.h = t.h;
     this.maxHp = this.hp = t.hp;
-    this.depthScale = isBoss ? t.scale : 0.56;
+    this.depthScale = isBoss ? t.scale : 0.56 * (elite ? W.TUNE.ELITE.size : 1);
     this.seed = U.randInt(0, 99999);
     this.home = x; this.dir = U.chance(0.5) ? 1 : -1; this.patrolT = U.rand(1, 3);
     this.state = "idle"; this.timer = 0; this.cd = U.rand(0.3, 1);
     this.windup = 0; this.windupMax = 0.5; this.lungeT = 0; this.lungeMax = 0.18; this.lungeDir = 1; this.atkDir = 1;
     this.hurtT = 0; this.hurtDir = 1; this.deathT = 0; this.deathMax = isBoss ? 1.4 : 0.55; this.deathDir = 1;
-    this.hitFlash = 0; this.atkAnim = 0; this.freeze = 0; this.elite = false; this.dead = false;
-    this.moving = false; this.target = null; this.stagger = 0; this.phase2 = false; this.queue = [];
+    this.hitFlash = 0; this.atkAnim = 0; this.freeze = 0; this.elite = !!elite; this.dead = false;
+    this.moving = false; this.target = null; this.poiseV = 0; this.poiseMax = t.poiseMax || t.hp * C.poiseRatio; this.poiseT = 0; this.brokenT = 0; this.unblock = false; this.phase2 = false; this.queue = [];
     this.active = !isBoss;
   }
 
@@ -33,6 +37,7 @@
 
   Enemy.prototype.damage = function (dmg, dir, g, heavy) {
     if (this.dead) return;
+    if (g.netGuest) { W.Net.foeHit(g, this, dmg, dir, heavy); return; } // 血量归房主管
     this.hp -= dmg;
     this.hitFlash = 0.18;
     g.number(this.x, this.y - this.h - 12, Math.round(dmg), "#ffe08a");
@@ -41,32 +46,65 @@
       this.vx = (dir || 0) * 300;
       if (this.onGround) this.vy = -90;
       this.windup = 0; this.state = "recover"; this.timer = 0.3;
-    } else {
-      this.stagger += dmg * (heavy ? 2.4 : 1); // 重武器破架势
-      if (this.stagger > this.maxHp * 0.16) {
-        this.stagger = 0; this.hurtT = 0.2; this.hurtDir = dir || 1;
-        this.windup = 0; this.state = "recover"; this.timer = 0.7;
-      }
     }
     if (this.hp <= 0) {
       this.hp = 0; this.dead = true; this.deathT = this.deathMax;
       this.deathDir = dir || 1; this.windup = 0;
       g.onKill(this);
+      return;
+    }
+    this.addPoise(dmg * (heavy ? C.poiseHeavy : 1) * (this.isBoss ? C.bossPoise : 1) * g.player.relicMul("poise"));
+  };
+
+  // 架势打满就跪地，留出处决的窗口。小怪几刀就死，不走这套
+  Enemy.prototype.addPoise = function (v) {
+    if (this.dead || this.brokenT > 0 || (!this.t.poise && !this.isBoss)) return;
+    this.poiseV += v;
+    this.poiseT = C.poiseDelay;
+    if (this.poiseV >= this.poiseMax) {
+      this.poiseV = this.poiseMax;
+      this.brokenT = C.brokenTime;
+      this.state = "broken"; this.windup = 0; this.actHit = null; this.queue = []; this.unblock = false;
+      this.vx = 0;
     }
   };
 
+  // 出招前的决定：蓄力时长浮动、是否不可格挡、是否假动作
+  Enemy.prototype.attackWind = function (time, next, face, unblock) {
+    var smart = this.elite || this.isBoss;
+    if (smart) time *= U.rand(0.85, 1.35);
+    var rate = unblock === undefined ? (this.t.unblock || 0) + (this.elite ? C.unblockElite : 0) : unblock;
+    this.startWind(time, smart && Math.random() < C.feint ? this.feintEnd : next, face);
+    this.unblock = this.next !== this.feintEnd && Math.random() < rate;
+  };
+
+  // 假动作：蓄满了却不出手，贪刀或提前闪避的人会吃亏
+  Enemy.prototype.feintEnd = function () {
+    this.queue = [];
+    this.state = "recover";
+    this.timer = 0.22;
+    this.cd = 0;
+  };
+
   Enemy.prototype.startWind = function (time, next, face) {
-    this.state = "wind"; this.windup = this.windupMax = time; this.next = next;
+    this.state = "wind"; this.windup = this.windupMax = time; this.next = next; this.lastAtk = next;
     this.atkDir = face; this.lungeDir = face;
   };
 
   // 单次攻击判定框，打中一次就收手
   Enemy.prototype.strike = function (g, x, y, w, h, dmg) {
-    var p = g.player;
-    if (W.Physics.overlap(p.x - p.w / 2, p.y - p.h, p.w, p.h, { x: x, y: y, w: w, h: h })) p.takeHit(dmg, this.x, g, this);
+    var box = { x: x, y: y, w: w, h: h }, landed = false;
+    g.allies().forEach(function (p) {
+      if (p.downed || !W.Physics.overlap(p.x - p.w / 2, p.y - p.h, p.w, p.h, box)) return;
+      var was = p.hp;
+      p.takeHit(dmg, this.x, g, this);
+      if (p.hp !== was) landed = true;
+    }, this);
+    return landed;
   };
 
   Enemy.prototype.update = function (dt, g) {
+    if (this.remote) { W.Net.foeTick(this, dt); return; }
     this.hitFlash = Math.max(0, this.hitFlash - dt);
     this.hurtT = Math.max(0, this.hurtT - dt);
     this.lungeT = Math.max(0, this.lungeT - dt);
@@ -82,10 +120,21 @@
     this.chillT = Math.max(0, (this.chillT || 0) - dt);
     this.freeze = this.chillT > 0 ? this.chillT : 0;
     var slow = this.chillT > 0 ? 0.55 : 1;
-    var p = g.player;
+    var p = g.foeTarget(this);
     this.target = p;
     var dx = p.x - this.x, ad = Math.abs(dx), face = dx >= 0 ? 1 : -1;
-    var near = ad < this.t.aggro && Math.abs(p.y - this.y) < 200 && !p.downed;
+    var near = (this.hunt || (ad < this.t.aggro && Math.abs(p.y - this.y) < 200)) && !p.downed;
+    if (this.poiseT > 0) this.poiseT -= dt;
+    else if (this.poiseV > 0 && this.brokenT <= 0) this.poiseV = Math.max(0, this.poiseV - this.poiseMax * C.poiseDecay * dt);
+    if (this.brokenT > 0) {
+      this.brokenT -= dt;
+      this.moving = false;
+      this.vx *= Math.pow(0.001, dt);
+      if (this.brokenT <= 0) { this.brokenT = 0; this.poiseV = 0; this.state = "recover"; this.timer = 0.4; }
+      this.vy = Math.min(900, this.vy + GRAV * dt);
+      W.Physics.move(this, g.room, dt);
+      return;
+    }
     this.moving = false;
 
     if (this.isBoss) { if (this.active) this.bossThink(dt * slow, g, dx, ad, face); }
@@ -96,9 +145,11 @@
     W.Physics.move(this, g.room, dt);
 
     // 身体碰撞也算轻伤，逼玩家别贴脸
-    if (!p.downed && W.Physics.overlap(p.x - p.w / 2, p.y - p.h, p.w, p.h, { x: this.x - this.w / 2, y: this.y - this.h, w: this.w, h: this.h })) {
-      p.takeHit(this.t.dmg * 0.4, this.x, g, this);
-    }
+    g.allies().forEach(function (a) {
+      if (!a.downed && W.Physics.overlap(a.x - a.w / 2, a.y - a.h, a.w, a.h, { x: this.x - this.w / 2, y: this.y - this.h, w: this.w, h: this.h })) {
+        a.takeHit(this.t.dmg * 0.4, this.x, g, this);
+      }
+    }, this);
   };
 
   Enemy.prototype.think = function (dt, g, dx, ad, face, near) {
@@ -113,7 +164,13 @@
     if (this.state === "act") {
       this.timer -= dt;
       if (this.actHit) this.actHit.call(this, g);
-      if (this.timer <= 0) { this.state = "recover"; this.timer = 0.55; this.actHit = null; }
+      if (this.timer <= 0) {
+        this.actHit = null;
+        // 精英连出两招，第二招预警更短
+        if (this.elite && !this.didTwo) { this.didTwo = true; this.startWind(t.wind * 0.6, this.lastAtk, face); return; }
+        this.didTwo = false;
+        this.state = "recover"; this.timer = 0.55;
+      }
       return;
     }
     if (this.state === "recover") {
@@ -130,9 +187,9 @@
         return;
       }
       if (ad <= t.reach && this.cd <= 0) {
-        if (t.ai === "pounce") this.startWind(t.wind, this.pounce, face);
-        else if (t.ai === "hop") this.startWind(t.wind, this.hopAttack, face);
-        else this.startWind(t.wind, this.bash, face);
+        if (t.ai === "pounce") this.attackWind(t.wind, this.pounce, face);
+        else if (t.ai === "hop") this.attackWind(t.wind, this.hopAttack, face);
+        else this.attackWind(t.wind, this.bash, face);
         return;
       }
       if (ad > t.reach * 0.6 && W.Physics.groundAhead(this, room, face)) { this.vx = face * t.speed; this.moving = true; } else this.vx = 0;
@@ -153,9 +210,7 @@
     this.state = "act"; this.timer = 0.42; this.done = false;
     this.actHit = function (g) {
       if (this.done) return;
-      var p = g.player, was = p.hp;
-      this.strike(g, this.x - this.w / 2 - 10, this.y - this.h, this.w + 20, this.h, this.t.dmg);
-      if (p.hp !== was) this.done = true;
+      if (this.strike(g, this.x - this.w / 2 - 10, this.y - this.h, this.w + 20, this.h, this.t.dmg)) this.done = true;
     };
   };
 
@@ -165,9 +220,7 @@
     this.state = "act"; this.timer = 0.55; this.done = false;
     this.actHit = function (g) {
       if (this.done) return;
-      var p = g.player, was = p.hp;
-      this.strike(g, this.x - this.w / 2, this.y - this.h, this.w, this.h, this.t.dmg);
-      if (p.hp !== was) this.done = true;
+      if (this.strike(g, this.x - this.w / 2, this.y - this.h, this.w, this.h, this.t.dmg)) this.done = true;
     };
   };
 
@@ -175,19 +228,24 @@
     this.vx = this.atkDir * 180;
     this.lungeT = this.lungeMax = 0.26;
     this.state = "act"; this.timer = 0.2;
-    var x = this.atkDir > 0 ? this.x : this.x - 110;
-    this.strike(g, x, this.y - this.h, 110, this.h, this.t.dmg);
+    var hit = this.t.hit || 110, x = this.atkDir > 0 ? this.x : this.x - hit;
+    this.strike(g, x, this.y - this.h, hit, this.h, this.t.dmg);
     g.shake(4);
     G.Sound.play("heavy");
+    if (this.t.quake) {
+      g.shoot({ x: this.x + this.atkDir * 70, y: this.y - 20, vx: this.atkDir * 340, vy: 0, r: 20, dmg: this.t.dmg * 0.6, owner: "foe", kind: "wave", life: 1.6, src: this, ground: true });
+      g.shake(8);
+    }
   };
 
   Enemy.prototype.throwFire = function (g) {
-    var p = g.player, sx = this.x + this.atkDir * 20, sy = this.y - 44;
+    var p = g.foeTarget(this), sx = this.x + this.atkDir * 20, sy = this.y - 44;
     var a = Math.atan2(p.y - 40 - sy, p.x - sx);
-    g.shoot({ x: sx, y: sy, vx: Math.cos(a) * 360, vy: Math.sin(a) * 360, r: 10, dmg: this.t.dmg, owner: "foe", kind: "fire", life: 2, src: this });
+    var web = this.t.shot === "web", v = web ? 300 : 360;
+    g.shoot({ x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 10, dmg: this.t.dmg, owner: "foe", kind: web ? "web" : "fire", life: 2, src: this, web: web });
     this.atkAnim = 0.3;
     this.state = "recover"; this.timer = 1.1;
-    G.Sound.play("fire");
+    G.Sound.play(web ? "wind" : "fire");
   };
 
   /* ------------------------------ Boss ------------------------------ */
@@ -232,18 +290,18 @@
   };
 
   Enemy.prototype.oathPick = function (ad, face, k) {
-    if (ad > 300) this.startWind(0.75 / k, this.charge, face);
+    if (ad > 300) this.attackWind(0.75 / k, this.charge, face, 1); // 冲锋挡不住，只能闪
     else {
       this.queue = this.phase2 ? [this.swing, this.swing] : [this.swing];
-      this.startWind(0.6 / k, this.swing, face);
+      this.attackWind(0.6 / k, this.swing, face, 0.15);
     }
   };
 
   Enemy.prototype.ashPick = function (ad, face, k) {
     var r = Math.random();
-    if (ad < 230 && r < 0.6) this.startWind(0.85 / k, this.punch, face);
-    else if (r < 0.8) this.startWind(1 / k, this.wave, face);
-    else this.startWind(0.9 / k, this.rocks, face);
+    if (ad < 230 && r < 0.6) this.attackWind(0.85 / k, this.punch, face, 0.4);
+    else if (r < 0.8) this.attackWind(1 / k, this.wave, face, 0);
+    else this.attackWind(0.9 / k, this.rocks, face, 0);
   };
 
   Enemy.prototype.swing = function (g) {
@@ -263,9 +321,7 @@
     this.actHit = function (g) {
       this.vx = this.atkDir * 640;
       if (this.done) return;
-      var p = g.player, was = p.hp;
-      this.strike(g, this.x - this.w / 2 - 14, this.y - this.h, this.w + 28, this.h, this.t.dmg * 1.1);
-      if (p.hp !== was) this.done = true;
+      if (this.strike(g, this.x - this.w / 2 - 14, this.y - this.h, this.w + 28, this.h, this.t.dmg * 1.1)) this.done = true;
     };
   };
 
@@ -290,7 +346,7 @@
   };
 
   Enemy.prototype.rocks = function (g) {
-    var n = this.phase2 ? 6 : 4, p = g.player;
+    var n = this.phase2 ? 6 : 4, p = g.foeTarget(this);
     this.state = "act"; this.timer = 0.5;
     for (var i = 0; i < n; i++) {
       var x = p.x + (i - (n - 1) / 2) * 150 + U.rand(-30, 30);

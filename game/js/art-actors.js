@@ -77,7 +77,7 @@
     var auraCol = def.palette.accent;
 
     // 一条时间轴驱动整段动作：抬手后坐蓄力 → 前扑 → 收势；受击与倒地独立叠加
-    var windP = m.windup > 0 ? U.clamp(1 - m.windup / (m.windupMax || 0.5), 0, 1) : 0;
+    var windP = m.brokenT > 0 ? 0.95 : m.windup > 0 ? U.clamp(1 - m.windup / (m.windupMax || 0.5), 0, 1) : 0;
     var lungeP = (m.lungeT > 0 && m.lungeMax > 0) ? U.clamp(1 - m.lungeT / m.lungeMax, 0, 1) : 0;
     var lungeAmt = m.lungeT > 0 ? Math.sin(Math.min(1, lungeP * 1.06) * Math.PI) : 0;
     var hurtMax = m.boss ? 0.12 : 0.22;

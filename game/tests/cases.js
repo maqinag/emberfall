@@ -1,6 +1,8 @@
 /* 回归用例：在页面里跑，返回 [{name, pass, info}]。由 tests/run.mjs 注入 */
 (function () {
   var g = __game, W = G.World, T = W.T, results = [];
+  var CB = W.TUNE.COMBAT, savedFeint = CB.feint, savedUnblock = CB.unblockElite;
+  CB.feint = 0; CB.unblockElite = 0; // 概率项在用例里单独验证
   G.Sound.play = function () {};
 
   function tick(n) { for (var i = 0; i < (n || 1); i++) { g.update(1 / 60); g.stop = 0; } }
@@ -8,7 +10,8 @@
 
   // 干净的竞技场：无怪，落地站稳
   function arena(hero, room, at) {
-    g.input = {}; g.flags = {}; g.visited = {}; g.killed = {}; g.stain = null; g.toast = "";
+    // 默认场地 ante 有遭遇战，普通用例不该被它刷怪干扰
+    g.input = {}; g.flags = { arena_ante: true }; g.visited = {}; g.killed = {}; g.stain = null; g.toast = "";
     g.player = new W.Player(hero);
     g.fire = { room: "gate", at: W.START.at };
     g.enter(room || "ante", at || [8, 12]);
@@ -118,7 +121,7 @@
   var hpBefore = p.hp, foeHp = e.hp;
   p.takeHit(50, e.x, g, e); tick(1);
   check("完美格挡：不掉血且反伤敌人", p.hp === hpBefore && e.hp < foeHp, p.hp + "/" + e.hp);
-  check("完美格挡让敌人长硬直", e.state === "recover" && e.timer > 1, e.state + "/" + e.timer);
+  check("完美格挡让敌人长硬直或破防", e.brokenT > 0 || (e.state === "recover" && e.timer > 1), e.state + "/" + e.timer);
 
   p = arena("vanguard"); p.flip = 1; e = foeAt("wolf", 60);
   g.input.special = true; press("special"); tick(30);
@@ -362,7 +365,7 @@
 
   p = arena("vanguard"); A.give(p, 1); p.equip("greatsword"); e = foeAt("scaleguard", 90);
   e.damage(10, 1, g, true);
-  check("重武器累积架势更快", e.stagger === 24, e.stagger);
+  check("重武器累积架势更快", e.poiseV === 24, e.poiseV);
 
   p = arena("vanguard"); A.give(p, 2); p.weapons.push("spear"); p.equip("spear"); p.flip = 1;
   e = foeAt("scaleguard", 170);
@@ -421,6 +424,545 @@
   check("武器界面 Esc 返回", g.mode === "rest", g.mode);
   g.mode = "play";
 
+  /* ---------- 设置 ---------- */
+  var SET = W.Settings;
+  function keyDown(k) { window.dispatchEvent(new KeyboardEvent("keydown", { key: k })); }
+  function keyUp(k) { window.dispatchEvent(new KeyboardEvent("keyup", { key: k })); }
+  SET.reset();
+  p = arena("vanguard");
+  keyDown("j"); tick(1); keyUp("j");
+  check("默认按键能攻击", p.atkAnim > 0, p.atkAnim);
+
+  p = arena("vanguard");
+  g.mode = "keys"; g.settingsBack = "pause"; g.cursor = 6; g.listening = "attack";
+  keyDown("u");
+  check("改键成功", SET.data.keys.attack === "u" && !g.listening, SET.data.keys.attack);
+  g.mode = "play";
+  keyDown("u"); tick(1); keyUp("u");
+  check("新按键生效", p.atkAnim > 0, p.atkAnim);
+  check("提示文字跟着变", SET.label("attack") === "U", SET.label("attack"));
+
+  g.listening = "attack"; keyDown("k");
+  check("按键冲突时互换", SET.data.keys.attack === "k" && SET.data.keys.dodge === "u", SET.data.keys.dodge);
+  g.listening = "attack"; keyDown("Escape");
+  check("Esc 取消改键", SET.data.keys.attack === "k" && !g.listening, SET.data.keys.attack);
+  check("Esc 不能被绑定", !SET.bind("attack", "escape"));
+  var all = {}, dup = false;
+  for (var ak in SET.data.keys) { if (all[SET.data.keys[ak]]) dup = true; all[SET.data.keys[ak]] = 1; }
+  check("没有两个动作共用按键", !dup, JSON.stringify(SET.data.keys));
+
+  SET.reset();
+  check("恢复默认", SET.data.keys.attack === "j" && SET.data.master === 0.8, SET.data.keys.attack);
+  p = arena("vanguard");
+  keyDown("ArrowRight"); tick(10); keyUp("ArrowRight");
+  check("方向键始终可用", p.vx > 0, p.vx);
+
+  g.mode = "settings"; g.settingsBack = "pause"; g.cursor = 0;
+  press("left"); tick(1);
+  check("左右键调音量", SET.data.master === 0.7, SET.data.master);
+  var saved = JSON.parse(localStorage.getItem("emberfall.settings.v1"));
+  check("设置写入存盘", saved.master === 0.7, saved.master);
+  SET.data.master = 0; g.input.leftPress = true; tick(1);
+  check("音量不会小于 0", SET.data.master === 0, SET.data.master);
+  g.cursor = 3; g.input.leftPress = true; tick(1);
+  p = arena("vanguard"); SET.data.shake = 0; g.shakeV = 0; g.shake(10);
+  check("震动关闭时不抖", g.shakeV === 0, g.shakeV);
+  SET.reset();
+
+  p = arena("vanguard");
+  press("pause"); tick(1);
+  check("Esc 打开暂停菜单", g.mode === "pause" && g.cursor === 0, g.mode);
+  g.cursor = 1; press("interact"); tick(1);
+  check("暂停菜单进入设置", g.mode === "settings", g.mode);
+  press("pause"); tick(1);
+  check("设置 Esc 回到暂停", g.mode === "pause", g.mode);
+  g.cursor = 3; press("interact"); tick(1);
+  check("回到标题", g.mode === "title" && g.titleItems[g.titleItems.length - 1] === "设置", g.mode);
+  g.cursor = g.titleItems.length - 1; press("interact"); tick(1);
+  check("标题进入设置", g.mode === "settings", g.mode);
+  press("pause"); tick(1);
+  check("设置回到标题", g.mode === "title", g.mode);
+
+  /* ---------- 精英与新怪 ---------- */
+  p = arena("vanguard");
+  var plain = new W.Enemy("wolf", 0, 0, false), elite = new W.Enemy("wolf", 0, 0, false, true);
+  check("精英更强", elite.elite && elite.maxHp > plain.maxHp * 2 && elite.t.dmg > plain.t.dmg, elite.maxHp);
+  check("普通怪数据不被精英改动", W.TUNE.FOES.wolf.hp === 78, W.TUNE.FOES.wolf.hp);
+  check("精英有架势，不被轻攻击打断", elite.t.poise === 1, elite.t.poise);
+
+  p = arena("vanguard"); p.iframe = 99;
+  e = foeAt("wolf", 90, { cd: 0 });
+  e.elite = true;
+  var winds = 0, was = false;
+  for (i = 0; i < 180; i++) { tick(); var nowW = e.state === "wind"; if (nowW && !was) winds++; was = nowW; if (e.state === "recover") break; }
+  check("精英连出两招", winds === 2, winds);
+
+  p = arena("vanguard", "crypt", [36, 15]); g.enter("crypt", [36, 15]);
+  var el = g.foes.filter(function (f) { return f.elite; })[0];
+  check("房间里有精英", !!el, g.foes.length);
+  var pts = TL.points(p);
+  el.damage(99999, 1, g);
+  check("首杀精英得天赋点", TL.points(p) === pts + 1 && g.flags["elite_crypt_" + el.slot], TL.points(p));
+  var el2 = new W.Enemy("wolf", p.x, p.y, false, true); el2.slot = el.slot;
+  el2.damage(99999, 1, g);
+  check("同一精英不重复奖励", TL.points(p) === pts + 1, TL.points(p));
+
+  p = arena("vanguard"); p.bonusPts = 2; g.writeSave();
+  sv = JSON.parse(localStorage.getItem("emberfall.rpg.v1"));
+  check("奖励天赋点能存读档", new W.Player(sv.hero, sv).bonusPts === 2, sv.bonusPts);
+
+  p = arena("vanguard"); e = foeAt("spider", 240, { cd: 0 });
+  for (i = 0; i < 120 && !p.webT; i++) tick();
+  check("蛛丝命中减速", p.webT > 0, p.webT);
+  g.foes = []; g.shots = []; p.vx = 0; g.input.right = true; tick(30); g.input.right = false;
+  check("被蛛丝缠住跑得慢", p.vx < W.TUNE.PLAYER.run * 0.7, p.vx);
+
+  p = arena("vanguard"); p.iframe = 99; e = foeAt("golem", 110, { cd: 0 });
+  var wave = false;
+  for (i = 0; i < 120; i++) { tick(); if (g.shots.some(function (q) { return q.kind === "wave"; })) wave = true; }
+  check("巨像砸地出冲击波", wave, g.shots.length);
+
+  p = arena("vanguard"); e = foeAt("dragonspawn", 150, { cd: 0 });
+  for (i = 0; i < 100 && p.hp === p.maxHp; i++) tick();
+  check("龙裔卫士长枪打得更远", p.hp < p.maxHp, p.hp);
+
+  /* ---------- 架势与处决 ---------- */
+  p = arena("vanguard"); e = foeAt("scaleguard", 70);
+  e.damage(10, 1, g);
+  check("普通攻击积累架势", e.poiseV === 10 && e.brokenT === 0, e.poiseV);
+  e.poiseT = 0; var pv = e.poiseV; tick(30);
+  check("停手后架势回落", e.poiseV < pv, e.poiseV);
+
+  p = arena("vanguard"); e = foeAt("scaleguard", 70, { cd: 0 });
+  e.addPoise(e.poiseMax);
+  check("架势打满进入破防", e.brokenT > 0 && e.state === "broken" && e.windup === 0, e.state);
+  var eh = p.hp; tick(60);
+  check("破防的敌人不行动", e.brokenT > 0 && p.hp === eh, e.state);
+  check("靠近时可以处决", g.executable(p) === e, !!g.executable(p));
+  e.hp = e.maxHp;
+  press("attack"); tick(2);
+  check("破防时按攻击触发处决", p.execT > 0 && p.iframe > 0.3, p.execT);
+  var ember0 = p.ember; p.hp = 100;
+  tick(30);
+  check("处决造成巨额伤害", e.dead || e.maxHp - e.hp >= p.atk * 6, e.hp);
+  check("处决回血和余烬", p.hp > 100 && p.ember > ember0, p.hp + "/" + p.ember);
+  g.slowT = 0; tick(20); // 处决自带慢动作，等它走完
+  check("处决结束恢复操作", p.execT <= 0 && !p.busy(), p.execT);
+
+  p = arena("vanguard"); e = foeAt("rat", 70);
+  e.hp = e.maxHp = 9999; e.damage(500, 1, g, true);
+  check("小怪没有架势，不会跪地", e.brokenT === 0 && e.poiseV === 0, e.poiseV);
+
+  p = arena("vanguard"); e = foeAt("scaleguard", 70);
+  e.poiseV = e.poiseMax - 1; e.damage(99999, 1, g);
+  check("致死一击不进破防", e.dead && e.brokenT === 0, e.brokenT);
+
+  p = arena("vanguard"); e = foeAt("wolf", 70, null); var eliteWolf = new W.Enemy("wolf", p.x + 70, p.y, false, true);
+  check("精英的架势按强化后的生命算", eliteWolf.t.poise && eliteWolf.poiseMax === eliteWolf.maxHp * CB.poiseRatio, eliteWolf.poiseMax);
+
+  p = arena("vanguard"); e = foeAt("scaleguard", 70);
+  e.addPoise(e.poiseMax); e.brokenT = 0.05; e.poiseT = 0; tick(10);
+  check("破防超时后恢复", e.brokenT === 0 && e.poiseV === 0 && e.state !== "broken", e.state);
+
+  p = arena("vanguard", "oath", [10, 12]); g.mode = "play"; g.dialog = null;
+  var bs = g.boss; bs.active = true;
+  bs.addPoise(bs.poiseMax); bs.x = p.x + 100;
+  g.slowT = 0; press("attack"); tick(32); g.slowT = 0; tick(32);
+  check("Boss 能被处决，扣一大截血", bs.hp <= bs.maxHp * 0.86, bs.hp + "/" + bs.maxHp);
+  check("处决后 Boss 不会马上再次破防", bs.brokenT === 0 && bs.poiseV < bs.poiseMax * 0.5, bs.brokenT + "/" + bs.poiseV);
+  g.mode = "play"; g.dialog = null;
+
+  p = arena("vanguard"); p.flip = 1; e = foeAt("wolf", 60, { state: "act", atkDir: -1, unblock: true, timer: 1, actHit: null });
+  g.input.special = true; press("special"); tick(1);
+  hpBefore = p.hp; p.takeHit(40, e.x, g, e);
+  g.input.special = false;
+  check("不可格挡的招挡不住", p.hp === hpBefore - 40, p.hp);
+
+  p = arena("mage"); e = foeAt("wolf", 60, { unblock: true }); press("special"); tick(1);
+  hpBefore = p.hp; p.takeHit(40, e.x, g, e);
+  check("不可格挡穿透烬障", p.hp === hpBefore - 40, p.hp);
+
+  p = arena("vanguard"); e = foeAt("wolf", 60, { unblock: true }); press("dodge"); tick(2);
+  hpBefore = p.hp; p.takeHit(40, e.x, g, e);
+  check("不可格挡的招能闪避", p.hp === hpBefore, p.hp);
+
+  p = arena("vanguard"); e = foeAt("golem", 100);
+  var blocked = 0;
+  for (i = 0; i < 300; i++) { e.attackWind(0.5, e.bash, -1); if (e.unblock) blocked++; }
+  check("重型敌人部分招式不可格挡", blocked > 60 && blocked < 160, blocked);
+
+  CB.feint = 1;
+  p = arena("vanguard"); p.iframe = 99; e = foeAt("scaleguard", 80); e.elite = true;
+  e.attackWind(0.2, e.bash, -1);
+  tick(20);
+  check("假动作不出手", e.state !== "act" && p.hp === p.maxHp, e.state);
+  CB.feint = 0;
+
+  /* ---------- 蓄力重击 ---------- */
+  p = arena("vanguard"); p.flip = 1; e = foeAt("scaleguard", 110);
+  g.input.attack = true; tick(45);
+  check("按住攻击开始蓄力", p.chargeT >= CB.chargeMin, p.chargeT);
+  var s0 = p.stam;
+  g.input.attack = false; tick(20);
+  check("松手打出重击", e.maxHp - e.hp >= p.atk * 2, e.maxHp - e.hp);
+  check("重击积累大量架势", e.poiseV >= p.atk * 2 * CB.poiseHeavy * 0.9, e.poiseV);
+  check("重击耗更多耐力", s0 - p.stam >= 15, s0 - p.stam);
+
+  // 走真实键盘事件：大写锁定下 keyup 也要能松开
+  p = arena("vanguard");
+  var atkKey = Object.keys({ j: 1, k: 1, x: 1, z: 1, l: 1, u: 1, i: 1, o: 1 }).filter(function (c) { return W.Settings.action(c) === "attack"; })[0];
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: atkKey }));
+  check("键盘按下记为按住", g.input.attack === true, atkKey);
+  tick(60);
+  check("键盘按住能蓄满", p.chargeT >= CB.chargeMin, p.chargeT);
+  window.dispatchEvent(new KeyboardEvent("keyup", { key: atkKey.toUpperCase() }));
+  check("大写状态松键也能松开", g.input.attack === false, g.input.attack);
+  tick(2);
+  check("松开键盘打出重击", p.charged && p.atkAnim > 0, p.atkAnim);
+
+  p = arena("vanguard"); g.input.attack = true; tick(12); g.input.attack = false; tick(2);
+  check("蓄力不足不算重击", !p.charged && p.atkAnim === 0, p.atkAnim);
+
+  p = arena("vanguard"); e = foeAt("wolf", 60); g.input.attack = true; tick(30);
+  p.takeHit(30, e.x, g, e); g.input.attack = false; tick(2);
+  check("蓄力被打断", p.chargeT === 0 && p.atkAnim === 0, p.chargeT);
+
+  p = arena("ranger"); p.flip = 1; e1 = foeAt("scaleguard", 150); e2 = foeAt("scaleguard", 280);
+  g.input.attack = true; tick(45); g.input.attack = false; tick(40);
+  check("蓄力箭贯穿且伤害高", e1.maxHp - e1.hp >= p.atk * 2 && e2.hp < e2.maxHp, e1.hp + "/" + e2.hp);
+
+  /* ---------- 遭遇战 ---------- */
+  var EN = W.Encounter;
+  p = arena("vanguard", "cellar", [24, 13]); g.foes = [];
+  tick(1);
+  check("进入区域锁门", !!g.arena && g.room.rects.filter(function (r) { return r.bars; }).length === 2, !!g.arena);
+  tick(40);
+  check("第一波刷出", g.foes.length === 2 && g.foes[0].hunt, g.foes.length);
+  p.iframe = 99;
+  p.place(13 * T, 13 * T); g.input.left = true; tick(4); g.input.left = false;
+  g.foes.slice().forEach(function (f) { f.damage(99999, 1, g); });
+  tick(80);
+  check("第二波接着刷", g.arena && g.arena.wave === 2, g.arena && g.arena.wave);
+  var sBefore = p.souls; p.flasks = 0;
+  g.foes.filter(function (f) { return !f.dead; }).forEach(function (f) { f.damage(99999, 1, g); });
+  tick(90);
+  check("打完开门并结束", !g.arena && g.flags.arena_cellar && !g.room.rects.some(function (r) { return r.bars; }), g.flags.arena_cellar);
+  check("遭遇战奖励", p.souls >= sBefore + 80 && p.flasks === 1, p.souls);
+  g.enter("cellar", [24, 13]); g.foes = []; tick(3);
+  check("清过的遭遇战不再触发", !g.arena, !!g.arena);
+
+  p = arena("vanguard", "cellar", [24, 13]); g.foes = []; tick(1);
+  check("死亡用例确实开打了", !!g.arena, !!g.arena);
+  p.place(13 * T + 40, 13 * T); // 闸门挡路
+  var gx0 = p.x; g.arena.pause = 99; p.place(16 * T, 13 * T); g.input.left = true; tick(120); g.input.left = false;
+  check("闸门挡住玩家", p.x >= 14 * T, p.x);
+  g.arena.pause = 0;
+  g.player.iframe = 0; g.player.takeHit(99999, p.x + 1, g, null);
+  for (i = 0; i < 170; i++) tick();
+  g.mode = "play";
+  check("死亡后遭遇战状态清除", !g.arena, !!g.arena);
+  g.enter("cellar", [8, 13]);
+  check("回到房间闸门已撤", !g.arena && !g.room.rects.some(function (r) { return r.bars; }), !!g.arena);
+  check("没打完的遭遇战可以重打", !g.flags.arena_cellar, g.flags.arena_cellar);
+
+  p = arena("vanguard", "cellar", [24, 13]); g.foes = []; tick(1); p.iframe = 99;
+  g.arena.pause = 0; tick(2);
+  var leak = g.arena.foes[0];
+  leak.x = 2 * T; tick(2);
+  check("漏出闸门的敌人被拉回场内", leak.x >= 14 * T, leak.x);
+
+  // 四场遭遇战的场地：刷怪点要有地面、不嵌墙，场内不能有坑和篝火
+  Object.keys(W.ROOMS).forEach(function (id) {
+    var r = W.ROOMS[id], a = r.arena;
+    if (!a) return;
+    W.Physics.compile(r, T);
+    var solid = r.rects.filter(function (q) { return !q.gate; }), fl = r.floor * T, bad = [];
+    function inside(x, y) { return solid.some(function (q) { return x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h; }); }
+    for (var c = a.l; c <= a.r; c++) {
+      if (!inside(c * T + 24, fl + 4)) bad.push("坑@" + c);
+      if (inside(c * T + 24, fl - 8)) bad.push("地面障碍@" + c); // 敌人翻不过去，会隔着障碍发呆
+    }
+    a.waves.forEach(function (wv) {
+      wv.forEach(function (f) {
+        var d = W.TUNE.FOES[f[0]], x = f[1] * T;
+        if (f[1] <= a.l || f[1] >= a.r) bad.push("场外" + f[0]);
+        if (inside(x - d.w / 2, fl - 8) || inside(x + d.w / 2, fl - 8) || inside(x, fl - d.h)) bad.push("嵌墙" + f[0] + "@" + f[1]);
+      });
+    });
+    r.objects.forEach(function (o) { if (o.kind === "fire" && o.x > a.l && o.x < a.r) bad.push("篝火在场内"); });
+    check("遭遇战场地合法 " + id, bad.length === 0, bad.join(","));
+  });
+
+  /* ---------- 关卡机关 ---------- */
+  function cracks() { return g.room.rects.filter(function (r) { return r.crack; }); }
+  p = arena("vanguard", "scribe", [4, 9]); g.foes = [];
+  var cw = cracks()[0];
+  check("裂墙挡路", !!cw, !!cw);
+  g.hitArea(cw.x, cw.y, cw.w, cw.h, 10, -1, false);
+  check("普通攻击破不了墙，但有提示", cracks().length === 1 && g.toast.indexOf("蓄力") >= 0, g.toast);
+  g.hitArea(cw.x, cw.y, cw.w, cw.h, 10, -1, true);
+  check("重击破墙并存档", cracks().length === 0 && g.flags.crack_archive, g.flags.crack_archive);
+  g.enter("scribe", [4, 9]);
+  check("破过的墙不再出现", cracks().length === 0, cracks().length);
+  g.input.left = true; for (i = 0; i < 90 && g.room.id === "scribe"; i++) tick(); g.input.left = false; tick(40);
+  check("破墙后能走进书库", g.room.id === "archive", g.room.id);
+
+  p = arena("ranger", "scribe", [4, 9]); g.foes = []; p.flip = -1;
+  g.input.attack = true; tick(45); g.input.attack = false; tick(30);
+  check("蓄力箭也能破墙", g.flags.crack_archive === true, g.flags.crack_archive);
+
+  p = arena("vanguard", "scribe", [3, 9]); g.foes = []; p.flip = -1;
+  g.input.attack = true; tick(60); g.input.attack = false; tick(20);
+  check("真实蓄力一刀破墙", g.flags.crack_archive === true, g.flags.crack_archive);
+
+  p = arena("vanguard", "belfry", [19, 7]); g.foes = [];
+  var lf = g.room.platRects.filter(function (r) { return r.lift; })[0], y0 = lf.y;
+  tick(30);
+  check("没拉杆时升降梯不动", lf.y === y0, lf.y);
+  check("拉杆可以交互", g.nearObject() && g.nearObject().kind === "lever" && g.promptFor(g.nearObject()) === "拉动", g.prompt);
+  press("interact"); tick(2);
+  check("拉杆后状态保存", g.flags.lever_belfry === true, g.flags.lever_belfry);
+  check("拉过的杆不再提示", !g.nearObject() || g.nearObject().kind !== "lever", "");
+  lf.wait = 0;
+  p.x = lf.x + lf.w / 2; p.y = lf.y; p.vy = 0; tick(2);
+  var ly = lf.y; tick(40);
+  check("升降梯载着玩家下行", lf.y > ly + 60 && Math.abs(p.y - lf.y) < 4 && p.onGround, p.y + "/" + lf.y);
+  for (i = 0; i < 700 && lf.dir > 0; i++) tick();
+  check("升降梯到底后折返", lf.y === 31 * T && lf.dir === -1, lf.y);
+  p.x = lf.x + lf.w / 2; p.y = lf.y; p.vy = 0; tick(90);
+  check("上行时玩家不会穿过平台", lf.y < 31 * T - 60 && Math.abs(p.y - lf.y) < 4, p.y + "/" + lf.y);
+  g.enter("belfry", [19, 7]);
+  check("重进房间升降梯不重复", g.room.platRects.filter(function (r) { return r.lift; }).length === 1, "");
+
+  /* ---------- 传送和篝火 ---------- */
+  var CP = W.Camp;
+  p = arena("vanguard", "fire1", [5, 17]); g.foes = [];
+  check("没点过的火不能传送", CP.fires(g).length === 0, CP.fires(g).length);
+  g.flags.talk_atai_first = true;
+  g.interact(g.room.objects[0]);
+  check("歇脚后记住这堆火", CP.fires(g).length === 1 && g.mode === "rest", CP.fires(g).length);
+  check("篝火菜单有传送", g.restItems.some(function (it) { return it.label === "传送"; }), g.restItems.length);
+  g.flags.fire_fire2 = true;
+  g.restItems.filter(function (it) { return it.label === "传送"; })[0].act();
+  check("进入传送菜单", g.mode === "travel", g.mode);
+  g.cursor = CP.fires(g).map(function (f) { return f.room; }).indexOf("fire2");
+  press("interact"); tick(2);
+  check("传送到目标篝火", g.room.id === "fire2" && g.mode === "play" && g.fire.room === "fire2", g.room.id);
+
+  p = arena("vanguard", "oath", [10, 12]); g.mode = "play"; g.dialog = null;
+  p.x = 14 * W.T; tick(1);
+  var oathFire = g.nearObject();
+  check("断誓者死前囚室的火不能用", !oathFire || oathFire.kind !== "fire", oathFire && oathFire.kind);
+  g.flags.oath_dead = true;
+  check("断誓者死后囚室的火可用", g.nearObject() && g.nearObject().kind === "fire", "");
+  g.mode = "play";
+
+  /* ---------- 灰商 ---------- */
+  p = arena("vanguard", "fire1", [15, 17]); g.foes = [];
+  check("灰商可交互", g.nearObject() && g.nearObject().kind === "shop", "");
+  var shard = W.TUNE.SHOP[0], fm = p.flaskMax;
+  p.souls = shard.cost - 1;
+  check("钱不够买不了", !CP.buy(g, shard) && p.souls === shard.cost - 1 && p.flaskMax === fm, p.souls);
+  p.souls = shard.cost + 5;
+  check("买碎片扣钱加上限", CP.buy(g, shard) && p.souls === 5 && p.flaskMax === fm + 1, p.flaskMax);
+  p.souls = 99999;
+  check("同一件不能买两次", !CP.buy(g, shard) && p.souls === 99999, p.souls);
+  check("后期货要打败断誓者才上架", CP.stock(g).length === 2, CP.stock(g).length);
+  g.flags.oath_dead = true;
+  check("打败断誓者后上新", CP.stock(g).length === 4, CP.stock(g).length);
+  var ptsBefore = W.Talents.points(p);
+  CP.buy(g, W.TUNE.SHOP[2]);
+  check("天赋残页加点", W.Talents.points(p) === ptsBefore + 1, W.Talents.points(p));
+  g.mode = "shop"; g.cursor = CP.stock(g).length; press("interact"); tick(2);
+  check("离开商店回到游戏", g.mode === "play", g.mode);
+
+  p = arena("vanguard"); p.relics.push("breaker"); p.worn = ["breaker"]; e = foeAt("scaleguard", 70);
+  e.damage(10, 1, g);
+  check("破势石多积累架势", Math.abs(e.poiseV - 13) < 0.01, e.poiseV);
+  p = arena("vanguard"); p.worn = ["echo_bell"]; p.recalc(); e = foeAt("scaleguard", 70);
+  e.addPoise(e.poiseMax); e.hp = e.maxHp = 99999; p.hp = 10; g.executeHit(p, e);
+  check("回响铃翻倍处决回血", Math.abs(p.hp - (10 + p.maxHp * CB.execHeal * 2)) < 0.01, p.hp);
+
+  /* ---------- 大厅解锁 ---------- */
+  var RN = W.Run, QS = W.Quests;
+  p = arena("vanguard", "rift", [10, 12]); g.foes = [];
+  g.mode = "ending"; g.endT = 1; press("interact"); tick(1);
+  check("结局字幕没放完不跳过", g.mode === "ending", g.mode);
+  g.endT = 4; press("interact"); tick(1);
+  check("结局后先放过场", g.mode === "arrival" && !g.flags.act1_done, g.mode);
+  g.arriveT = 0.5; press("interact"); tick(1);
+  check("过场开头不能跳过", g.mode === "arrival", g.mode);
+  g.arriveT = 2; press("interact"); tick(1);
+  check("过场后到营地，阿苔说明来龙去脉", g.room.id === "camp" && g.mode === "talk" && g.dialog.lines[0].who === "atai" && g.flags.act1_done, g.mode);
+  check("主角有自己的台词", g.dialog.lines[2].who === "vanguard" && typeof g.dialog.lines[2].text === "string", g.dialog.lines[2].who);
+  g.mode = "play"; g.dialog = null;
+  check("营地是专属名字", g.room.name === "末灯营地", g.room.name);
+  check("崖顶没有天花板", !g.room.rects.some(function (r) { return r.y === 0 && r.w > 10 * T; }), "");
+  check("营地有难民", g.room.objects.filter(function (o) { return o.who === "refugee"; }).length === 3, "");
+  ["refugee_a", "refugee_b", "refugee_c", "wenqiu_camp", "atai_camp", "atai_arrive"].forEach(function (k) { check("对白存在 " + k, !!W.TALK[k], k); });
+  g.flags.talk_wenqiu = false;
+  var refu = g.room.objects.filter(function (o) { return o.who === "refugee"; })[0];
+  g.interact(refu);
+  check("难民能对话", g.mode === "talk" && g.dialog.lines[0].who === "refugee", g.mode);
+  g.mode = "play"; g.dialog = null;
+  press("map"); tick(1);
+  check("营地里按 M 打开总览", g.mode === "hub", g.mode);
+  W.Modes.hub.draw(g.ctxProbe || document.createElement("canvas").getContext("2d"), g);
+  [["shop", 1], ["quests", 2], ["challenge", 3], ["rest", 0]].forEach(function (c) {
+    g.mode = "hub"; g.cursor = c[1]; press("interact"); tick(1);
+    check("总览能进 " + c[0], g.mode === c[0], g.mode);
+  });
+  g.mode = "hub"; g.cursor = 4; press("interact"); tick(1);
+  check("总览能进同火石", g.mode === "netlobby", g.mode);
+  press("pause"); tick(1);
+  g.mode = "hub"; press("map"); tick(1);
+  check("再按 M 关闭总览", g.mode === "play", g.mode);
+  check("营地进入传送列表", W.Camp.fires(g).some(function (f) { return f.room === "camp"; }), "");
+  check("死亡重生点改到营地", g.fire.room === "camp", g.fire.room);
+  ["shop", "board", "portal", "netstone", "fire"].forEach(function (k) {
+    check("营地有 " + k, g.room.objects.some(function (o) { return o.kind === k; }), k);
+  });
+  p.x = 36 * T; tick(1);
+  check("裂隙可交互", g.nearObject() && g.prompt === "走进裂隙", g.prompt);
+  press("interact"); tick(2);
+  check("打开挑战菜单", g.mode === "challenge", g.mode);
+  check("深层默认锁定", RN.list(g)[1].locked && !RN.list(g)[0].locked, "");
+  g.cursor = 1; press("interact"); tick(1);
+  check("锁定的挑战进不去", g.mode === "challenge" && !g.run, g.mode);
+  g.cursor = 0; press("interact"); tick(2);
+  check("开始副本", g.run && g.run.floor === 1 && g.room.id === "rift_a" && g.mode === "play", g.room.id);
+
+  /* ---------- 副本流程 ---------- */
+  function clearRun() { g.foes.slice().forEach(function (f) { if (!f.dead) f.damage(9e9, 1, g); }); }
+  p = g.player; p.iframe = 999;
+  for (i = 0; i < 90; i++) tick();
+  check("开场刷第一波", g.foes.filter(function (f) { return !f.dead; }).length >= 2 && g.foes[0].hunt, g.foes.length);
+  var guard = 0;
+  while (g.mode === "play" && guard++ < 900) { clearRun(); tick(); p.iframe = 999; }
+  check("清层后选祝福", g.mode === "boon" && g.boonList.length === 3, g.mode);
+  var names = g.boonList.map(function (b) { return b.name; });
+  check("三个祝福不重复", names[0] !== names[1] && names[1] !== names[2] && names[0] !== names[2], names.join());
+  var atkBase = p.atk;
+  RN.takeBoon(g, W.TUNE.BOONS[0]);
+  check("祝福生效并进下一层", p.atk > atkBase && g.run.floor === 2 && g.mode === "play" && g.room.id === "rift_b", p.atk);
+  var keptSouls;
+  guard = 0;
+  while (g.run && !g.boss && guard++ < 6000) {
+    if (g.mode === "boon") RN.takeBoon(g, W.TUNE.BOONS[5]);
+    clearRun(); tick(); p.iframe = 999;
+  }
+  check("最后一层是首领", g.boss && g.boss.key === "oath" && g.run.floor === 4, g.run && g.run.floor);
+  check("首领不走主线的 flag", !g.flags.oath_dead, g.flags.oath_dead);
+  check("首领强度随层数", g.boss.maxHp > W.TUNE.BOSSES.oath.hp, g.boss.maxHp);
+  keptSouls = p.souls;
+  g.boss.damage(9e9, 1, g);
+  check("击杀残影不触发剧情", g.mode !== "talk" && !g.flags.oath_dead, g.mode);
+  g.slowT = 0; for (i = 0; i < 200 && g.mode === "play"; i++) tick();
+  check("打完结算", g.mode === "runend" && g.result.win, g.mode);
+  check("通关奖励和记录", p.souls >= keptSouls + 800 && g.flags.run_corridor1, p.souls);
+  press("interact"); tick(2);
+  check("结算后回营地，祝福清空", g.room.id === "camp" && !g.run && p.boons.length === 0 && p.atk === atkBase, g.room.id);
+  check("深层解锁", !RN.list(g)[1].locked, "");
+
+  // 死亡：不掉魂、不留血迹
+  RN.start(g, "corridor1"); p = g.player; p.souls = 500; p.iframe = 0; g.stain = null;
+  p.takeHit(9e9, p.x + 1, g, null);
+  check("挑战中死亡直接结算", g.mode === "runend" && !g.result.win, g.mode);
+  check("挑战中死亡不掉魂", p.souls === 500 && !g.stain, p.souls);
+  press("interact"); tick(2);
+  check("死亡后回营地满血", g.room.id === "camp" && p.hp === p.maxHp && !p.downed, p.hp);
+
+  // 放弃
+  RN.start(g, "corridor1"); g.mode = "pause"; g.cursor = 3; press("interact"); tick(2);
+  check("暂停可放弃挑战", !g.run && g.room.id === "camp", g.room.id);
+
+  // 竞技场
+  RN.start(g, "arena"); p = g.player;
+  guard = 0;
+  while (g.run.floor < 3 && guard++ < 3000) { clearRun(); tick(); p.iframe = 999; }
+  check("竞技场不换房连续来波", g.run.floor === 3 && g.room.id === "rift_a" && g.mode === "play", g.run.floor);
+  guard = 0;
+  while (g.mode === "play" && guard++ < 900) { clearRun(); tick(); p.iframe = 999; }
+  check("竞技场每 3 波选祝福", g.mode === "boon", g.mode);
+  RN.takeBoon(g, W.TUNE.BOONS[1]);
+  p.iframe = 0; p.takeHit(9e9, p.x + 1, g, null);
+  check("竞技场记录最高波", g.flags.arena_best === 3 && g.result.endless, g.flags.arena_best);
+  press("interact"); tick(2);
+
+  // Boss 连战
+  RN.start(g, "rush"); p = g.player;
+  check("连战第一层就是首领", g.run.boss === "oath", g.run.boss);
+  guard = 0;
+  while (g.mode === "play" && guard++ < 900) { clearRun(); tick(); p.iframe = 999; }
+  check("连战两位首领之间选祝福", g.mode === "boon", g.mode);
+  RN.takeBoon(g, W.TUNE.BOONS[1]);
+  check("第二位是灰烬领主", g.run.boss === "ashlord", g.run.boss);
+  guard = 0;
+  while (g.mode === "play" && guard++ < 900) { clearRun(); tick(); p.iframe = 999; }
+  check("连战通关", g.mode === "runend" && g.result.win && g.flags.run_rush, g.mode);
+  press("interact"); tick(2);
+
+  /* ---------- 支线 ---------- */
+  p = arena("vanguard", "fire1", [5, 17]); g.foes = [];
+  var ataiObj = g.room.objects[1];
+  g.interact(ataiObj);
+  check("第一次和阿苔说话走主线", !QS.state(g, "lamp_oil") && g.mode === "talk", g.mode);
+  g.mode = "play"; g.dialog = null;
+  g.interact(ataiObj);
+  check("第二次接到添灯油", QS.state(g, "lamp_oil") && g.mode === "talk", g.mode);
+  g.mode = "play"; g.dialog = null;
+  check("没做完不能交", !QS.ready(g, "lamp_oil"), "");
+  for (i = 0; i < 11; i++) foeAt("rat", 900).damage(9e9, 1, g);
+  check("击杀累计", QS.state(g, "lamp_oil").n === 11 && !QS.ready(g, "lamp_oil"), QS.state(g, "lamp_oil").n);
+  foeAt("rat", 900).damage(9e9, 1, g);
+  check("目标达成", QS.ready(g, "lamp_oil") && g.toast.indexOf("添灯油") >= 0, g.toast);
+  var sq = p.souls; g.interact(ataiObj);
+  check("交任务拿奖励", QS.state(g, "lamp_oil").done && p.souls === sq + 300 && g.mode === "talk", p.souls);
+  g.mode = "play"; g.dialog = null;
+  sq = p.souls; g.interact(ataiObj);
+  check("奖励不能重复领", p.souls === sq, p.souls);
+  g.mode = "play"; g.dialog = null;
+
+  p = arena("vanguard", "archive", [6, 9]); g.foes = [];
+  g.interact(g.room.objects[0]); g.mode = "play"; g.dialog = null;
+  g.flags.talk_wenqiu = true; g.enter("scribe", [6, 9]);
+  var pts0 = W.Talents.points(p);
+  g.interact(g.room.objects[0]);
+  check("先读碑后接任务也算完成", QS.ready(g, "lost_names"), QS.state(g, "lost_names"));
+  g.mode = "play"; g.dialog = null;
+  g.interact(g.room.objects[0]);
+  check("书记任务给天赋点", W.Talents.points(p) === pts0 + 1, W.Talents.points(p));
+  g.mode = "play"; g.dialog = null;
+
+  p = arena("vanguard", "fire1", [15, 17]); g.foes = [];
+  g.interact(g.room.objects[2]);
+  check("灰商先发任务", QS.state(g, "bad_debt") && g.mode === "talk", g.mode);
+  g.mode = "play"; g.dialog = null;
+  g.interact(g.room.objects[2]);
+  check("之后打开商店", g.mode === "shop", g.mode);
+  g.mode = "play";
+  var el3 = new W.Enemy("wolf", p.x + 800, p.y, false, true); el3.slot = 99; g.foes.push(el3); el3.damage(9e9, 1, g);
+  check("精英计入坏账", QS.state(g, "bad_debt").n === 1, QS.state(g, "bad_debt").n);
+
+  // 委托板和日志
+  p = arena("vanguard", "camp", [22, 12]); p.x -= 24; g.foes = []; g.flags.run_corridor1 = true;
+  press("interact"); tick(2);
+  check("打开委托板", g.mode === "quests" && g.questBoard, g.mode);
+  g.cursor = 0; press("interact"); tick(2);
+  check("委托板接取时已完成的算完成", QS.ready(g, "deep_walk"), QS.state(g, "deep_walk"));
+  sq = p.souls; press("interact"); tick(2);
+  check("委托板交付", QS.state(g, "deep_walk").done && p.souls === sq + 600, p.souls);
+  g.cursor = QS.rows(g).length; press("interact"); tick(2);
+  check("离开委托板", g.mode === "play", g.mode);
+  press("pause"); tick(1); g.cursor = 2; press("interact"); tick(2);
+  check("暂停菜单能看任务日志", g.mode === "quests" && !g.questBoard && QS.rows(g).length === 1, g.mode);
+  press("pause"); tick(2);
+  check("任务日志退回暂停菜单", g.mode === "pause" && g.cursor === 2, g.mode);
+  g.mode = "play";
+  g.writeSave();
+  var reSave = JSON.parse(localStorage.getItem("emberfall.rpg.v1"));
+  check("任务进度进存档", reSave.flags.q_deep_walk && reSave.flags.q_deep_walk.done, "");
+
   /* ---------- 打击反馈 ---------- */
   p = arena("vanguard"); p.flip = 1; e = foeAt("scaleguard", 60);
   press("attack");
@@ -445,6 +987,7 @@
   g.enter("hall", [20, 12]);
   check("击杀记录保留：已死的怪不刷", g.foes.length === W.ROOMS.hall.foes.length - 1, g.foes.length);
 
+  CB.feint = savedFeint; CB.unblockElite = savedUnblock;
   try { localStorage.removeItem("emberfall.rpg.v1"); } catch (err) { results.push({ name: "storage", pass: false, info: err.message }); }
   return results;
 })()

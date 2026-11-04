@@ -48,6 +48,9 @@
     ctx.fillText(line, x, y);
   }
 
+  function key(a) { return W.Settings.label(a); }
+  function nav(a, b) { return key(a) + " " + key(b) + " 选择    " + key("interact") + " 确认"; }
+
   function fade(ctx, a) {
     ctx.fillStyle = "rgba(0,0,0," + a + ")";
     ctx.fillRect(0, 0, 1280, 720);
@@ -75,14 +78,15 @@
         ctx.fill();
       }
       var lv = p.wlevels[p.weaponId] || 0;
-      text(ctx, p.wdef.name + (lv ? " +" + lv : "") + (p.weapons.length > 1 ? "   E" : ""), 116, 92, "600 15px " + SERIF, "#c8b89a");
+      text(ctx, p.wdef.name + (lv ? " +" + lv : "") + (p.weapons.length > 1 ? "   " + key("swap") : ""), 116, 92, "600 15px " + SERIF, "#c8b89a");
       text(ctx, "龙魂 " + p.souls, 1246, 44, "600 20px " + SERIF, "#e8d6a8", "right");
-      if (p.ember >= 35) text(ctx, "Q", 222, 72, "700 12px " + SANS, "#ffb04a");
+      if (p.ember >= p.skillCost()) text(ctx, key("skill"), 222, 72, "700 12px " + SANS, "#ffb04a");
       var b = g.boss;
       if (b && !b.dead && b.active) {
         b.hpGhost = b.hpGhost === undefined ? b.hp : b.hpGhost - (b.hpGhost - b.hp) * 0.05;
         text(ctx, b.name, 640, 648, "600 20px " + SERIF, "#e8d6a8", "center");
         bar(ctx, 240, 658, 800, 12, b.hp, b.maxHp, "#b83a2a", b.hpGhost);
+        bar(ctx, 440, 677, 400, 5, b.poiseV, b.poiseMax, b.brokenT > 0 ? "#ffd98a" : "#e3b23c");
         if (g.bannerT > 0) {
           ctx.globalAlpha = Math.min(1, g.bannerT, 3 - g.bannerT);
           text(ctx, b.name, 640, 240, "700 64px " + SERIF, "#efe2c4", "center");
@@ -95,7 +99,7 @@
         ctx.font = "600 17px " + SANS;
         var w = ctx.measureText(g.prompt).width + 56;
         panel(ctx, 640 - w / 2, 560, w, 38);
-        text(ctx, "F  " + g.prompt, 640, 585, "600 17px " + SANS, "#f0e4c8", "center");
+        text(ctx, key("interact") + "  " + g.prompt, 640, 585, "600 17px " + SANS, "#f0e4c8", "center");
       }
       if (g.areaT > 0) {
         ctx.globalAlpha = Math.min(1, g.areaT, 3 - g.areaT);
@@ -119,7 +123,7 @@
       ctx.fillStyle = "#f0e8d8";
       ctx.textAlign = "left";
       wrap(ctx, line.text.slice(0, Math.floor(d.shown)), 232, 596, 816, 34);
-      if (d.shown >= line.text.length) text(ctx, "F 继续", 1054, 656, "400 14px " + SANS, "#a89878", "right");
+      if (d.shown >= line.text.length) text(ctx, key("interact") + " 继续", 1054, 656, "400 14px " + SANS, "#a89878", "right");
     },
 
     title: function (ctx, g) {
@@ -136,7 +140,7 @@
       items.forEach(function (s, i) {
         text(ctx, (i === g.cursor ? "›  " : "") + s, 640, 400 + i * 50, "600 26px " + SERIF, i === g.cursor ? "#ffd98a" : "#9a8c74", "center");
       });
-      text(ctx, "W S 选择    F 确认", 640, 660, "400 14px " + SANS, "#6e6450", "center");
+      text(ctx, nav("up", "down"), 640, 660, "400 14px " + SANS, "#6e6450", "center");
     },
 
     select: function (ctx, g) {
@@ -155,7 +159,7 @@
         var c = W.CLASS[h.id];
         text(ctx, "生命 " + c.hp + "   攻击 " + c.atk + "   耐力 " + c.stam, x + 160, 556, "400 15px " + SANS, "#a89878", "center");
       });
-      text(ctx, "A D 选择    F 确认", 640, 640, "400 15px " + SANS, "#6e6450", "center");
+      text(ctx, nav("left", "right"), 640, 640, "400 15px " + SANS, "#6e6450", "center");
     },
 
     intro: function (ctx, g) {
@@ -170,15 +174,46 @@
     rest: function (ctx, g) {
       var p = g.player, cost = g.levelCost();
       fade(ctx, 0.55);
-      panel(ctx, 400, 170, 480, 380);
-      text(ctx, "在火边歇脚", 640, 222, "600 30px " + SERIF, "#efe2c4", "center");
-      text(ctx, "等级 " + p.level + "    升级需要 " + cost + " 龙魂    现有 " + p.souls, 640, 258, "400 16px " + SANS, "#a89878", "center");
+      panel(ctx, 400, 96, 480, 530);
+      text(ctx, "在火边歇脚", 640, 146, "600 30px " + SERIF, "#efe2c4", "center");
+      text(ctx, "等级 " + p.level + "    升级需要 " + cost + " 龙魂    现有 " + p.souls, 640, 180, "400 16px " + SANS, "#a89878", "center");
       g.restItems.forEach(function (it, i) {
-        var y = 312 + i * 50, on = i === g.cursor;
+        var y = 232 + i * 44, on = i === g.cursor;
         text(ctx, (on ? "›  " : "") + it.label, 470, y, "600 22px " + SERIF, on ? "#ffd98a" : "#b8a888");
         if (it.val) text(ctx, it.val(), 810, y, "400 18px " + SANS, "#a89878", "right");
       });
-      text(ctx, "W S 选择    F 确认", 640, 530, "400 14px " + SANS, "#6e6450", "center");
+      text(ctx, nav("up", "down"), 640, 604, "400 14px " + SANS, "#6e6450", "center");
+    },
+
+    travel: function (ctx, g) {
+      var list = W.Camp.fires(g);
+      fade(ctx, 0.6);
+      panel(ctx, 400, 170, 480, 380);
+      text(ctx, "循火而行", 640, 222, "600 30px " + SERIF, "#efe2c4", "center");
+      text(ctx, "走过的火，彼此记得", 640, 256, "400 16px " + SANS, "#a89878", "center");
+      list.forEach(function (f, i) {
+        var y = 306 + i * 42, on = i === g.cursor, here = f.room === g.room.id;
+        text(ctx, (on ? "›  " : "") + f.name, 470, y, "600 22px " + SERIF, on ? "#ffd98a" : "#b8a888");
+        if (here) text(ctx, "这里", 810, y, "400 16px " + SANS, "#a89878", "right");
+      });
+      var back = g.cursor === list.length;
+      text(ctx, (back ? "›  " : "") + "返回", 640, 520, "600 20px " + SERIF, back ? "#ffd98a" : "#9a8c74", "center");
+    },
+
+    shop: function (ctx, g) {
+      var list = W.Camp.stock(g), souls = g.player.souls;
+      fade(ctx, 0.6);
+      panel(ctx, 340, 150, 600, 420);
+      text(ctx, "灰商", 640, 200, "600 30px " + SERIF, "#efe2c4", "center");
+      text(ctx, "“别问货从哪来。死人不收账。”    现有 " + souls + " 龙魂", 640, 232, "400 16px " + SANS, "#a89878", "center");
+      list.forEach(function (it, i) {
+        var y = 284 + i * 56, on = i === g.cursor, sold = W.Camp.sold(g, it), poor = !sold && souls < it.cost;
+        text(ctx, (on ? "›  " : "") + it.name, 390, y, "600 21px " + SERIF, sold ? "#6e6450" : on ? "#ffd98a" : "#c8b89a");
+        text(ctx, it.desc, 390, y + 22, "400 15px " + SANS, "#8a7c64");
+        text(ctx, sold ? "已售" : it.cost + " 龙魂", 890, y, "600 18px " + SANS, sold ? "#6e6450" : poor ? "#a8584a" : "#e3b23c", "right");
+      });
+      var back = g.cursor === list.length;
+      text(ctx, (back ? "›  " : "") + "离开", 640, 546, "600 20px " + SERIF, back ? "#ffd98a" : "#9a8c74", "center");
     },
 
     weapons: function (ctx, g) {
@@ -195,7 +230,7 @@
       });
       var back = g.cursor === p.weapons.length;
       text(ctx, (back ? "›  " : "") + "返回", 640, 530, "600 20px " + SERIF, back ? "#ffd98a" : "#9a8c74", "center");
-      text(ctx, "W S 选择    F 装备    Q 强化    Esc 返回", 640, 562, "400 14px " + SANS, "#6e6450", "center");
+      text(ctx, key("up") + " " + key("down") + " 选择    " + key("interact") + " 装备    " + key("skill") + " 强化    Esc 返回", 640, 562, "400 14px " + SANS, "#6e6450", "center");
     },
 
     talents: function (ctx, g) {
@@ -234,7 +269,7 @@
         var on = c.row === 4 && c.col === it[1];
         text(ctx, (on ? "›  " : "") + it[0], it[1] ? 760 : 520, 620, "600 19px " + SERIF, on ? "#ffd98a" : "#9a8c74", "center");
       });
-      text(ctx, "W A S D 选择    F 确认    Esc 返回", 640, 648, "400 13px " + SANS, "#6e6450", "center");
+      text(ctx, nav("up", "down") + "    Esc 返回", 640, 648, "400 13px " + SANS, "#6e6450", "center");
     },
 
     relics: function (ctx, g) {
@@ -245,7 +280,7 @@
       text(ctx, "可佩戴 " + W.TUNE.RELIC_SLOTS + " 件    已佩戴 " + p.worn.length, 640, 232, "400 16px " + SANS, "#a89878", "center");
       if (!p.relics.length) text(ctx, "还没有找到遗物。去探索吧。", 640, 300, "400 20px " + SERIF, "#a89878", "center");
       p.relics.forEach(function (id, i) {
-        var y = 282 + i * 44, on = i === g.cursor, worn = p.worn.indexOf(id) >= 0;
+        var y = 272 + i * 36, on = i === g.cursor, worn = p.worn.indexOf(id) >= 0;
         text(ctx, (worn ? "◆ " : "◇ ") + R[id].name, 390, y, "600 21px " + SERIF, on ? "#ffd98a" : worn ? "#e8d6a8" : "#a89878");
         text(ctx, R[id].desc, 890, y, "400 16px " + SANS, on ? "#e8d6a8" : "#8a7c64", "right");
       });
@@ -258,7 +293,7 @@
       text(ctx, "灰烬堡垒", 640, 90, "600 32px " + SERIF, "#efe2c4", "center");
       var s = 36, ox = 110, oy = 170;
       for (var id in W.ROOMS) {
-        if (!g.visited[id]) continue;
+        if (!g.visited[id] || !W.ROOMS[id].map) continue;
         var r = W.ROOMS[id], m = r.map;
         ctx.fillStyle = id === g.room.id ? "#8a5a2a" : "#3a3440";
         ctx.fillRect(ox + m[0] * s + 2, oy + m[1] * s + 2, m[2] * s - 4, m[3] * s - 4);
@@ -274,12 +309,47 @@
       text(ctx, "当前  " + g.room.name, 640, 640, "400 18px " + SERIF, "#c8b89a", "center");
     },
 
-    pause: function (ctx) {
+    pause: function (ctx, g) {
       fade(ctx, 0.6);
-      text(ctx, "暂停", 640, 220, "600 40px " + SERIF, "#efe2c4", "center");
-      ["A D 移动", "空格 跳跃（空中可二段跳，需解锁）", "K / Shift 闪避", "J 攻击   空中按住 S 下劈", "L 格挡 / 后撤步射 / 烬障", "Q 技能   R 喝药   E 换武器   F 交互   M 地图", "Esc 继续"].forEach(function (s, i) {
-        text(ctx, s, 640, 280 + i * 34, "400 18px " + SANS, "#b8a888", "center");
+      text(ctx, "暂停", 640, 170, "600 40px " + SERIF, "#efe2c4", "center");
+      ["继续", "设置", "任务日志", g.run ? "放弃挑战" : "回到标题"].forEach(function (it, i) {
+        var on = i === g.cursor;
+        text(ctx, (on ? "›  " : "") + it, 640, 240 + i * 44, "600 24px " + SERIF, on ? "#ffd98a" : "#9a8c74", "center");
       });
+      [
+        key("left") + " " + key("right") + " 移动    " + key("jump") + " 跳跃（空中再按二段跳）    " + key("dodge") + " 闪避",
+        key("attack") + " 攻击（按住蓄力）    空中按住 " + key("down") + " 下劈    " + key("special") + " 格挡 / 专属动作",
+        key("skill") + " 技能    " + key("flask") + " 喝药    " + key("swap") + " 换武器    " + key("interact") + " 交互    " + key("map") + " 地图"
+      ].forEach(function (s, i) {
+        text(ctx, s, 640, 420 + i * 32, "400 17px " + SANS, "#a89878", "center");
+      });
+    },
+
+    settings: function (ctx, g) {
+      fade(ctx, 0.78);
+      panel(ctx, 340, 90, 600, 540);
+      text(ctx, "设置", 640, 140, "600 30px " + SERIF, "#efe2c4", "center");
+      W.Settings.rows().forEach(function (r, i) {
+        var y = 196 + i * 48, on = i === g.cursor;
+        text(ctx, (on ? "›  " : "") + r.label, 400, y, "600 21px " + SERIF, on ? "#ffd98a" : "#b8a888");
+        if (r.val) text(ctx, (on ? "‹  " : "") + r.val + (on ? "  ›" : ""), 880, y, "400 18px " + SANS, on ? "#e8d6a8" : "#8a7c64", "right");
+      });
+      text(ctx, key("left") + " " + key("right") + " 调整    " + nav("up", "down") + "    Esc 返回", 640, 606, "400 14px " + SANS, "#6e6450", "center");
+    },
+
+    keys: function (ctx, g) {
+      var A = W.Settings.ACTIONS;
+      fade(ctx, 0.78);
+      panel(ctx, 340, 40, 600, 640);
+      text(ctx, "按键设置", 640, 84, "600 28px " + SERIF, "#efe2c4", "center");
+      A.forEach(function (a, i) {
+        var y = 124 + i * 37, on = i === g.cursor, wait = on && g.listening;
+        text(ctx, (on ? "›  " : "") + a[1], 400, y, "600 19px " + SERIF, on ? "#ffd98a" : "#b8a888");
+        text(ctx, wait ? "按下新按键…" : key(a[0]), 880, y, "400 18px " + SANS, wait ? "#ffb04a" : on ? "#e8d6a8" : "#8a7c64", "right");
+      });
+      var back = g.cursor === A.length;
+      text(ctx, (back ? "›  " : "") + "返回", 640, 618, "600 19px " + SERIF, back ? "#ffd98a" : "#9a8c74", "center");
+      text(ctx, "确认后按新键绑定，已占用的按键会互换    方向键和回车始终可用    Esc 返回", 640, 654, "400 13px " + SANS, "#6e6450", "center");
     },
 
     dead: function (ctx, g) {
@@ -295,7 +365,11 @@
       ctx.globalAlpha = U.clamp(g.endT - 1.5, 0, 1);
       text(ctx, "第一幕 · 完", 640, 340, "600 52px " + SERIF, "#efe2c4", "center");
       text(ctx, "往下，是苔庭。", 640, 396, "400 22px " + SERIF, "#a89878", "center");
+      ctx.globalAlpha = U.clamp(g.endT - 3.5, 0, 1);
+      text(ctx, key("interact") + " 继续", 640, 470, "400 18px " + SANS, "#a89878", "center");
       ctx.globalAlpha = 1;
     }
   };
+
+  W.HUD.kit = { text: text, panel: panel, fade: fade, key: key, nav: nav, SERIF: SERIF, SANS: SANS };
 })();

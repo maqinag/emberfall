@@ -78,6 +78,7 @@
 
   // 返回出招曲线 k：0 待机 → 1 蓄力 → 2 命中 → 0 回待机，用三段权重表示
   function strikePhase(h, style) {
+    if (h.chargeT > 0) return { w: Math.min(1, h.chargeT / 0.25), s: 0, back: 0, active: true, striking: false };
     var timing = (G.ATTACK_TIMING && G.ATTACK_TIMING[style]) || { wind: 0.3, hit: 0.56 };
     if (!(h.atkAnim > 0)) return { w: 0, s: 0, back: 0, active: false, striking: false };
     var a = clamp01(1 - h.atkAnim / (h.atkAnimMax || 0.3));

@@ -10,7 +10,7 @@
     if (amb || !c || !S.noiseBuf) return;
     var gain = c.createGain();
     gain.gain.value = 0.0001;
-    gain.connect(S.master);
+    gain.connect(S.music);
     [[55, 0.32], [82.7, 0.16], [110.4, 0.07]].forEach(function (v) {
       var o = c.createOscillator(), g = c.createGain();
       o.type = "sine"; o.frequency.value = v[0]; g.gain.value = v[1];
@@ -37,13 +37,15 @@
         if (beat <= 0) {
           beat = b.phase2 ? 0.46 : 0.62;
           beatN++;
+          S.bus = S.music;
           S.tone(52, 0.34, "sine", 0.5, 34);
           if (beatN % 2 === 0) S.noise(0.08, "highpass", 1800, 0.06);
           if (beatN % 4 === 0) S.tone(b.phase2 ? 116 : 98, 0.5, "sawtooth", 0.05, b.phase2 ? 110 : 92);
+          S.bus = S.sfx;
         }
       }
       // 靠近篝火有噼啪声
-      var near = g.room && g.player && g.room.objects.some(function (o) { return o.kind === "fire" && Math.abs(o.x * W.T - g.player.x) < 320; });
+      var near = g.room && g.player && g.room.objects.some(function (o) { return o.kind === "fire" && (!o.needs || g.flags[o.needs]) && Math.abs(o.x * W.T - g.player.x) < 320; });
       if (near) {
         crackle -= dt;
         if (crackle <= 0) { crackle = 0.08 + Math.random() * 0.5; S.noise(0.03, "bandpass", 2400, 0.05); }

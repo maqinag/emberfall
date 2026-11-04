@@ -3,26 +3,37 @@
   "use strict";
 
   var G = window.G, W = G.World, U = G.U, T = W.T, P = W.Physics;
-  var SAVE_KEY = "emberfall.rpg.v1";
+  var SAVE_KEY = W.Net.SAVE_KEY;
   var cv = document.getElementById("game");
   var ctx = cv.getContext("2d");
   var K = W.Stage.K;
   cv.width = 1280 * K; cv.height = 720 * K;
 
-  var KEYS = {
-    a: "left", arrowleft: "left", d: "right", arrowright: "right", w: "up", arrowup: "up", s: "down", arrowdown: "down",
-    " ": "jump", k: "dodge", shift: "dodge", j: "attack", l: "special", q: "skill", r: "flask", f: "interact",
-    m: "map", escape: "pause", e: "swap"
-  };
+  var SET = W.Settings;
 
   function Game() {
     this.mode = "title"; this.time = 0; this.input = {}; this.cursor = 0; this.portraits = {};
     this.cam = { x: 0, y: 0 }; this.fx = []; this.slowT = 0; this.flashA = 0; this.bannerT = 0; this.foes = []; this.shots = []; this.parts = []; this.nums = []; this.rocks = [];
     this.shakeV = 0; this.stop = 0; this.fadeA = 0; this.areaT = 0; this.toastT = 0;
     this.flags = {}; this.visited = {}; this.killed = {}; this.save = this.readSave();
-    this.titleItems = this.save ? ["继续", "新的旅程"] : ["新的旅程"];
+    this.refreshTitle();
   }
   var p = Game.prototype;
+
+  p.refreshTitle = function () {
+    this.titleItems = (this.save ? ["继续", "新的旅程"] : ["新的旅程"]).concat(["设置"]);
+  };
+
+  p.openSettings = function () {
+    this.settingsBack = this.mode;
+    this.mode = "settings";
+    this.cursor = 0;
+  };
+
+  p.leaveSettings = function () {
+    this.mode = this.settingsBack || "title";
+    this.cursor = this.mode === "pause" ? 1 : this.titleItems.length - 1;
+  };
 
   p.readSave = function () {
     try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; }
@@ -32,9 +43,9 @@
     var pl = this.player;
     this.save = {
       hero: pl.id, fire: this.fire, souls: pl.souls, level: pl.level, up: pl.up, abilities: pl.abilities,
-      relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents,
+      relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents, bonusPts: pl.bonusPts,
       weapons: pl.weapons, wlevels: pl.wlevels, equipped: pl.weaponId,
-      flags: this.flags, visited: this.visited, stain: this.stain || null
+      flags: this.flags, visited: this.visited, stain: this.stain || null, savedAt: Date.now()
     };
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.save)); } catch (e) {
       if (window.console) console.warn("[save] 写入失败", e);
@@ -43,7 +54,7 @@
 
   p.newGame = function (heroId) {
     this.player = new W.Player(heroId);
-    this.flags = {}; this.visited = {}; this.killed = {}; this.stain = null;
+    this.flags = {}; this.visited = {}; this.killed = {}; this.stain = null; this.run = null;
     this.fire = { room: W.START.room, at: W.START.at };
     this.mode = "intro"; this.introT = 0;
   };
@@ -52,7 +63,7 @@
     var s = this.save;
     this.player = new W.Player(s.hero, s);
     this.flags = s.flags || {}; this.visited = s.visited || {}; this.stain = s.stain; this.fire = s.fire;
-    this.killed = {};
+    this.killed = {}; this.run = null;
     this.enter(this.fire.room, this.fire.at);
     this.mode = "play";
   };
@@ -64,11 +75,11 @@
     this.room = room;
     this.player.place(at[0] * T + T / 2, at[1] * T);
     this.safe = { x: this.player.x, y: this.player.y };
-    this.foes = []; this.shots = []; this.rocks = []; this.boss = null; this.gate = null;
+    this.foes = []; this.shots = []; this.rocks = []; this.boss = null; this.gate = null; this.arena = null;
     var killed = this.killed[id] || {};
     room.foes.forEach(function (f, i) {
       if (!killed[i]) {
-        var e = new W.Enemy(f[0], f[1] * T, f[2] * T, false);
+        var e = new W.Enemy(f[0], f[1] * T, f[2] * T, false, !!f[3]);
         e.slot = i;
         this.foes.push(e);
       }
@@ -78,6 +89,7 @@
       this.foes.push(this.boss);
     }
     room.rects = room.rects.filter(function (r) { return !r.gate; });
+    W.Mechs.prepare(this, room);
     if (id === "throne" && !this.flags.ashlord_dead) {
       room.rects.push({ x: (room.w - 2) * T, y: 9 * T, w: 2 * T, h: 4 * T, gate: true });
     }
@@ -100,137 +112,14 @@
     // 朝向前瞻慢慢滑过去；竖直方向跟站立高度，普通跳跃镜头不动，出框才追
     this.look = k === 1 ? pl.flip * 70 : U.lerp(this.look || 0, pl.flip * 70, k * 0.35);
     if (k === 1 || pl.onGround || pl.y > this.footY + 70 || pl.y < this.footY - 190) this.footY = pl.y;
-    var tx = pl.x - VW / 2 + this.look, ty = this.footY - VH * 0.62;
+    var tx = pl.x - VW / 2 + this.look, ty = this.footY - VH * 0.62 - (r.camUp || 0);
     tx = pw <= VW ? (pw - VW) / 2 : U.clamp(tx, 0, pw - VW);
     ty = ph <= VH ? (ph - VH) / 2 : U.clamp(ty, 0, ph - VH);
     this.cam.x = U.lerp(this.cam.x, tx, k);
     this.cam.y = U.lerp(this.cam.y, ty, k === 1 ? 1 : k * 0.6);
   };
 
-  /* ------------------------------ 战斗接口 ------------------------------ */
-
-  p.burst = function (x, y, col, n) {
-    for (var i = 0; i < n; i++) {
-      var a = U.rand(0, 6.28), v = U.rand(50, 240);
-      this.parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: U.rand(0.25, 0.6), col: col, r: U.rand(1.2, 3) });
-    }
-  };
-  p.shake = function (v) { this.shakeV = Math.max(this.shakeV, v); };
-  p.hitstop = function (t) { this.stop = Math.max(this.stop, t); };
-  p.number = function (x, y, n, col) { this.nums.push({ x: x, y: y, n: n, col: col, life: 0.8 }); };
-  p.shoot = function (o) { this.shots.push(o); };
-
-  p.hitFoe = function (e, dmg, dir, heavy) {
-    e.damage(dmg, dir, this, heavy);
-    this.kick = (dir || 0) * (heavy ? 10 : 5);
-    if (G.Sound.ctx) {
-      G.Sound.tone(heavy ? 74 : 96, 0.12, "sine", 0.55, 42);
-      G.Sound.noise(0.05, "lowpass", 1400, 0.3);
-    }
-    this.player.ember = Math.min(100, this.player.ember + W.TUNE.PLAYER.emberPerHit * this.player.relicMul("ember") * this.player.tal("ember") * (this.player.wdef.ember || 1));
-    W.Feel.spark(this, e.x - (dir || 0) * e.w * 0.3, e.y - e.h * 0.55, dir || 1);
-    this.burst(e.x, e.y - e.h / 2, "#ffcf8a", 8);
-    this.shake(heavy ? 6 : 3);
-    this.hitstop(heavy ? 0.09 : 0.055);
-    G.Sound.play("hit");
-  };
-
-  p.hitArea = function (x, y, w, h, dmg, dir, heavy) {
-    var box = { x: x, y: y, w: w, h: h }, any = false;
-    this.foes.forEach(function (e) {
-      if (!e.dead && P.overlap(e.x - e.w / 2, e.y - e.h, e.w, e.h, box)) { this.hitFoe(e, dmg, dir, heavy === true); any = true; }
-    }, this);
-    return any;
-  };
-
-  p.quake = function (x, y, r, dmg) {
-    this.hitArea(x - r, y - 90, r * 2, 100, dmg, this.player.flip);
-    this.burst(x, y, "#ffb04a", 30);
-    this.shake(9);
-  };
-
-  // 举盾时朝哪边：正在出招的敌人最优先，其次飞来的弹道，再次最近的敌人
-  p.threatDir = function (pl) {
-    var best = 0, bestD = 1e9;
-    for (var i = 0; i < this.foes.length; i++) {
-      var e = this.foes[i], d = Math.abs(e.x - pl.x);
-      if (e.dead || e.active === false || d > 340 || Math.abs(e.y - pl.y) > 160) continue;
-      if (e.state === "act" && e.atkDir) return -e.atkDir;
-      if (e.state === "wind") d -= 200;
-      if (d < bestD) { bestD = d; best = e.x > pl.x ? 1 : -1; }
-    }
-    for (var k = 0; k < this.shots.length; k++) {
-      var s = this.shots[k], sd = Math.abs(s.x - pl.x);
-      if (s.owner === "foe" && sd < 260 && (s.x - pl.x) * s.vx < 0 && sd - 100 < bestD) { bestD = sd - 100; best = s.x > pl.x ? 1 : -1; }
-    }
-    return best;
-  };
-
-  p.parried = function (src) {
-    if (src && !src.dead) {
-      src.damage(this.player.atk * 1.2, this.player.flip, this);
-      // 伤害结算会写自己的硬直，弹反的长硬直要在它之后才算数
-      src.windup = 0; src.state = "recover"; src.timer = W.TUNE.PLAYER.parryStun; src.hurtT = 0.2; src.actHit = null;
-    }
-    W.Feel.spark(this, this.player.x + this.player.flip * 26, this.player.y - 44, this.player.flip, "#fff3c4");
-    this.burst(this.player.x + this.player.flip * 26, this.player.y - 44, "#fff3c4", 22);
-    this.number(this.player.x, this.player.y - 96, "弹反", "#ffe08a");
-    this.hitstop(0.1);
-    this.shake(6);
-    G.Sound.play("crit");
-  };
-
-  p.warnRock = function (x, delay, dmg) { this.rocks.push({ x: x, t: delay, dmg: dmg }); };
-
-  p.onKill = function (e) {
-    this.player.souls += Math.round(e.t.souls * this.player.relicMul("souls"));
-    var kh = this.player.tal("killHeal");
-    if (kh > 0) this.player.hp = Math.min(this.player.maxHp, this.player.hp + this.player.maxHp * kh);
-    this.burst(e.x, e.y - e.h / 2, "#7fe0d0", 20);
-    G.Sound.play("coin");
-    if (!e.isBoss) {
-      (this.killed[this.room.id] = this.killed[this.room.id] || {})[e.slot] = 1;
-      return;
-    }
-    this.flags[e.key + "_dead"] = true;
-    if (e.key === "oath") {
-      var drop = W.Arms.give(this.player, 1);
-      if (drop) { this.toast = "获得武器 " + drop.name + "：" + drop.desc + "（E 切换）"; this.toastT = 6; }
-    }
-    this.room.rects = this.room.rects.filter(function (r) { return !r.gate; });
-    this.shake(16);
-    this.hitstop(0.12);
-    this.slowT = 1.4;
-    this.flashA = 0.7;
-    G.Sound.play("boss");
-    this.say(e.key + "_dead");
-    this.writeSave();
-  };
-
-  p.bossPhase = function (b) {
-    if (b.key === "ashlord") this.say("ashlord_rage");
-    this.burst(b.x, b.y - b.h / 2, "#ff8a3d", 40);
-    this.shake(12);
-  };
-
-  p.onDeath = function () {
-    var pl = this.player;
-    this.stain = pl.souls > 0 ? { room: this.room.id, x: this.safe.x, y: this.safe.y, souls: pl.souls } : null;
-    pl.souls = 0;
-    this.mode = "dead"; this.deadT = 0;
-    G.Sound.play("death");
-    this.writeSave();
-  };
-
-  p.respawn = function () {
-    this.player.refill();
-    this.player.ember = 0;
-    this.killed = {};
-    this.enter(this.fire.room, this.fire.at);
-    this.mode = "play";
-    this.writeSave();
-  };
-
+  W.Combat(p);
   W.Interact(p);
 
   /* ------------------------------ 更新 ------------------------------ */
@@ -256,6 +145,9 @@
       if (e.dead && e.deathT <= 0) this.foes.splice(i, 1);
     }
 
+    W.Mechs.update(this, dt);
+    W.Encounter.update(this, dt);
+    W.Run.update(this, dt);
     this.updateShots(dt);
     this.updateRocks(dt);
 
@@ -280,8 +172,11 @@
     var near = this.nearObject();
     this.prompt = this.promptFor(near);
     if (near && this.input.interactPress) this.interact(near);
-    if (this.input.mapPress) this.mode = "map";
-    if (this.input.pausePress) this.mode = "pause";
+    if (this.input.mapPress) {
+      this.mode = room.id === "camp" ? "hub" : "map";
+      this.cursor = 0;
+    }
+    if (this.input.pausePress) { this.mode = "pause"; this.cursor = 0; }
 
     this.checkExits();
     this.camFollow(1 - Math.pow(0.0015, dt));
@@ -309,7 +204,10 @@
       var box = { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }, gone = s.life <= 0;
       if (!s.ground) {
         for (var k = 0; k < this.room.rects.length && !gone; k++) {
-          if (P.overlap(box.x, box.y, box.w, box.h, this.room.rects[k])) gone = true;
+          if (P.overlap(box.x, box.y, box.w, box.h, this.room.rects[k])) {
+            gone = true;
+            if (s.owner === "hero") W.Mechs.strike(this, box, !!s.heavy);
+          }
         }
       }
       if (s.owner === "hero") {
@@ -319,13 +217,18 @@
           if (e.dead || s.hit.indexOf(e) >= 0) continue;
           if (P.overlap(e.x - e.w / 2, e.y - e.h, e.w, e.h, box)) {
             s.hit.push(e);
-            this.hitFoe(e, s.dmg, s.vx > 0 ? 1 : -1);
+            this.hitFoe(e, s.dmg, s.vx > 0 ? 1 : -1, !!s.heavy);
             if (s.chill) e.chillT = s.chill;
             if (!s.pierce) gone = true;
           }
         }
+      } else if (this.ghost && !this.ghost.downed && P.overlap(this.ghost.x - pl.w / 2, this.ghost.y - pl.h, pl.w, pl.h, box)) {
+        this.ghost.takeHit(s.dmg, s.x, this, s.src);
+        if (s.kind !== "wave") gone = true;
       } else if (!pl.downed && P.overlap(pl.x - pl.w / 2, pl.y - pl.h, pl.w, pl.h, box)) {
+        var wasHp = pl.hp;
         pl.takeHit(s.dmg, s.x, this, s.src);
+        if (s.web && pl.hp < wasHp) pl.webT = 1.6;
         if (s.kind !== "wave") gone = true;
       }
       if (gone) {
@@ -360,6 +263,7 @@
     this.flashA = Math.max(0, this.flashA - dt * 1.2);
     W.Feel.update(this, dt);
     W.Music.tick(this, dt);
+    W.Net.tick(this, dt);
 
     if (this.fadeA > 0) {
       this.fadeA += dt * 5;
@@ -374,7 +278,8 @@
         this.menu(this.titleItems.length, "up", "down");
         if (inp.interactPress) {
           G.Sound.unlock();
-          if (this.save && this.cursor === 0) this.loadGame();
+          if (this.cursor === this.titleItems.length - 1) this.openSettings();
+          else if (this.save && this.cursor === 0) this.loadGame();
           else { this.mode = "select"; this.cursor = 0; this.drawPortraits(); }
         }
         break;
@@ -387,7 +292,7 @@
         if (this.introT > 5.2 || inp.interactPress) {
           this.enter(W.START.room, W.START.at);
           this.mode = "play";
-          this.toast = "A D 移动    空格 跳跃    J 攻击    K 闪避    F 交互    Esc 查看全部按键";
+          this.toast = SET.label("left") + " " + SET.label("right") + " 移动    " + SET.label("jump") + " 跳跃    " + SET.label("attack") + " 攻击    " + SET.label("dodge") + " 闪避    " + SET.label("interact") + " 交互    Esc 菜单";
           this.toastT = 9;
           this.writeSave();
         }
@@ -418,6 +323,12 @@
       case "weapons":
         W.Arms.menu(this);
         break;
+      case "travel":
+        W.Camp.travelMenu(this);
+        break;
+      case "shop":
+        W.Camp.shopMenu(this);
+        break;
       case "relics":
         var owned = this.player.relics;
         this.menu(owned.length + 1, "up", "down");
@@ -429,7 +340,23 @@
         if (inp.mapPress || inp.pausePress) this.mode = "play";
         break;
       case "pause":
-        if (inp.pausePress) this.mode = "play";
+        this.menu(4, "up", "down");
+        if (inp.pausePress || (inp.interactPress && this.cursor === 0)) this.mode = "play";
+        else if (inp.interactPress && this.cursor === 1) this.openSettings();
+        else if (inp.interactPress && this.cursor === 2) W.Quests.open(this, false);
+        else if (inp.interactPress && this.run) W.Run.exit(this);
+        else if (inp.interactPress) {
+          this.writeSave();
+          this.mode = "title";
+          this.refreshTitle();
+          this.cursor = 0;
+        }
+        break;
+      case "settings":
+        SET.menu(this);
+        break;
+      case "keys":
+        SET.keysMenu(this);
         break;
       case "dead":
         this.deadT += dt;
@@ -438,7 +365,10 @@
         break;
       case "ending":
         this.endT += dt;
+        if (this.endT > 3.5 && inp.interactPress) { this.mode = "arrival"; this.arriveT = 0; }
         break;
+      default:
+        if (W.Modes[this.mode]) W.Modes[this.mode].update(this, dt);
     }
     this.clearPress();
   };
@@ -470,6 +400,10 @@
     ctx.fillRect(0, 0, 1280, 720);
     var HUD = W.HUD;
     if (this.mode === "title") { HUD.title(ctx, this); return; }
+    if ((this.mode === "settings" || this.mode === "keys") && this.settingsBack === "title") {
+      HUD[this.mode](ctx, this);
+      return;
+    }
     if (this.mode === "select") { HUD.select(ctx, this); return; }
     if (this.mode === "intro") { HUD.intro(ctx, this); return; }
 
@@ -479,6 +413,7 @@
     ctx.save();
     ctx.scale(W.Stage.Z, W.Stage.Z);
     ctx.translate(-cam.x, -cam.y);
+    if (this.room.id === "camp") W.HubArt.scene(ctx, this, t);
     this.room.objects.forEach(function (o) { W.Props.object(ctx, g, o, t); });
     if (this.stain && this.stain.room === this.room.id) {
       ctx.fillStyle = "rgba(127,224,208," + (0.55 + Math.sin(t * 4) * 0.25) + ")";
@@ -490,9 +425,13 @@
       ctx.fillStyle = "rgba(255,120,60," + (0.25 + Math.sin(t * 20) * 0.1) + ")";
       ctx.fillRect(r.x - 26, 0, 52, g.room.floor * T);
     });
-    this.foes.forEach(function (e) { G.Art.drawMonster(ctx, e, t); });
+    W.Encounter.drawGates(ctx, this);
+    W.Mechs.draw(ctx, this, t);
+    this.foes.forEach(function (e) { G.Art.drawMonster(ctx, e, t); W.Props.foeMarks(ctx, e, g, t); });
     var pl = this.player;
-    if (pl.iframe <= 0 || pl.rollT > 0 || Math.floor(t * 18) % 2 === 0) G.Art.drawHero(ctx, pl, t);
+    if (pl.iframe <= 0 || pl.rollT > 0 || pl.execT > 0 || Math.floor(t * 18) % 2 === 0) G.Art.drawHero(ctx, pl, t);
+    W.Props.charge(ctx, pl, t);
+    W.Net.draw(ctx, this, t);
     this.shots.forEach(function (q) { W.Props.shot(ctx, q); });
     W.Feel.draw(ctx, this);
     this.parts.forEach(function (q) {
@@ -505,13 +444,15 @@
     this.nums.forEach(function (n) {
       ctx.font = "700 18px sans-serif";
       ctx.fillStyle = n.col;
-      ctx.fillText(n.n, n.x, n.y);
+      if (typeof n.n !== "number" || SET.data.numbers) ctx.fillText(n.n, n.x, n.y);
     });
     ctx.restore();
 
     var lights = [[pl.x, pl.y - 40, 330, 0.95]], r = this.room;
     r.torches.forEach(function (c) { lights.push([c[0] * T, c[1] * T - 10, 420, 1]); });
-    r.objects.forEach(function (o) { if (o.kind === "fire") lights.push([o.x * T, o.y * T - 30, 420, 1]); });
+    (r.glow || []).forEach(function (c) { lights.push([c[0] * T, c[1] * T, c[2], 1]); });
+    var fl = this.flags;
+    r.objects.forEach(function (o) { if (o.kind === "fire" && (!o.needs || fl[o.needs])) lights.push([o.x * T, o.y * T - 30, 420, 1]); });
     this.shots.forEach(function (s) { lights.push([s.x, s.y, 110, 0.8]); });
     W.Stage.drawDark(ctx, r, cam, lights, r.open ? 0.3 : 0.52);
     W.Stage.drawFront(ctx, r, cam, t);
@@ -523,10 +464,13 @@
     else if (this.mode === "relics") HUD.relics(ctx, this);
     else if (this.mode === "talents") HUD.talents(ctx, this);
     else if (this.mode === "weapons") HUD.weapons(ctx, this);
+    else if (this.mode === "travel" || this.mode === "shop") HUD[this.mode](ctx, this);
     else if (this.mode === "map") HUD.map(ctx, this);
-    else if (this.mode === "pause") HUD.pause(ctx);
+    else if (this.mode === "pause") HUD.pause(ctx, this);
+    else if (this.mode === "settings" || this.mode === "keys") HUD[this.mode](ctx, this);
     else if (this.mode === "dead") HUD.dead(ctx, this);
     else if (this.mode === "ending") HUD.ending(ctx, this);
+    else if (W.Modes[this.mode]) W.Modes[this.mode].draw(ctx, this);
 
     if (this.flashA > 0) {
       ctx.fillStyle = "rgba(255,240,215," + this.flashA.toFixed(3) + ")";
@@ -538,20 +482,30 @@
     }
   };
 
+  SET.load();
   var game = new Game();
   window.__game = game;
 
   window.addEventListener("keydown", function (ev) {
-    var k = KEYS[(ev.key || "").toLowerCase()];
+    var raw = (ev.key || "").toLowerCase();
+    // 改键时下一次按键归它，不触发游戏动作
+    if (game.listening) {
+      ev.preventDefault();
+      if (raw !== "escape") SET.bind(game.listening, raw);
+      game.listening = null;
+      return;
+    }
+    var k = SET.action(raw);
     if (!k) return;
     ev.preventDefault();
     if (ev.repeat) return;
     game.input[k] = true;
     game.input[k + "Press"] = true;
     G.Sound.unlock();
+    SET.apply();
   });
   window.addEventListener("keyup", function (ev) {
-    var k = KEYS[(ev.key || "").toLowerCase()];
+    var k = SET.action((ev.key || "").toLowerCase());
     if (k) game.input[k] = false;
   });
   window.addEventListener("blur", function () { game.input = {}; });

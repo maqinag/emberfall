@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const page = pathToFileURL(join(here, "..", "index.html")).href;
+const page = pathToFileURL(join(here, "..", "index.html")).href + "?local"; // 别被开着的联机服务器接走
 const chromePath = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const port = 9344;
 const profile = mkdtempSync(join(tmpdir(), "emberfall-test-"));
@@ -30,7 +30,12 @@ try {
   const send = (method, params = {}) => new Promise((r) => { const i = ++id; wait.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
   await send("Page.enable");
   await send("Page.navigate", { url: page });
-  await sleep(3000);
+  // 素材烘焙耗时随机器负载变化，固定等待在忙的时候不够
+  for (let i = 0; i < 200; i++) {
+    const r = await send("Runtime.evaluate", { expression: "typeof __game", returnByValue: true });
+    if (r.result?.result?.value === "object") break;
+    await sleep(100);
+  }
   const res = await send("Runtime.evaluate", { expression: readFileSync(join(here, "cases.js"), "utf8"), returnByValue: true });
   const ex = res.result?.exceptionDetails;
   if (ex) throw new Error(ex.exception?.description || ex.text);

@@ -29,6 +29,12 @@
         this.master = this.ctx.createGain();
         this.master.gain.value = this.muted ? 0 : 0.17;
         this.master.connect(this.ctx.destination);
+        this.sfx = this.ctx.createGain();
+        this.music = this.ctx.createGain();
+        this.sfx.connect(this.master);
+        this.music.connect(this.master);
+        this.bus = this.sfx;
+        this.setVolumes(this.vol.master, this.vol.music, this.vol.sfx);
         var len = Math.floor(this.ctx.sampleRate * 0.6);
         this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
         var data = this.noiseBuf.getChannelData(0);
@@ -36,6 +42,17 @@
       } catch (e) {
         this.ctx = null;
       }
+    },
+
+    vol: { master: 0.8, music: 0.7, sfx: 0.8 },
+
+    // 三档音量，音频没解锁时先记下来
+    setVolumes: function (master, music, sfx) {
+      this.vol = { master: master, music: music, sfx: sfx };
+      if (!this.ctx) return;
+      this.master.gain.value = this.muted ? 0 : 0.21 * master;
+      this.music.gain.value = music;
+      this.sfx.gain.value = sfx;
     },
 
     setMuted: function (muted) {
@@ -56,7 +73,7 @@
       g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t0 + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(g);
-      g.connect(this.master);
+      g.connect(this.bus);
       osc.start(t0);
       osc.stop(t0 + dur + 0.03);
     },
@@ -77,7 +94,7 @@
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       src.connect(filter);
       filter.connect(g);
-      g.connect(this.master);
+      g.connect(this.bus);
       src.start(t0);
       src.stop(t0 + dur + 0.02);
     },

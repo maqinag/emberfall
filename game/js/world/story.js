@@ -5,9 +5,11 @@
   var G = (window.G = window.G || {});
   G.World = G.World || {};
 
-  G.World.NAMES = { atai: "守灯人阿苔", wenqiu: "书记闻秋", vanguard: "凯恩", ranger: "莉亚", mage: "薇拉", stele: "碑文", oath: "断誓者", ashlord: "灰烬领主" };
+  G.World.NAMES = { atai: "守灯人阿苔", wenqiu: "书记闻秋", peddler: "灰商", refugee: "逃上崖的人", vanguard: "凯恩", ranger: "莉亚", mage: "薇拉", stele: "碑文", oath: "断誓者", ashlord: "灰烬领主" };
 
   G.World.OPENING = ["灰往上飘的那年，", "崖上最后一盏灯，", "开始忘记自己为什么亮着。"];
+
+  G.World.ARRIVAL = ["灯芯灭了。", "城里的火，一盏接一盏暗下去。", "冷的人开始往崖上走——", "那里还亮着最后一盏灯。"];
 
   G.World.ABILITIES = {
     djump: { name: "余烬跃", desc: "在空中再按一次空格，可以再跳一次。", stele: "灰比人轻，所以它总能上去。" }
@@ -18,6 +20,35 @@
     stele_gate: {
       lines: [["stele", "来的人，请留下名字。"]],
       after: { flag: "belfry_seen", lines: [["stele", "（碑面空白。刻过字的地方，只剩一层灰。）"]] }
+    },
+    atai_arrive: {
+      lines: [
+        ["atai", "你也上来了。看见了吗？这些人没地方去了。"],
+        ["atai", "灯芯一死，城就冷了。他们只能挤到末灯底下，靠它烧剩的那点热。"],
+        ["hero", { vanguard: "这是我们杀出来的结果。", ranger: "我要找的人，也许在他们中间。", mage: "火没有灭，只是换了地方。" }],
+        ["atai", "灯座底下烧穿了一道裂隙，里面的灰还记得你杀过的东西。"],
+        ["atai", "想练手就进去。想回崖下，就到火边坐坐，你走过的火这儿都接得上。"]
+      ]
+    },
+    atai_camp: {
+      lines: [["atai", "板上是他们留的话。帮不帮，你自己看。"]],
+      repeat: [["atai", "火暗了，人反倒多了。"]]
+    },
+    refugee_a: { lines: [["refugee", "下面的灶冷了。我抱着锅走了一整夜。"]], repeat: [["refugee", "……火还亮着吗？亮着就好。"]] },
+    refugee_b: { lines: [["refugee", "有人说那道缝里能听见死人说话。我听见我男人了。我不敢过去。"]], repeat: [["refugee", "别站那么近。"]] },
+    refugee_c: {
+      lines: [["refugee", "那块石头怪得很。有时候里面映着别处的火，就是另一个人的。"]],
+      repeat: [["refugee", "碰一碰它，也许有人和你一道走。"]]
+    },
+    wenqiu_camp: { lines: [["wenqiu", "名册烧到这儿，就不再少了。"], ["wenqiu", "上来的人，我一个一个记。"]], repeat: [["wenqiu", "今天又多了四个名字。"]] },
+    q_lamp_offer: { lines: [["atai", "灯油快见底了。那些东西身上有油，你去崖上杀十来只，我自有办法。"]] },
+    q_lamp_done: { lines: [["atai", "够烧一阵子。这些龙魂你拿着，别问是谁的。"]] },
+    q_names_offer: { lines: [["wenqiu", "我背后这面墙是后砌的。墙那边是书库，有块碑我一直没敢读。"], ["wenqiu", "你力气大。替我读读。"]] },
+    q_names_done: { lines: [["wenqiu", "“从这一页开始”……那是我的笔迹。"], ["wenqiu", "这页给你。我不想再记得它了。"]] },
+    q_debt_offer: { lines: [["peddler", "崖上有三笔坏账，个头都不小。替我收了，有赏。"]] },
+    q_debt_done: { lines: [["peddler", "账平了。死人不收账，但我收。"]] },
+    stele_archive: {
+      lines: [["stele", "这里烧过一次名册。烧的人记下了烧掉的名字。"], ["stele", "最后一行字迹很新：“灯油不够了，从这一页开始。”"]]
     },
     stele_ante: { lines: [["stele", "王在此立誓：火不灭，城不亡。"], ["stele", "下面有一行更小的字，被人用指甲刻上去：灯芯不算人。"]] },
     atai_first: {

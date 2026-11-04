@@ -79,7 +79,9 @@
       iron_heart: { name: "铁心", desc: "最大生命 +15%", hp: 1.15 },
       wind_boots: { name: "风靴", desc: "闪避耐力消耗 -35%", dodge: 0.65 },
       hunter_fang: { name: "猎牙", desc: "攻击 +12%", atk: 1.12 },
-      soul_cup: { name: "魂杯", desc: "获得的龙魂 +25%", souls: 1.25 }
+      soul_cup: { name: "魂杯", desc: "获得的龙魂 +25%", souls: 1.25 },
+      breaker: { name: "破势石", desc: "积累的架势 +30%", poise: 1.3 },
+      echo_bell: { name: "回响铃", desc: "处决回复的生命翻倍", execHeal: 2 }
     },
     RELIC_SLOTS: 2,      // 同时佩戴上限，构筑靠取舍
     FOES: {
@@ -88,11 +90,56 @@
       cinderhound: { ai: "pounce", hp: 104, dmg: 38, speed: 210, aggro: 460, reach: 210, souls: 48, w: 60, h: 48, wind: 0.46 },
       slime: { ai: "hop", hp: 66, dmg: 24, speed: 80, aggro: 320, reach: 110, souls: 18, w: 54, h: 36, wind: 0.6 },
       imp: { ai: "ranged", hp: 54, dmg: 26, speed: 110, aggro: 560, reach: 420, souls: 30, w: 34, h: 58, wind: 0.65 },
-      scaleguard: { ai: "heavy", hp: 190, dmg: 52, speed: 74, aggro: 380, reach: 96, souls: 70, w: 44, h: 84, wind: 0.8, poise: 1 }
+      spider: { ai: "ranged", hp: 62, dmg: 18, speed: 120, aggro: 520, reach: 380, souls: 38, w: 62, h: 40, wind: 0.6, shot: "web" },
+      dragonspawn: { ai: "heavy", hp: 150, dmg: 44, speed: 96, aggro: 420, reach: 150, hit: 170, souls: 62, w: 40, h: 84, wind: 0.62, poise: 1, unblock: 0.25 },
+      golem: { ai: "heavy", hp: 300, dmg: 58, speed: 58, aggro: 400, reach: 130, hit: 150, souls: 110, w: 76, h: 104, wind: 0.95, poise: 1, quake: true, unblock: 0.35 },
+      scaleguard: { ai: "heavy", hp: 190, dmg: 52, speed: 74, aggro: 380, reach: 96, souls: 70, w: 44, h: 84, wind: 0.8, poise: 1, unblock: 0.25 }
     },
+    COMBAT: {
+      poiseRatio: 0.8,    // 架势上限 = 生命 × 此值（Boss 用 poiseMax）
+      poiseHeavy: 2.4,    // 重击积累架势的倍率
+      poiseParry: 0.34,   // 一次弹反积累上限的比例
+      poiseDecay: 0.18,   // 每秒回落比例
+      poiseDelay: 1.6,    // 停手多久开始回落
+      brokenTime: 2.6,    // 破防跪地时长
+      execMul: 7,         // 处决普通敌人的伤害倍率
+      execBoss: 0.12,     // 处决 Boss 扣最大生命的比例
+      execHeal: 0.08,
+      bossPoise: 0.6,     // Boss 积累架势的倍率，否则两轮处决就结束了
+      execEmber: 30,
+      chargeMin: 0.4,     // 蓄力多久算满
+      chargeMul: 2.2,
+      chargeReach: 1.25,
+      feint: 0.2,         // 精英和 Boss 的假动作概率
+      unblockElite: 0.25  // 精英额外的不可格挡概率
+    },
+    ELITE: { hp: 2.2, dmg: 1.3, souls: 3, size: 1.22 }, // 精英倍率；首杀奖励 1 点天赋
     BOSSES: {
-      oath: { def: "scaleguard", name: "断誓者", hp: 780, dmg: 48, speed: 120, souls: 400, w: 70, h: 130, scale: 0.95 },
-      ashlord: { def: "ashlord", name: "灰烬领主", hp: 1500, dmg: 62, speed: 92, souls: 1200, w: 130, h: 210, scale: 0.62 }
-    }
+      oath: { def: "scaleguard", name: "断誓者", hp: 1050, dmg: 48, speed: 120, souls: 400, w: 70, h: 130, scale: 0.95, poiseMax: 440 },
+      ashlord: { def: "ashlord", name: "灰烬领主", hp: 2100, dmg: 62, speed: 92, souls: 1200, w: 130, h: 210, scale: 0.62, poiseMax: 760 }
+    },
+    COOP_SCALE: 1.6,
+    RUNS: {
+      corridor1: { kind: "tower", name: "余烬回廊 · 浅层", desc: "4 层，尽头是断誓者的残影", floors: 4, boss: "oath", scale: 1, pool: 0, reward: { souls: 800 } },
+      corridor2: { kind: "tower", name: "余烬回廊 · 深层", desc: "6 层，尽头是灰烬领主的残影", floors: 6, boss: "ashlord", scale: 1.5, pool: 2, reward: { souls: 2500 }, needs: "run_corridor1" },
+      arena: { kind: "endless", name: "燃烬竞技场", desc: "一波接一波，每 3 波选一次祝福", scale: 1.1, pool: 0 },
+      rush: { kind: "rush", name: "Boss 连战", desc: "连续击败两位首领", stages: ["oath", "ashlord"], scale: 1.25, reward: { souls: 2000 }, needs: "run_corridor1" }
+    },
+    BOONS: [
+      { name: "烈焰", desc: "攻击 +18%", atk: 1.18 },
+      { name: "坚骨", desc: "最大生命 +20%", hp: 1.2 },
+      { name: "破势", desc: "积累的架势 +35%", poise: 1.35 },
+      { name: "饮血", desc: "处决回复的生命翻倍", execHeal: 2 },
+      { name: "聚烬", desc: "命中积攒的余烬 +60%", ember: 1.6 },
+      { name: "轻身", desc: "闪避耐力消耗 -30%", dodge: 0.7 },
+      { name: "拾灰", desc: "获得的龙魂 +40%", souls: 1.4 },
+      { name: "续杯", desc: "立刻补充 1 瓶药", flask: 1 }
+    ],
+    SHOP: [
+      { id: "shard", name: "药瓶碎片", desc: "药瓶上限 +1", cost: 450, gives: { flask: 1 } },
+      { id: "bell", name: "回响铃", desc: "遗物：处决回复的生命翻倍", cost: 700, gives: { relic: "echo_bell" } },
+      { id: "page", name: "天赋残页", desc: "获得 1 点天赋", cost: 900, needs: "oath_dead", gives: { talent: 1 } },
+      { id: "shard2", name: "药瓶碎片", desc: "药瓶上限 +1", cost: 1200, needs: "oath_dead", gives: { flask: 1 } }
+    ]
   };
 })();

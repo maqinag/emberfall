@@ -1,0 +1,190 @@
+/* 挑战：副本爬塔、无尽竞技场、Boss 连战共用的流程。层间三选一祝福，祝福只在本次挑战内有效 */
+(function () {
+  "use strict";
+
+  var G = window.G, W = G.World, U = G.U, T = W.T;
+  var ROOMS = ["rift_a", "rift_b", "rift_c"];
+  var POOLS = [
+    ["rat", "slime", "wolf"],
+    ["wolf", "imp", "spider", "slime"],
+    ["cinderhound", "imp", "spider", "dragonspawn"],
+    ["dragonspawn", "scaleguard", "cinderhound", "spider"],
+    ["golem", "scaleguard", "dragonspawn", "imp"]
+  ];
+
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+
+  W.Run = {
+    list: function (g) {
+      var R = W.TUNE.RUNS;
+      return Object.keys(R).map(function (id) {
+        return { id: id, def: R[id], locked: !!R[id].needs && !g.flags[R[id].needs] };
+      });
+    },
+
+    start: function (g, id) {
+      var pl = g.player, def = W.TUNE.RUNS[id];
+      g.run = { id: id, def: def, floor: 0, wave: 0, waves: [], pause: 1.2, uid: 0, over: false, boss: null, bossUp: false };
+      pl.boons = [];
+      pl.recalc();
+      pl.refill();
+      pl.ember = 0;
+      this.advance(g);
+    },
+
+    bossFor: function (r) {
+      var d = r.def;
+      if (d.kind === "rush") return d.stages[r.floor - 1];
+      return d.kind === "tower" && r.floor === d.floors ? d.boss : null;
+    },
+
+    total: function (r) {
+      var d = r.def;
+      return d.kind === "rush" ? d.stages.length : d.kind === "tower" ? d.floors : Infinity;
+    },
+
+    // 敌人强度随层数上涨；联机时再乘一个系数，两个人不能白打
+    power: function (g, r) {
+      var d = r.def, per = d.kind === "endless" ? 0.08 : 0.06;
+      return d.scale * (1 + per * (r.floor - 1)) * (g.coop ? W.TUNE.COOP_SCALE : 1);
+    },
+
+    advance: function (g) {
+      var r = g.run, endless = r.def.kind === "endless";
+      r.floor++;
+      r.wave = 0; r.pause = 1.2; r.bossUp = false;
+      r.boss = this.bossFor(r);
+      r.waves = r.boss ? [] : this.waves(r);
+      if (!endless || r.floor === 1) {
+        g.enter(ROOMS[(r.floor - 1) % ROOMS.length], [5, 12]);
+        g.foes = [];
+      }
+      g.toast = endless ? "第 " + r.floor + " 波" : "第 " + r.floor + " 层" + (r.boss ? " · 首领" : "");
+      g.toastT = 2.2;
+      if (W.Net) W.Net.floorStart(g);
+    },
+
+    waves: function (r) {
+      var d = r.def, endless = d.kind === "endless";
+      var tier = Math.min(POOLS.length - 1, (d.pool || 0) + Math.floor((r.floor - 1) / (endless ? 3 : 2)));
+      var out = [], rounds = endless ? 1 : 2;
+      for (var i = 0; i < rounds; i++) {
+        var list = [], n = 2 + i + (r.floor > 2 ? 1 : 0);
+        for (var k = 0; k < n; k++) {
+          // 两侧交替刷，别让人被包在中间躲不开
+          list.push({ id: pick(POOLS[tier]), x: k % 2 ? U.rand(20, 26) : U.rand(4, 10), elite: r.floor >= 3 && Math.random() < 0.18 });
+        }
+        out.push(list);
+      }
+      return out;
+    },
+
+    adopt: function (g, e, r) {
+      var k = this.power(g, r);
+      e.maxHp *= k; e.hp = e.maxHp; e.poiseMax *= k;
+      e.t = Object.assign({}, e.t, { dmg: e.t.dmg * (1 + (k - 1) * 0.5) });
+      e.hunt = true;
+      e.slot = 300 + r.uid;
+      e.netId = ++r.uid;
+      g.foes.push(e);
+      g.burst(e.x, e.y - 20, "#ff9a52", 16);
+    },
+
+    spawn: function (g, list) {
+      var r = g.run, fl = g.room.floor * T;
+      list.forEach(function (f) { this.adopt(g, new W.Enemy(f.id, f.x * T, fl, false, f.elite), r); }, this);
+    },
+
+    spawnBoss: function (g, id) {
+      var b = new W.Enemy(id, g.room.w * T * 0.72, g.room.floor * T, true);
+      b.active = true;
+      this.adopt(g, b, g.run);
+      g.boss = b;
+      g.bannerT = 3;
+      G.Sound.play("boss");
+    },
+
+    update: function (g, dt) {
+      var r = g.run;
+      if (!r || r.over || r.hold || g.netGuest) return;
+      if (g.foes.some(function (e) { return !e.dead; })) return;
+      r.pause -= dt;
+      if (r.pause > 0) return;
+      if (r.boss && !r.bossUp) { r.bossUp = true; this.spawnBoss(g, r.boss); return; }
+      if (r.wave < r.waves.length) { this.spawn(g, r.waves[r.wave++]); r.pause = 0.8; return; }
+      this.floorClear(g);
+    },
+
+    floorClear: function (g) {
+      var r = g.run, endless = r.def.kind === "endless";
+      if (endless) W.Quests.event(g, "wave", null, r.floor);
+      if (r.floor >= this.total(r)) { this.finish(g, true); return; }
+      if (endless && r.floor % 3) { this.advance(g); return; }
+      this.offerBoons(g);
+    },
+
+    offerBoons: function (g) {
+      var all = W.TUNE.BOONS.slice(), out = [];
+      while (out.length < 3) out.push(all.splice(Math.floor(Math.random() * all.length), 1)[0]);
+      g.boonList = out;
+      g.mode = "boon";
+      g.cursor = 0;
+      if (W.Net) W.Net.boonOpen(g);
+    },
+
+    takeBoon: function (g, b) {
+      var pl = g.player;
+      if (b.flask) pl.flasks = Math.min(pl.flaskMax, pl.flasks + b.flask);
+      else pl.boons.push(b);
+      pl.recalcKeepRatio();
+      pl.hp = Math.min(pl.maxHp, pl.hp + pl.maxHp * 0.25);
+      g.mode = "play";
+      G.Sound.play("level");
+      if (W.Net && W.Net.boonDone(g)) return;
+      this.advance(g);
+    },
+
+    finish: function (g, win) {
+      var r = g.run, pl = g.player, d = r.def;
+      if (r.over) return;
+      r.over = true;
+      var endless = d.kind === "endless";
+      var souls = endless ? (r.floor - 1) * 60 : win ? d.reward.souls : 0;
+      pl.souls += souls;
+      if (win) { g.flags["run_" + r.id] = true; W.Quests.event(g, "run", r.id, 1); }
+      if (endless) g.flags.arena_best = Math.max(g.flags.arena_best || 0, r.floor - 1);
+      g.result = { win: win, name: d.name, floor: endless ? r.floor - 1 : r.floor, souls: souls, endless: endless, best: g.flags.arena_best || 0 };
+      g.mode = "runend";
+      g.cursor = 0;
+      G.Sound.play(win ? "level" : "death");
+      if (W.Net) W.Net.runEnd(g, win);
+    },
+
+    exit: function (g) {
+      var pl = g.player;
+      g.run = null;
+      g.boss = null;
+      if (W.Net) W.Net.leaveRun(g);
+      pl.boons = [];
+      pl.recalc();
+      pl.refill();
+      g.enter(g.fire.room, g.fire.at);
+      g.mode = "play";
+      g.writeSave();
+    },
+
+    // 通关第一幕：大厅解锁，此后可以从任何篝火回来
+    unlockCamp: function (g) {
+      g.flags.act1_done = true;
+      g.flags.fire_camp = true;
+      g.fire = { room: "camp", at: [10, 12] };
+      g.player.refill();
+      g.killed = {};
+      g.enter("camp", [10, 12]);
+      g.mode = "play";
+      g.toast = "按 " + W.Settings.label("map") + " 打开营地总览";
+      g.toastT = 8;
+      g.writeSave();
+    }
+  };
+})();

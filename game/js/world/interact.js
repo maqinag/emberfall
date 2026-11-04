@@ -28,6 +28,7 @@
         if (o.needs && !this.flags[o.needs]) continue;
         if (o.kind === "altar" && pl.abilities[o.grants]) continue;
         if (o.kind === "chest" && this.flags["chest_" + o.id]) continue;
+        if (o.kind === "lever" && W.Mechs.pulled(this, o)) continue;
         best = o;
       }
     }
@@ -36,7 +37,7 @@
 
   p.promptFor = function (o) {
     if (!o) return "";
-    return o.kind === "fire" ? "点火歇脚" : o.kind === "stele" ? "读碑文" : o.kind === "altar" ? "拾取" : o.kind === "chest" ? "打开" : "交谈";
+    return o.kind === "fire" ? "点火歇脚" : o.kind === "stele" ? "读碑文" : o.kind === "altar" ? "拾取" : o.kind === "chest" ? "打开" : o.kind === "lever" ? "拉动" : o.kind === "shop" ? "交易" : o.kind === "board" ? "查看委托" : o.kind === "portal" ? "走进裂隙" : o.kind === "netstone" ? "触摸同火石" : "交谈";
   };
 
   p.interact = function (o) {
@@ -51,8 +52,17 @@
       this.writeSave();
       return;
     }
-    if (o.kind === "stele") { this.say(o.talk); return; }
+    if (o.kind === "stele") { W.Quests.event(this, "read", o.talk, 1); this.say(o.talk); return; }
     if (o.kind === "chest") { this.openChest(o); return; }
+    if (o.kind === "lever") { W.Mechs.pull(this, o); return; }
+    if (o.kind === "shop") {
+      if (!W.Quests.talk(this, "peddler")) { this.mode = "shop"; this.cursor = 0; }
+      return;
+    }
+    if (o.kind === "board") { W.Quests.open(this, true); return; }
+    if (o.kind === "portal") { this.mode = "challenge"; this.cursor = 0; return; }
+    if (o.kind === "netstone") { W.Modes.netlobby.open(this); return; }
+    if (!o.ending && !o.once && W.Quests.talk(this, o.who)) return;
     var seen = this.flags["talk_" + o.talk];
     this.flags["talk_" + o.talk] = true;
     if (o.once) this.flags[o.once] = true;
@@ -60,23 +70,30 @@
     if (o.ending) this.endAfterTalk = true;
   };
 
-  p.openChest = function (o) {
-    var pl = this.player, gv = o.gives;
-    this.flags["chest_" + o.id] = true;
-    var arm = gv.weaponSlot ? W.Arms.give(pl, gv.weaponSlot) : null;
-    if (arm) {
-      this.toast = "获得武器 " + arm.name + "：" + arm.desc + "（E 切换）";
-    } else if (gv.relic) {
+  // 宝箱和商店共用的发放逻辑，返回提示文字
+  p.grant = function (gv) {
+    var pl = this.player, arm = gv.weaponSlot ? W.Arms.give(pl, gv.weaponSlot) : null;
+    if (arm) return "获得武器 " + arm.name + "：" + arm.desc + "（E 切换）";
+    if (gv.relic) {
       var r = W.TUNE.RELICS[gv.relic];
       pl.relics.push(gv.relic);
-      this.toast = "获得遗物 " + r.name + "：" + r.desc + "（在篝火佩戴）";
-    } else if (gv.flask) {
-      pl.shards += gv.flask; pl.flaskMax += gv.flask; pl.flasks += gv.flask;
-      this.toast = "药瓶上限 +1";
-    } else {
-      pl.souls += gv.souls;
-      this.toast = "获得 " + gv.souls + " 龙魂";
+      return "获得遗物 " + r.name + "：" + r.desc + "（在篝火佩戴）";
     }
+    if (gv.flask) {
+      pl.shards += gv.flask; pl.flaskMax += gv.flask; pl.flasks += gv.flask;
+      return "药瓶上限 +1";
+    }
+    if (gv.talent) {
+      pl.bonusPts += gv.talent;
+      return "获得 " + gv.talent + " 点天赋（在篝火分配）";
+    }
+    pl.souls += gv.souls;
+    return "获得 " + gv.souls + " 龙魂";
+  };
+
+  p.openChest = function (o) {
+    this.flags["chest_" + o.id] = true;
+    this.toast = this.grant(o.gives);
     this.toastT = 5;
     this.burst(o.x * T, o.y * T - 24, "#ffd98a", 26);
     G.Sound.play("loot");
@@ -102,6 +119,7 @@
     var self = this, pl = this.player;
     pl.refill();
     this.fire = { room: this.room.id, at: [o.x, o.y] };
+    this.flags["fire_" + o.id] = true;
     this.killed = {};
     this.mode = "rest"; this.cursor = 0;
     G.Sound.play("heal");
@@ -128,6 +146,7 @@
       },
       { label: "武器", val: function () { return pl.wdef.name; }, act: function () { self.mode = "weapons"; self.cursor = 0; } },
       { label: "遗物", val: function () { return pl.worn.length + " / " + W.TUNE.RELIC_SLOTS; }, act: function () { self.mode = "relics"; self.cursor = 0; } },
+      { label: "传送", val: function () { return W.Camp.fires(self).length + " 处篝火"; }, act: function () { self.mode = "travel"; self.cursor = 0; } },
       { label: "起身", act: function () { self.enter(self.room.id, self.fire.at); self.mode = "play"; self.writeSave(); } }
     ];
   };

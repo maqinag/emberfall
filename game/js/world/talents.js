@@ -67,7 +67,7 @@
       return null;
     },
 
-    points: function (p) { return p.level - 1 - p.talents.length; },
+    points: function (p) { return p.level - 1 + p.bonusPts - p.talents.length; },
 
     // 能学：有点数、没学过、上一层已学
     can: function (p, id) {

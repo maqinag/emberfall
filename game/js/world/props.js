@@ -19,7 +19,7 @@
   }
 
   function shot(ctx, s) {
-    var col = s.owner === "hero" ? (s.kind === "ice" ? "#bff2ff" : s.kind === "orb" || s.kind === "meteor" ? "#c79bff" : "#fff4dc") : s.kind === "rock" ? "#8a6a58" : "#ff7a3a";
+    var col = s.owner === "hero" ? (s.kind === "ice" ? "#bff2ff" : s.kind === "orb" || s.kind === "meteor" ? "#c79bff" : "#fff4dc") : s.kind === "rock" ? "#8a6a58" : s.kind === "web" ? "#d8e8c8" : "#ff7a3a";
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     var g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 2.6);
@@ -152,6 +152,63 @@
     ctx.stroke();
   }
 
+  function peddler(ctx, x, y, t) {
+    var b = Math.sin(t * 1.4) * 0.7;
+    // 灰商：背着比人还高的货篓，帽檐压得看不见脸
+    ctx.fillStyle = lin(ctx, 0, y - 96, 0, y - 20, "#6a4e30", "#3a2a1c");
+    ctx.beginPath();
+    ctx.moveTo(x - 36, y - 18); ctx.lineTo(x - 42, y - 92 + b); ctx.lineTo(x - 6, y - 96 + b); ctx.lineTo(x - 4, y - 18);
+    ctx.closePath();
+    ctx.fill();
+    outline(ctx);
+    ctx.strokeStyle = "#2a1c12";
+    ctx.lineWidth = 1.4;
+    for (var i = 1; i < 5; i++) {
+      ctx.beginPath();
+      ctx.moveTo(x - 38 - i * 0.7, y - 18 - i * 15 + b * 0.5);
+      ctx.lineTo(x - 5, y - 18 - i * 15.5 + b * 0.5);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(x - 16, y);
+    ctx.bezierCurveTo(x - 20, y - 26, x - 14, y - 56 + b, x + 2, y - 62 + b);
+    ctx.bezierCurveTo(x + 16, y - 58 + b, x + 20, y - 30, x + 18, y);
+    ctx.closePath();
+    ctx.fillStyle = lin(ctx, 0, y - 62, 0, y, "#57606a", "#262a32");
+    ctx.fill();
+    outline(ctx);
+    ctx.beginPath();
+    ctx.ellipse(x + 3, y - 66 + b, 22, 5, -0.08, 0, 7);
+    ctx.fillStyle = "#2e2a26";
+    ctx.fill();
+    outline(ctx);
+    ctx.beginPath();
+    ctx.moveTo(x - 7, y - 68 + b); ctx.quadraticCurveTo(x + 3, y - 90 + b, x + 13, y - 68 + b);
+    ctx.closePath();
+    ctx.fillStyle = "#3a352e";
+    ctx.fill();
+    outline(ctx);
+    ctx.fillStyle = "#0e0c10";
+    ctx.fillRect(x - 4, y - 62 + b, 15, 8);
+    ctx.fillStyle = "#ffb04a";
+    ctx.fillRect(x + 5, y - 59 + b, 3, 2);
+    // 手里提的小灯
+    ctx.strokeStyle = "#3a3640";
+    ctx.beginPath();
+    ctx.moveTo(x + 16, y - 36); ctx.lineTo(x + 26, y - 30); ctx.lineTo(x + 26, y - 22);
+    ctx.stroke();
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var g = ctx.createRadialGradient(x + 26, y - 16, 1, x + 26, y - 16, 30);
+    g.addColorStop(0, "rgba(255,190,110,0.9)");
+    g.addColorStop(1, "rgba(255,150,60,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(x - 4, y - 46, 60, 60);
+    ctx.restore();
+    ctx.fillStyle = "#ffd98a";
+    ctx.fillRect(x + 23, y - 22, 6, 9);
+  }
+
   function chest(ctx, x, y, open) {
     ctx.fillStyle = lin(ctx, 0, y - 22, 0, y, "#6e4a2c", "#3a2416");
     ctx.fillRect(x - 21, y - 22, 42, 22);
@@ -209,11 +266,74 @@
       ctx.beginPath();
       ctx.arc(x, fy, 5, 0, 7);
       ctx.fill();
+    } else if (o.kind === "lever") {
+      W.Mechs.lever(ctx, x, y, W.Mechs.pulled(g, o));
+    } else if (o.kind === "shop") {
+      peddler(ctx, x, y, t);
+    } else if (W.HubArt[o.kind]) {
+      W.HubArt[o.kind](ctx, x, y, t);
     } else if (o.kind === "npc") {
       if (o.who === "atai") atai(ctx, x, y, t);
+      else if (o.who === "refugee") W.HubArt.refugee(ctx, x, y, t, o.v);
       else wenqiu(ctx, x, y, t);
     }
   }
 
-  W.Props = { shot: shot, object: object };
+  // 敌人头顶：架势条、不可格挡警告、破防处决提示
+  function foeMarks(ctx, e, g, t) {
+    if (e.dead) return;
+    var top = e.y - e.h - 14, C = W.TUNE.COMBAT;
+    if (e.unblock && e.state === "wind") {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      var rg = ctx.createRadialGradient(e.x, e.y - e.h / 2, 4, e.x, e.y - e.h / 2, e.h);
+      rg.addColorStop(0, "rgba(255,50,30,0.5)");
+      rg.addColorStop(1, "rgba(255,30,20,0)");
+      ctx.fillStyle = rg;
+      ctx.fillRect(e.x - e.h, e.y - e.h * 1.5, e.h * 2, e.h * 2);
+      ctx.restore();
+      ctx.font = "700 26px serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ff4a32";
+      ctx.fillText("危", e.x, top - 16);
+    }
+    if (e.brokenT > 0) {
+      var a = 0.7 + Math.sin(t * 10) * 0.3;
+      ctx.save();
+      ctx.translate(e.x, top - 18);
+      ctx.rotate(Math.PI / 4);
+      ctx.strokeStyle = "rgba(255,190,90," + a + ")";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(-11, -11, 22, 22);
+      ctx.restore();
+      ctx.font = "700 15px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffd98a";
+      ctx.fillText(W.Settings.label("attack") + " 处决", e.x, top - 40);
+      return;
+    }
+    if (!e.isBoss && e.poiseV > 0) {
+      var w = Math.max(34, e.w), f = e.poiseV / e.poiseMax;
+      ctx.fillStyle = "rgba(6,4,10,0.7)";
+      ctx.fillRect(e.x - w / 2 - 1, top - 1, w + 2, 5);
+      ctx.fillStyle = f > 0.75 ? "#ff9a3a" : "#e3b23c";
+      ctx.fillRect(e.x - (w * f) / 2, top, w * f, 3);
+    }
+    return C;
+  }
+
+  function charge(ctx, pl, t) {
+    if (!(pl.chargeT > 0)) return;
+    var C = W.TUNE.COMBAT, full = pl.chargeT >= C.chargeMin, f = Math.min(1, pl.chargeT / C.chargeMin);
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.strokeStyle = full ? "rgba(255,210,120,0.9)" : "rgba(255,170,90," + (0.3 + f * 0.4) + ")";
+    ctx.lineWidth = full ? 3 + Math.sin(t * 24) : 2;
+    ctx.beginPath();
+    ctx.arc(pl.x, pl.y - 40, 62 - f * 22, 0, 7);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  W.Props = { shot: shot, object: object, foeMarks: foeMarks, charge: charge, peddler: peddler, bonfire: bonfire };
 })();

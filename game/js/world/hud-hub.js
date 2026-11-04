@@ -1,0 +1,195 @@
+/* 大厅相关的菜单模式：挑战选择、祝福、结算、任务。W.Modes 里每项都有 update 和 draw */
+(function () {
+  "use strict";
+
+  var G = window.G, W = G.World, K = W.HUD.kit;
+  var text = K.text, panel = K.panel, fade = K.fade, SERIF = K.SERIF, SANS = K.SANS;
+  var LIT = "#ffd98a", DIM = "#9a8c74", SOFT = "#a89878", HEAD = "#efe2c4";
+
+  function backRow(ctx, g, y, label, index) {
+    var on = g.cursor === index;
+    text(ctx, (on ? "›  " : "") + label, 640, y, "600 20px " + SERIF, on ? LIT : DIM, "center");
+  }
+
+  W.Modes = W.Modes || {};
+
+  var ARRIVE_LINE = 1.7, ARRIVE_HOLD = 2;
+
+  // 通关到营地之间的过场：黑屏里一盏灯慢慢亮起来
+  W.Modes.arrival = {
+    update: function (g, dt) {
+      var total = W.ARRIVAL.length * ARRIVE_LINE + ARRIVE_HOLD;
+      g.arriveT += dt;
+      if (g.arriveT < total && !(g.arriveT > 1.5 && g.input.interactPress)) return;
+      W.Run.unlockCamp(g);
+      g.say("atai_arrive");
+    },
+    draw: function (ctx, g) {
+      var t = g.arriveT, k = Math.min(1, t / (W.ARRIVAL.length * ARRIVE_LINE));
+      fade(ctx, 1);
+      var rg = ctx.createRadialGradient(640, 150, 2, 640, 150, 60 + k * 300);
+      rg.addColorStop(0, "rgba(255,190,110," + (0.2 + k * 0.7) + ")");
+      rg.addColorStop(0.2, "rgba(255,130,60," + k * 0.4 + ")");
+      rg.addColorStop(1, "rgba(255,110,40,0)");
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, 1280, 720);
+      W.ARRIVAL.forEach(function (s, i) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, (t - i * ARRIVE_LINE) / 1));
+        text(ctx, s, 640, 340 + i * 50, "400 28px " + SERIF, "#d8ccb0", "center");
+      });
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  // 营地总览：不用走路也能用设施，走过去也一样
+  function camps(g) {
+    var Q = W.Quests, N = W.Net, runs = W.Run.list(g), done = runs.filter(function (r) { return g.flags["run_" + r.id]; }).length;
+    var ready = Q.board().filter(function (id) { return Q.ready(g, id); }).length;
+    var fresh = Q.board().filter(function (id) { return !Q.state(g, id); }).length;
+    var left = W.Camp.stock(g).filter(function (it) { return !W.Camp.sold(g, it); }).length;
+    return [
+      { name: "篝火", lore: "坐下，算一算走过的路", info: "升级 · 天赋 · 传送", art: function (c, x, y, t) { W.Props.bonfire(c, x, y, t); },
+        go: function () { g.rest(g.room.objects.filter(function (o) { return o.kind === "fire"; })[0]); } },
+      { name: "灰商", lore: "别问货从哪来", info: left ? "在售 " + left + " 件" : "暂时卖空了", art: function (c, x, y, t) { W.Props.peddler(c, x, y, t); },
+        go: function () { g.mode = "shop"; g.cursor = 0; } },
+      { name: "委托板", lore: "灯下的人留的话", info: ready ? ready + " 件可交付" : fresh ? fresh + " 件可接取" : "没有新委托", hot: ready > 0, art: W.HubArt.board,
+        go: function () { W.Quests.open(g, true); } },
+      { name: "裂隙", lore: "灯芯烧穿的洞", info: "已通关 " + done + " / " + runs.length + (g.flags.arena_best ? "  ·  最高 " + g.flags.arena_best + " 波" : ""), art: W.HubArt.portal, scale: 0.72,
+        go: function () { g.mode = "challenge"; g.cursor = 0; } },
+      { name: "同火石", lore: "映着别处的火", info: N.lan ? "局域网联机" : "需用联机方式启动", art: W.HubArt.netstone,
+        go: function () { W.Modes.netlobby.open(g); } }
+    ];
+  }
+
+  W.Modes.hub = {
+    update: function (g) {
+      var inp = g.input, list = camps(g);
+      g.menu(list.length, "left", "right");
+      if (inp.mapPress || inp.pausePress) { g.mode = "play"; return; }
+      if (inp.interactPress) { g.hubCursor = g.cursor; list[g.cursor].go(); }
+    },
+    draw: function (ctx, g) {
+      var t = g.time, list = camps(g), p = g.player;
+      fade(ctx, 0.72);
+      text(ctx, "末灯营地", 640, 104, "600 40px " + SERIF, HEAD, "center");
+      text(ctx, "崖上最后一盏灯。火还没灭", 640, 142, "400 17px " + SERIF, SOFT, "center");
+      text(ctx, G.HEROES.filter(function (h) { return h.id === p.id; })[0].name + "  Lv." + p.level + "    龙魂 " + p.souls, 640, 172, "400 16px " + SANS, "#8a7c64", "center");
+      list.forEach(function (c, i) {
+        var x = 64 + i * 234, y = 208, w = 218, h = 372, on = i === g.cursor;
+        panel(ctx, x, y, w, h);
+        if (on) {
+          ctx.strokeStyle = LIT;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x + 6, y + 6, w - 12, 200);
+        ctx.clip();
+        var k = c.scale || 1.1;
+        ctx.translate(x + w / 2, y + 192);
+        ctx.scale(k, k);
+        c.art(ctx, 0, 0, t);
+        ctx.restore();
+        text(ctx, c.name, x + w / 2, y + 246, "600 25px " + SERIF, on ? LIT : "#c8b89a", "center");
+        text(ctx, c.lore, x + w / 2, y + 278, "400 15px " + SERIF, "#8a7c64", "center");
+        text(ctx, c.info, x + w / 2, y + 322, "400 15px " + SANS, c.hot ? "#e3b23c" : SOFT, "center");
+      });
+      text(ctx, K.nav("left", "right") + "    " + K.key("map") + " 关闭", 640, 628, "400 15px " + SANS, "#6e6450", "center");
+    }
+  };
+
+  W.Modes.challenge = {
+    update: function (g) {
+      var list = W.Run.list(g), inp = g.input;
+      g.menu(list.length + 1, "up", "down");
+      if (inp.pausePress || (inp.interactPress && g.cursor === list.length)) { g.mode = "play"; return; }
+      if (!inp.interactPress) return;
+      var it = list[g.cursor];
+      if (it.locked) { G.Sound.play("click"); return; }
+      W.Run.start(g, it.id);
+      g.mode = "play";
+    },
+    draw: function (ctx, g) {
+      var list = W.Run.list(g);
+      fade(ctx, 0.6);
+      panel(ctx, 320, 130, 640, 460);
+      text(ctx, "灯座下的裂隙", 640, 182, "600 30px " + SERIF, HEAD, "center");
+      text(ctx, "里面的灰记得你杀过的东西。祝福只在本次有效，死亡不掉龙魂", 640, 214, "400 16px " + SANS, SOFT, "center");
+      list.forEach(function (it, i) {
+        var y = 268 + i * 66, on = i === g.cursor;
+        text(ctx, (on ? "›  " : "") + it.def.name, 370, y, "600 22px " + SERIF, it.locked ? "#6e6450" : on ? LIT : "#c8b89a");
+        text(ctx, it.locked ? "先通关余烬回廊浅层" : it.def.desc, 370, y + 24, "400 15px " + SANS, "#8a7c64");
+        if (it.def.kind === "endless" && g.flags.arena_best) text(ctx, "最高 " + g.flags.arena_best + " 波", 910, y, "400 16px " + SANS, SOFT, "right");
+        else if (g.flags["run_" + it.id]) text(ctx, "已通关", 910, y, "400 16px " + SANS, SOFT, "right");
+      });
+      backRow(ctx, g, 566, "离开", list.length);
+    }
+  };
+
+  W.Modes.boon = {
+    update: function (g) {
+      g.menu(3, "left", "right");
+      if (g.input.interactPress) W.Run.takeBoon(g, g.boonList[g.cursor]);
+    },
+    draw: function (ctx, g) {
+      fade(ctx, 0.62);
+      text(ctx, "选一份祝福", 640, 170, "600 34px " + SERIF, HEAD, "center");
+      g.boonList.forEach(function (b, i) {
+        var x = 200 + i * 300, on = i === g.cursor;
+        panel(ctx, x, 230, 280, 240);
+        if (on) {
+          ctx.strokeStyle = LIT;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 4, 234, 272, 232);
+        }
+        text(ctx, b.name, x + 140, 310, "600 26px " + SERIF, on ? LIT : "#c8b89a", "center");
+        text(ctx, b.desc, x + 140, 360, "400 17px " + SANS, on ? "#e8d6a8" : "#8a7c64", "center");
+      });
+      text(ctx, "选择后恢复 25% 生命", 640, 520, "400 16px " + SANS, SOFT, "center");
+    }
+  };
+
+  W.Modes.runend = {
+    update: function (g) { if (g.input.interactPress) W.Run.exit(g); },
+    draw: function (ctx, g) {
+      var r = g.result;
+      fade(ctx, 0.72);
+      text(ctx, r.endless ? "竞技场结束" : r.win ? "挑战完成" : "倒在裂隙里", 640, 270, "600 44px " + SERIF, r.win || r.endless ? LIT : "#c86a5a", "center");
+      text(ctx, r.name + "    " + (r.endless ? "撑过 " + r.floor + " 波    最高 " + Math.max(r.best, r.floor) : "到达第 " + r.floor + " 层"), 640, 326, "400 20px " + SERIF, "#c8b89a", "center");
+      if (r.souls) text(ctx, "获得 " + r.souls + " 龙魂", 640, 368, "600 22px " + SERIF, "#e3b23c", "center");
+      text(ctx, K.key("interact") + " 返回", 640, 440, "400 18px " + SANS, SOFT, "center");
+    }
+  };
+
+  W.Modes.quests = {
+    update: function (g) {
+      var Q = W.Quests, rows = Q.rows(g), inp = g.input;
+      g.menu(rows.length + 1, "up", "down");
+      if (inp.pausePress || (inp.interactPress && g.cursor === rows.length)) {
+        g.mode = g.questBack || "play";
+        g.cursor = 2;
+        return;
+      }
+      if (!g.questBoard || !inp.interactPress) return;
+      var id = rows[g.cursor];
+      if (!Q.state(g, id)) Q.start(g, id);
+      else if (Q.ready(g, id)) Q.turnIn(g, id);
+    },
+    draw: function (ctx, g) {
+      var Q = W.Quests, rows = Q.rows(g);
+      fade(ctx, 0.62);
+      panel(ctx, 300, 110, 680, 500);
+      text(ctx, g.questBoard ? "委托板" : "任务日志", 640, 160, "600 30px " + SERIF, HEAD, "center");
+      if (!rows.length) text(ctx, "还没有接到任务。和崖上的人说说话。", 640, 300, "400 20px " + SERIF, SOFT, "center");
+      rows.forEach(function (id, i) {
+        var q = Q.LIST[id], s = Q.state(g, id), y = 214 + i * 54, on = i === g.cursor;
+        var tag = !s ? "可接取" : s.done ? "已完成" : Q.ready(g, id) ? (q.giver === "board" ? "可交付" : "回去找" + q.who) : s.n + " / " + q.goal.n;
+        text(ctx, (on ? "›  " : "") + q.title, 340, y, "600 21px " + SERIF, s && s.done ? "#6e6450" : on ? LIT : "#c8b89a");
+        text(ctx, q.desc, 340, y + 22, "400 15px " + SANS, "#8a7c64");
+        text(ctx, tag, 940, y, "400 16px " + SANS, Q.ready(g, id) ? "#e3b23c" : SOFT, "right");
+      });
+      backRow(ctx, g, 590, "返回", rows.length);
+    }
+  };
+})();

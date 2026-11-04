@@ -5,10 +5,11 @@
   var G = window.G, W = G.World, U = G.U;
   var K = 1.5;
   var THEMES = {
-    gate: "ruin", hall: "arcade", fire1: "shrine", cellar: "cellar", scribe: "study", crypt: "dungeon", oath: "dungeon",
-    belfry: "bell", wall: "rampart", fire2: "rampart", keep: "court", ante: "court", throne: "throne", rift: "rift"
+    gate: "ruin", hall: "arcade", fire1: "shrine", cellar: "cellar", scribe: "study", archive: "study", crypt: "dungeon", oath: "dungeon", vault: "dungeon",
+    belfry: "bell", wall: "rampart", fire2: "rampart", keep: "court", ante: "court", throne: "throne", rift: "rift",
+    camp: "lamp", rift_a: "dungeon", rift_b: "court", rift_c: "throne"
   };
-  var SKY = { ruin: 1, rampart: 1, rift: 1 };
+  var SKY = { ruin: 1, rampart: 1, rift: 1, lamp: 1 };
 
   function layer(w, h, k) {
     var c = document.createElement("canvas");
@@ -204,7 +205,7 @@
     // 柱子细而稀、半透明：只给纵深，绝不能挡住人和怪
     x.globalAlpha = 0.5;
     for (var fx = 300 + rng() * 300; fx < fw; fx += 1100 + rng() * 800) {
-      if (theme === "rampart" || theme === "rift") continue;
+      if (theme === "rampart" || theme === "rift" || theme === "lamp") continue;
       var w = 20 + rng() * 16;
       x.fillRect(fx, -10, w, 740);
       x.fillRect(fx - 9, 96, w + 18, 10);
