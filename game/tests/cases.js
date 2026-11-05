@@ -1144,7 +1144,7 @@
     var q = arena(hero); q.level = level; q.skills = skills; q.ember = 100; q.flip = 1; g.foes = [];
     return q;
   }
-  check("每位英雄 4 招", ["vanguard", "ranger", "mage"].every(function (h) { return SK.list(h).length === 4; }), "");
+  check("每位英雄 6 招", ["vanguard", "ranger", "mage"].every(function (h) { return SK.list(h).length === 6; }), "");
   p = arena("mage");
   check("开局只装原技能", p.skills[0] === "meteor" && p.skills[1] === null, p.skills);
   check("空槽放不出来", !SK.ready(p, 1) && SK.cost(p, 1) === Infinity, SK.cost(p, 1));
@@ -1154,9 +1154,9 @@
   SK.equip(g, "chain", 0);
   check("装到另一槽时两槽互换", p.skills[0] === "chain" && p.skills[1] === "meteor", p.skills);
   check("别人的技能装不上", !SK.equip(g, "quake", 0), p.skills);
-  check("读档恢复技能", new W.Player("mage", { level: 9, skills: ["nova", "blink"] }).skills.join() === "nova,blink", "");
-  check("旧存档默认原技能", new W.Player("ranger", { level: 5 }).skills.join() === "pierce,", "");
-  check("坏存档不装陌生技能", new W.Player("mage", { skills: ["quake", 7] }).skills.join() === "meteor,", "");
+  check("读档恢复技能", new W.Player("mage", { level: 9, skills: ["nova", "blink"] }).skills.join() === "nova,blink,,", "");
+  check("旧存档默认原技能", new W.Player("ranger", { level: 5 }).skills.join() === "pierce,,,", "");
+  check("坏存档不装陌生技能", new W.Player("mage", { skills: ["quake", 7] }).skills.join() === "meteor,,,", "");
   p = learned("vanguard", 9, ["quake", "bash"]); p.ember = 10; press("skill2"); tick(1);
   check("余烬不够放不出第二技能", p.ember === 10, p.ember);
 

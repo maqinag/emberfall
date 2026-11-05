@@ -1,10 +1,10 @@
-/* 人物技能：两个槽，每位英雄 4 招，数值在 tuning.js 的 SKILLS。伤害都走 hitArea、shoot，联机和决斗不用单独处理 */
+/* 人物技能：四个槽，每位英雄 6 招，数值在 tuning.js 的 SKILLS。伤害都走 hitArea、shoot，联机和决斗不用单独处理 */
 (function () {
   "use strict";
 
   var G = window.G, W = G.World, K = W.HUD.kit, P = W.Physics;
   var text = K.text, panel = K.panel, fade = K.fade, SERIF = K.SERIF, SANS = K.SANS;
-  var SLOT_KEYS = ["skill", "skill2"];
+  var SLOT_KEYS = ["skill", "skill2", "skill3", "skill4"];
   var CAST_TIME = 0.42, BLINK_STEP = 20;
 
   function dash(p, dir, iframe) {
@@ -54,7 +54,8 @@
       G.Sound.play("heavy");
     },
     pierce: function (p, g, pw, dir, d) {
-      g.shoot({ x: p.x + dir * 30, y: p.y - 26, vx: dir * 1200, vy: 0, r: 11, dmg: pw * d.mul, owner: "hero", kind: "arrow", life: 1, pierce: true });
+      var v = W.Aim.velocity(g, p, dir, 1200, p.x + dir * 30, p.y - 26);
+      g.shoot({ x: p.x + dir * 30, y: p.y - 26, vx: v.vx, vy: v.vy, r: 11, dmg: pw * d.mul, owner: "hero", kind: "arrow", life: 1, pierce: true });
       G.Sound.play("arrow");
     },
     smoke: function (p, g, pw, dir, d) {
@@ -68,7 +69,7 @@
       G.Sound.play("click");
     },
     rain: function (p, g, pw, dir, d) {
-      var n = d.count + p.tal("rainPlus"), x0 = p.x + dir * d.reach;
+      var n = d.count + p.tal("rainPlus"), x0 = W.Aim.spot(g, p, dir, d.reach) - dir * (n - 1) * d.spread / 2;
       function drop(i) {
         return function () {
           g.shoot({ x: x0 + dir * i * d.spread, y: p.y - 420, vx: 0, vy: 900, r: 9, dmg: pw * d.mul, owner: "hero", kind: "arrow", life: 0.8 });
@@ -78,7 +79,7 @@
       for (var i = 0; i < n; i++) W.Skills.later(p, i * d.gap, drop(i));
     },
     meteor: function (p, g, pw, dir, d) {
-      g.shoot({ x: p.x + dir * 240, y: p.y - 420, vx: dir * 60, vy: 760, r: 22, dmg: pw * d.mul, owner: "hero", kind: "meteor", life: 1.2, blast: d.area * p.tal("meteorArea") });
+      g.shoot({ x: W.Aim.spot(g, p, dir, 240), y: p.y - 420, vx: dir * 60, vy: 760, r: 22, dmg: pw * d.mul, owner: "hero", kind: "meteor", life: 1.2, blast: d.area * p.tal("meteorArea") });
       G.Sound.play("meteor");
     },
     blink: function (p, g, pw, dir, d) {
@@ -122,7 +123,7 @@
     // 旧存档没有这个字段，存档被改过也不能装上别人的技能
     load: function (p, save) {
       var saved = (save && save.skills) || [], self = this;
-      p.skills = [0, 1].map(function (i) {
+      p.skills = [0, 1, 2, 3].map(function (i) {
         var d = saved[i] && self.def(p.id, saved[i]);
         return d ? d.id : i === 0 ? self.list(p.id)[0].id : null;
       });
@@ -131,10 +132,16 @@
 
     cost: function (p, slot) {
       var d = p.skills[slot] && this.def(p.id, p.skills[slot]);
-      return d ? d.cost * p.tal("skillCost") : Infinity;
+      return d ? d.cost * p.tal("skillCost") * p.relicMul("cost") : Infinity;
     },
 
     ready: function (p, slot) { return p.ember >= this.cost(p, slot); },
+
+    // 这一帧按下且放得出来的槽，没有返回 -1
+    pressed: function (p, inp) {
+      for (var i = 0; i < SLOT_KEYS.length; i++) if (inp[SLOT_KEYS[i] + "Press"] && this.ready(p, i)) return i;
+      return -1;
+    },
 
     later: function (p, t, fn) { p.later.push({ t: t, fn: fn }); },
 
@@ -151,13 +158,14 @@
       p.ember -= this.cost(p, slot);
       p.atkAnim = p.atkAnimMax = CAST_TIME;
       p.atkHit = true;
-      var pw = p.power() * p.tal("skill");
+      var pw = p.power() * p.tal("skill") * W.Loot.m(g, p, "skillDmg");
       p.riposteT = 0;
       p.streakOn = false;
       var look = { fromX: p.x, fromY: p.y, reach: d.reach, gap: d.gap };
       if (d.area) look.area = d.area * (d.id === "meteor" ? p.tal("meteorArea") : d.id === "quake" || d.id === "whirl" ? p.tal("skillArea") : 1);
-      CAST[d.id](p, g, pw, dir, d, look);
-      W.Legend.fire(g, p, "skill", { id: d.id, again: function () { CAST[d.id](p, g, pw, dir, d, look); } });
+      var run = CAST[d.id] || W.SkillsAoe.CAST[d.id];
+      run(p, g, pw, dir, d, look);
+      W.Legend.fire(g, p, "skill", { id: d.id, again: function () { run(p, g, pw, dir, d, look); } });
       this.show(g, d.id, p.x, p.y, dir, look, p);
       W.Net.fx(g, d.id, p.x, p.y, dir, look);
     },
@@ -166,7 +174,8 @@
     show: function (g, id, x, y, dir, look, actor) {
       var d = null;
       Object.keys(W.TUNE.SKILLS).some(function (hero) { d = W.TUNE.SKILLS[hero].filter(function (s) { return s.id === id; })[0]; return !!d; });
-      if (!d) return;
+      if (!d) { W.VanguardFx.ult(g, id, x, y, dir, look && look.area); return; }
+      if (W.SkillsAoe.fx(g, id, x, y, dir, look)) return;
       if (id === "blink" && actor) {
         actor._combatEcho = null;
         if (actor._rig) actor._rig.trail = [];
@@ -178,9 +187,9 @@
     duelMul: function (p) { return p.cryT > 0 ? W.TUNE.SKILL_RULES.cry : 1; },
 
     equip: function (g, id, slot) {
-      var p = g.player, d = this.def(p.id, id), other = 1 - slot;
+      var p = g.player, d = this.def(p.id, id), at = p.skills.indexOf(id);
       if (!d || !this.open(p, d)) { G.Sound.play("click"); return false; }
-      if (p.skills[other] === id) p.skills[other] = p.skills[slot];
+      if (at >= 0 && at !== slot) p.skills[at] = p.skills[slot];
       p.skills[slot] = id;
       G.Sound.play("click");
       g.writeSave();
@@ -211,22 +220,24 @@
       if (!d) return;
       if (inp.interactPress) S.equip(g, d.id, 0);
       if (inp.skillPress) S.equip(g, d.id, 1);
+      if (inp.skill2Press) S.equip(g, d.id, 2);
+      if (inp.skill3Press) S.equip(g, d.id, 3);
     },
     draw: function (ctx, g) {
       var p = g.player, list = S.list(p.id);
       fade(ctx, 0.62);
       panel(ctx, 280, 110, 720, 500);
       text(ctx, "技能", 640, 160, "600 30px " + SERIF, "#efe2c4", "center");
-      text(ctx, "两个槽，消耗余烬。等级到了才能学会", 640, 192, "400 16px " + SANS, "#a89878", "center");
+      text(ctx, "四个槽，消耗余烬。等级到了才能学会", 640, 192, "400 16px " + SANS, "#a89878", "center");
       list.forEach(function (d, i) {
-        var y = 244 + i * 72, on = i === g.cursor, open = S.open(p, d), slot = p.skills.indexOf(d.id);
+        var y = 232 + i * 50, on = i === g.cursor, open = S.open(p, d), slot = p.skills.indexOf(d.id);
         text(ctx, (on ? "›  " : "") + d.name, 330, y, "600 22px " + SERIF, !open ? "#6e6450" : on ? "#ffd98a" : "#c8b89a");
-        text(ctx, d.desc, 330, y + 26, "400 15px " + SANS, "#8a7c64");
+        text(ctx, d.desc, 330, y + 20, "400 14px " + SANS, "#8a7c64");
         text(ctx, !open ? d.lv + " 级解锁" : slot >= 0 ? "已装备 " + K.key(SLOT_KEYS[slot]) : d.cost + " 余烬", 950, y, "400 16px " + SANS, slot >= 0 ? "#e3b23c" : "#a89878", "right");
       });
       var back = g.cursor === list.length;
       text(ctx, (back ? "›  " : "") + "返回", 640, 544, "600 20px " + SERIF, back ? "#ffd98a" : "#9a8c74", "center");
-      text(ctx, K.key("interact") + " 装到第一槽    " + K.key("skill") + " 装到第二槽    Esc 返回", 640, 578, "400 14px " + SANS, "#6e6450", "center");
+      text(ctx, "装到第一到第四槽：" + [K.key("interact"), K.key("skill"), K.key("skill2"), K.key("skill3")].join(" ") + "    Esc 返回", 640, 578, "400 14px " + SANS, "#6e6450", "center");
     }
   };
 })();

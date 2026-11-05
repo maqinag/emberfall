@@ -121,25 +121,39 @@
     COOP_SCALE: 1.6,
     DUEL: { hp: 600, base: 34, reward: 300, wicks: 1, daily: 3 },
     ARENA_WICK_WAVES: 5,
+    // 竞技场：linearTo 波之前线性涨，之后复利。lap 是打完一轮首领后叠的强度
+    ARENA: {
+      bossEvery: 5, bosses: ["oath", "ashlord", "sporemother", "lightqueen", "oldtree", "forestking"],
+      linear: 0.08, linearTo: 10, growth: 1.1, lap: 0.35, escort: 2, bossSouls: 300,
+      elite: 0.18, eliteFrom: 3, eliteStep: 0.012, eliteMax: 0.6, affixFrom: [15, 30, 45],
+      foes: 3, foesEvery: 10, foesMax: 6, doubleFrom: 20,
+      pools: [["swarm", "sporeling", "spider", "cinderhound"], ["treant", "sporeling", "swarm", "golem"]]
+    },
     SKILL_RULES: { cry: 1.25, mark: 1.8 },
     SKILLS: {
       vanguard: [
         { id: "quake", name: "裂地", desc: "重击地面，震伤前方敌人", lv: 1, cost: 35, mul: 2.4, area: 170 },
         { id: "bash", name: "盾冲", desc: "无敌前冲撞开敌人，积累大量架势", lv: 3, cost: 30, mul: 1.6, reach: 210 },
         { id: "cry", name: "战吼", desc: "6 秒内攻击 +25%", lv: 6, cost: 40, time: 6 },
-        { id: "whirl", name: "旋斩", desc: "前后范围连斩两次", lv: 9, cost: 45, mul: 1.5, area: 150, gap: 0.2 }
+        { id: "whirl", name: "旋斩", desc: "前后范围连斩两次", lv: 9, cost: 45, mul: 1.5, area: 150, gap: 0.2 },
+        { id: "ripple", name: "烬浪", desc: "向前连续炸开 5 道地裂", lv: 11, cost: 40, mul: 1.1, count: 5, step: 120, gap: 0.09, area: 300 },
+        { id: "sweep", name: "横扫", desc: "震伤周身半屏的敌人", lv: 14, cost: 50, mul: 1.8, area: 340 }
       ],
       ranger: [
         { id: "pierce", name: "贯穿箭", desc: "穿透一线的重箭", lv: 1, cost: 35, mul: 2.2 },
         { id: "smoke", name: "烟步", desc: "无敌后撤，4 秒内下一箭伤害 ×1.8", lv: 3, cost: 25, iframe: 0.6, time: 4 },
         { id: "snare", name: "钉锁", desc: "布下陷阱，定住踩中的敌人", lv: 6, cost: 30, mul: 0.8, reach: 120, life: 6, root: 2 },
-        { id: "rain", name: "箭雨", desc: "前方连续落下 5 支箭", lv: 9, cost: 45, mul: 0.7, reach: 110, spread: 46, count: 5, gap: 0.09 }
+        { id: "rain", name: "箭雨", desc: "前方连续落下 5 支箭", lv: 9, cost: 45, mul: 0.7, reach: 110, spread: 46, count: 5, gap: 0.09 },
+        { id: "fan", name: "扇射", desc: "扇形射出 7 支穿透箭", lv: 11, cost: 40, mul: 0.9, count: 7, spread: 0.7, area: 260 },
+        { id: "burst", name: "爆裂箭", desc: "命中后大范围爆炸", lv: 14, cost: 50, mul: 1.4, area: 220 }
       ],
       mage: [
         { id: "meteor", name: "陨星", desc: "召下陨石，落点爆炸", lv: 1, cost: 35, mul: 2.6, area: 130 },
         { id: "blink", name: "闪现", desc: "向前瞬移，穿不过墙", lv: 3, cost: 25, reach: 240, iframe: 0.3 },
         { id: "nova", name: "冰环", desc: "震伤周身敌人并减速 3 秒", lv: 6, cost: 35, mul: 1.6, area: 170, chill: 3 },
-        { id: "chain", name: "烬链", desc: "电弧连锁最近的 3 个敌人", lv: 9, cost: 40, mul: 1.3, range: 340, count: 3 }
+        { id: "chain", name: "烬链", desc: "电弧连锁最近的 3 个敌人", lv: 9, cost: 40, mul: 1.3, range: 340, count: 3 },
+        { id: "blizzard", name: "暴雪", desc: "前方持续落冰 3 秒，减速敌人", lv: 11, cost: 45, mul: 0.45, reach: 220, area: 260, count: 8, gap: 0.38, chill: 2 },
+        { id: "inferno", name: "炼狱", desc: "点燃周身半屏的敌人", lv: 14, cost: 50, mul: 2, area: 330 }
       ]
     },
     BUILD: {
@@ -158,7 +172,7 @@
     RUNS: {
       corridor1: { kind: "tower", name: "余烬回廊 · 浅层", desc: "4 层，尽头是断誓者的残影", floors: 4, boss: "oath", scale: 1, pool: 0, reward: { souls: 800, wicks: 2 } },
       corridor2: { kind: "tower", name: "余烬回廊 · 深层", desc: "6 层，尽头是灰烬领主的残影", floors: 6, boss: "ashlord", scale: 1.5, pool: 2, reward: { souls: 2500, wicks: 4 }, needs: "run_corridor1" },
-      arena: { kind: "endless", name: "燃烬竞技场", desc: "一波接一波，每 3 波选一次祝福", scale: 1.1, pool: 0 },
+      arena: { kind: "endless", name: "燃烬竞技场", desc: "一波接一波，每 3 波选祝福，每 5 波一位首领，越打越难", scale: 1.1, pool: 0 },
       deep: { kind: "deep", name: "深根", desc: "没有尽头。每 5 层一位首领，也是一个检查点", scale: 1, needs: "act2_done", lock: "先走完第二幕" },
       rush: { kind: "rush", name: "Boss 连战", desc: "连续击败两位首领", stages: ["oath", "ashlord"], scale: 1.25, reward: { souls: 2000, wicks: 5 }, needs: "run_corridor1" }
     },

@@ -15,7 +15,7 @@
       var E = W.TUNE.ELITE;
       t = Object.assign({}, t, { hp: t.hp * E.hp, dmg: t.dmg * E.dmg, souls: t.souls * E.souls, w: t.w * 1.15, h: t.h * 1.15, poise: 1 });
     }
-    var monsterId = isBoss ? t.def : id;
+    var monsterId = t.def || id;
     this.key = id; this.t = t;
     this.def = G.MONSTERS[monsterId] || G.BOSSES[monsterId];
     this.boss = !!isBoss;
@@ -125,7 +125,7 @@
     // 减速：行动节奏和移动一起变慢
     this.chillT = Math.max(0, (this.chillT || 0) - dt);
     this.freeze = this.chillT > 0 ? this.chillT : 0;
-    var slow = this.chillT > 0 ? 0.55 : 1;
+    var slow = (this.chillT > 0 ? 0.55 : 1) * W.Tactics.tick(this, dt);
     var p = g.foeTarget(this);
     this.target = p;
     var dx = p.x - this.x, ad = Math.abs(dx), face = dx >= 0 ? 1 : -1;
@@ -150,6 +150,7 @@
 
     if (this.t.ai !== "fly") this.vy = Math.min(900, this.vy + GRAV * dt);
     W.Physics.move(this, g.room, dt);
+    if (this.onGround) this.juggled = false;
 
     // 身体碰撞也算轻伤，逼玩家别贴脸
     g.allies().forEach(function (a) {
@@ -190,10 +191,13 @@
       this.dir = face;
       if (t.ai === "ranged") {
         if (ad < 200 && W.Physics.groundAhead(this, room, -face)) { this.vx = -face * t.speed; this.moving = true; } else this.vx = 0;
-        if (this.cd <= 0 && ad < t.reach) this.startWind(t.wind, t.shot === "spore" ? this.spit : this.throwFire, face);
+        if (this.cd <= 0 && ad < t.reach && W.Tactics.mayShoot(g, this, dt)) this.startWind(t.wind, t.shot === "spore" ? this.spit : this.throwFire, face);
         return;
       }
+      if (this.flankT > 0) { W.Tactics.flank(g, this, dt); return; }
       if (ad <= t.reach && this.cd <= 0) {
+        if (!W.Tactics.mayAttack(g, this)) return;
+        W.Tactics.rally(g, this);
         if (t.ai === "pounce") this.attackWind(t.wind, this.pounce, face);
         else if (t.ai === "hop") this.attackWind(t.wind, this.hopAttack, face);
         else this.attackWind(t.wind, this.bash, face);

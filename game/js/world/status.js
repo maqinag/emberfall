@@ -76,6 +76,7 @@
     on: function (g) { return !!g.flags.elements; },
 
     add: function (g, e, kind, power, quiet) {
+      if (!quiet) power *= W.Loot.m(g, g.player, "elem");
       if (!this.on(g) || !e || e.dead) return;
       if (g.netGuest) { W.Net.send({ t: "st", id: e.netId, k: kind, p: power }); return; }
       var def = S()[kind], list = e.st = e.st || {}, other = null;
@@ -93,7 +94,7 @@
       }
       var old = list[kind];
       list[kind] = { t: def.time, p: Math.max(power, old ? old.p : 0), n: Math.min(def.stack || 1, (old ? old.n : 0) + 1), wait: old ? old.wait : TICK };
-      if (kind === "frost") g.chillFoe(e, def.time * (W.Classes.has(g.player, "frost") ? W.TUNE.JOBS.frostTime : 1));
+      if (kind === "frost") g.chillFoe(e, def.time * (W.Classes.has(g.player, "frost") ? W.Classes.passive(g.player, "frostTime") : 1));
       if (kind === "shock") this.conduct(g, e, power);
       this.mask(e);
     },
@@ -132,7 +133,7 @@
           s.wait -= dt;
           if (s.wait <= 0) {
             s.wait += TICK;
-            var boost = k === "burn" && W.Classes.has(g.player, "cinder") ? W.TUNE.JOBS.burnRate : 1;
+            var boost = k === "burn" && W.Classes.has(g.player, "cinder") ? W.Classes.passive(g.player, "burnRate") : 1;
             bleed(e, g, s.p * def.rate * s.n * boost * TICK / def.time, def.col);
           }
         }

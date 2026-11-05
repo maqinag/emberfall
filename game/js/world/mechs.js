@@ -37,6 +37,7 @@
 
     // 返回有没有打到裂墙。普通攻击不破墙，但要告诉玩家该怎么做
     strike: function (g, box, heavy) {
+      W.Horde.strike(g, box);
       var hit = g.room.rects.filter(function (r) { return r.crack && W.Physics.overlap(box.x, box.y, box.w, box.h, r); });
       hit.forEach(function (r) {
         if (heavy) { this.shatter(g, r); return; }

@@ -12,12 +12,10 @@
   }
 
   var CAST = {
-    bulwark: function (p, g, pw, dir, d) { p.bulwarkT = d.time; W.Feel.ring(g, p.x, p.y - 40, 150, "#e8ecf1"); },
+    bulwark: function (p, g, pw, dir, d) { p.bulwarkT = d.time; },
     pyre: function (p, g, pw, dir, d) {
       around(g, p, d.area).forEach(function (e) { W.Status.add(g, e, "burn", pw * d.mul); });
       g.hitArea(p.x - d.area, p.y - 150, d.area * 2, 160, pw * d.mul, dir, true);
-      W.Feel.ring(g, p.x, p.y - 40, d.area, "#ff8a3d");
-      g.shake(14);
     },
     shade: function (p, g, pw, dir, d) {
       p.iframe = Math.max(p.iframe, d.iframe);
@@ -77,18 +75,43 @@
       if (!p.job || p.souls < cost) { G.Sound.play("click"); return false; }
       p.souls -= cost;
       p.job = null;
+      p.perks = [];
       G.Sound.play("click");
       g.writeSave();
       return true;
     },
 
+    perk: function (p, id) { return p.perks.indexOf(id) >= 0; },
+
+    perkDef: function (id) { return C().perks.filter(function (k) { return k.id === id; })[0]; },
+
+    learn: function (g, id) {
+      var p = g.player;
+      if (!p.job || !this.perkDef(id) || this.perk(p, id) || W.Talents.points(p) <= 0) { G.Sound.play("click"); return false; }
+      p.perks.push(id);
+      G.Sound.play("level");
+      g.writeSave();
+      return true;
+    },
+
+    // 被动倍率，精通把超过 1 的部分放大
+    passive: function (p, key) {
+      var v = C()[key];
+      return this.perk(p, "master") ? 1 + (v - 1) * this.perkDef("master").boost : v;
+    },
+
+    ultCost: function (p) {
+      var d = this.def(p);
+      return d.ult.cost - (this.perk(p, "cost") ? this.perkDef("cost").cut : 0);
+    },
+
     // 出手倍率：只看当下状态，算进 Player.power
     power: function (p) {
-      var v = 1, J = C();
-      if (this.has(p, "bulwark") && p.riposteT > 0) v *= J.riposte;
-      if (this.has(p, "pyre") && (p.wdef.heavy || p.charged)) v *= J.heavy;
-      if (this.has(p, "shade") && p.shadeT > 0) v *= J.afterRoll;
-      if (this.has(p, "hawk") && p.wdef.ranged) v *= J.ranged;
+      var v = 1;
+      if (this.has(p, "bulwark") && p.riposteT > 0) v *= this.passive(p, "riposte");
+      if (this.has(p, "pyre") && (p.wdef.heavy || p.charged)) v *= this.passive(p, "heavy");
+      if (this.has(p, "shade") && p.shadeT > 0) v *= this.passive(p, "afterRoll");
+      if (this.has(p, "hawk") && p.wdef.ranged) v *= this.passive(p, "ranged");
       return v;
     },
 
@@ -99,23 +122,27 @@
 
     ready: function (p, g) {
       var d = this.def(p);
-      return !!d && !g.duel && p.ember >= d.ult.cost;
+      return !!d && !g.duel && p.ember >= this.ultCost(p);
     },
 
     cast: function (p, g) {
-      var d = this.def(p);
-      p.ember -= d.ult.cost;
+      var d = this.def(p), u = Object.assign({}, d.ult), k = this.perk(p, "power") ? this.perkDef("power").mul : 1;
+      if (u.mul) u.mul *= k;
+      if (u.time) u.time *= k;
+      p.ember -= this.ultCost(p);
       p.atkAnim = p.atkAnimMax = 0.5;
       p.atkHit = true;
-      CAST[d.id](p, g, p.power() * p.tal("skill"), p.flip, d.ult);
-      W.Net.fx(g, "nova", p.x, p.y, p.flip);
+      CAST[d.id](p, g, p.power() * p.tal("skill"), p.flip, u);
+      var look = { area: d.ult.area };
+      W.VanguardFx.ult(g, d.id, p.x, p.y, p.flip, d.ult.area);
+      W.Net.fx(g, d.id, p.x, p.y, p.flip, look);
       G.Sound.play("heavy");
     },
 
     hud: function (ctx, p) {
       var d = this.def(p), K = W.HUD.kit;
       if (!d) return;
-      K.text(ctx, K.key("ult") + " " + d.ult.name, 406, 72, "700 13px " + K.SANS, p.ember >= d.ult.cost ? "#ffd98a" : "#6e6450");
+      K.text(ctx, K.key("ult") + " " + d.ult.name, 590, 72, "700 13px " + K.SANS, p.ember >= this.ultCost(p) ? "#ffd98a" : "#6e6450");
     }
   };
 })();

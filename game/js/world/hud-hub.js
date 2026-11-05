@@ -129,8 +129,7 @@
         g.ngArm = true;
         return;
       }
-      W.Run.start(g, it.id);
-      g.mode = "play";
+      if (W.Run.start(g, it.id) !== false) g.mode = "play";
     },
     draw: function (ctx, g) {
       var list = W.Run.list(g).concat(W.Run.extra(g)), wk = W.Rotate.week();
@@ -139,10 +138,11 @@
       text(ctx, "灯座下的裂隙", 640, 148, "600 30px " + SERIF, HEAD, "center");
       text(ctx, "本周深根 · " + wk.name + "：" + wk.desc + (g.flags.act2_done && W.Rotate.anomalyOpen(g) ? "    今天首次奖励翻倍" : ""), 640, 180, "400 16px " + SANS, SOFT, "center");
       list.forEach(function (it, i) {
-        var y = 226 + i * 58, on = i === g.cursor;
+        var y = 226 + i * 50, on = i === g.cursor;
         text(ctx, (on ? "›  " : "") + it.def.name, 370, y, "600 22px " + SERIF, it.locked ? "#6e6450" : on ? LIT : "#c8b89a");
         text(ctx, it.locked ? it.def.lock || "先通关余烬回廊浅层" : g.ngArm && it.id === "ng" ? "再按一次确认：主线和名根重置，养成保留" : it.def.desc, 370, y + 24, "400 15px " + SANS, "#8a7c64");
-        if (it.def.kind === "deep" && g.flags.deep_best) text(ctx, "最深 " + g.flags.deep_best + " 层", 910, y, "400 16px " + SANS, SOFT, "right");
+        if (it.def.kind === "rift" && !it.locked) { W.Rift.grant(g); text(ctx, W.Rift.level(g) + " 层    烬钥 " + W.Rift.keys(g), 910, y, "400 16px " + SANS, SOFT, "right"); }
+        else if (it.def.kind === "deep" && g.flags.deep_best) text(ctx, "最深 " + g.flags.deep_best + " 层", 910, y, "400 16px " + SANS, SOFT, "right");
         else if (it.def.kind === "endless" && g.flags.arena_best) text(ctx, "最高 " + g.flags.arena_best + " 波", 910, y, "400 16px " + SANS, SOFT, "right");
         else if (g.flags["run_" + it.id]) text(ctx, "已通关", 910, y, "400 16px " + SANS, SOFT, "right");
       });
@@ -178,8 +178,8 @@
     draw: function (ctx, g) {
       var r = g.result;
       fade(ctx, 0.72);
-      text(ctx, r.duel ? (r.win ? "决斗胜利" : "决斗落败") : r.deep ? "深根结束" : r.endless ? "竞技场结束" : r.win ? "挑战完成" : "倒在裂隙里", 640, 270, "600 44px " + SERIF, r.win || r.endless ? LIT : "#c86a5a", "center");
-      text(ctx, r.name + "    " + (r.duel ? "比分 " + r.me + " : " + r.them + "    累计胜场 " + r.wins : r.endless ? "撑过 " + r.floor + " 波    最高 " + Math.max(r.best, r.floor) : "到达第 " + r.floor + " 层"), 640, 326, "400 20px " + SERIF, "#c8b89a", "center");
+      text(ctx, r.duel ? (r.win ? "决斗胜利" : "决斗落败") : r.rift ? (r.win ? "烬渊通关" : "烬渊失败") : r.deep ? "深根结束" : r.endless ? "竞技场结束" : r.win ? "挑战完成" : "倒在裂隙里", 640, 270, "600 44px " + SERIF, r.win || r.endless ? LIT : "#c86a5a", "center");
+      text(ctx, r.name + "    " + (r.duel ? "比分 " + r.me + " : " + r.them + "    累计胜场 " + r.wins : r.endless ? "撑过 " + r.floor + " 波" + (r.bosses ? "    击败 " + r.bosses + " 位首领" : "") + "    最高 " + Math.max(r.best, r.floor) : r.rift ? r.floor + " 层" + (r.rift.up ? "    钥匙升 " + r.rift.up + " 级" : "    钥匙未升级") + (r.rift.drops ? "    掉落 " + r.rift.drops + " 件" : "") : "到达第 " + r.floor + " 层"), 640, 326, "400 20px " + SERIF, "#c8b89a", "center");
       if (r.souls || r.wicks) text(ctx, "获得 " + [r.souls ? r.souls + " 龙魂" : "", r.wicks ? r.wicks + " 残芯" : ""].join("  ").trim(), 640, 368, "600 22px " + SERIF, "#e3b23c", "center");
       else if (r.capped) text(ctx, "今天的彩头已经领完了", 640, 368, "400 20px " + SERIF, SOFT, "center");
       if (r.anomaly) text(ctx, "今日首次，奖励翻倍", 640, 402, "400 18px " + SERIF, "#e3b23c", "center");

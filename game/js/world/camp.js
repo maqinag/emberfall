@@ -16,12 +16,20 @@
       return list;
     },
 
+    // 打开时停在脚下的火上
+    openTravel: function (g) {
+      g.mode = "travel";
+      g.cursor = Math.max(0, this.fires(g).map(function (f) { return f.room; }).indexOf(g.room.id));
+    },
+
     travelMenu: function (g) {
       var list = this.fires(g), inp = g.input;
-      g.menu(list.length + 1, "up", "down");
-      if (inp.pausePress || (inp.interactPress && g.cursor === list.length)) { g.mode = "rest"; g.cursor = 6; return; }
+      if (inp.pausePress || !list.length) { g.mode = "rest"; g.cursor = 6; return; }
+      g.menu(list.length, "up", "down");
+      g.menu(list.length, "left", "right");
       if (!inp.interactPress) return;
       var to = list[g.cursor];
+      if (!to) return;
       g.fire = { room: to.room, at: to.at };
       g.killed = {};
       g.enter(to.room, to.at);

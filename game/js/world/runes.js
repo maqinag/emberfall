@@ -45,6 +45,20 @@
       g.writeSave();
     },
 
+    // 符文台：3 颗同种换 1 颗别的，不会换回同一种
+    fuse: function (g, id, rnd) {
+      var p = g.player, need = W.TUNE.BUILD.runeforge.fuse;
+      if (!W.Build.level(p, "runeforge") || (p.runes[id] || 0) < need) { G.Sound.play("click"); return null; }
+      var others = this.ids().filter(function (k) { return k !== id; }), got = others[Math.floor((rnd || Math.random)() * others.length)];
+      p.runes[id] -= need;
+      this.give(p, got);
+      g.toast = "符文台换出 " + this.def(got).name;
+      g.toastT = 3;
+      G.Sound.play("level");
+      g.writeSave();
+      return got;
+    },
+
     onHit: function (g, e, dmg) {
       var p = g.player, list = this.sockets(p), elems = [];
       var oil = W.Herbs.active(p, "oil");

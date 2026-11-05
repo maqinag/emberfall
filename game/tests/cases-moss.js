@@ -125,4 +125,12 @@ window.__mossCases = function (k) {
   window.__jobCases(k);
   window.__loopCases(k);
   window.__wishCases(k);
+  window.__aimCases(k);
+  window.__perkCases(k);
+  window.__mapCases(k);
+  window.__arenaCases(k);
+  window.__comboCases(k);
+  window.__hordeCases(k);
+  window.__lootCases(k);
+  window.__riftCases(k);
 };

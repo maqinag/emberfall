@@ -61,6 +61,7 @@
 
     // 周目加成在进房时算，挑战和深根有自己的倍率
     dress: function (g, e) {
+      W.Tier.dress(g, e);
       var n = g.flags.ng || 0, N = W.TUNE.NG;
       if (!n || g.run) return;
       e.maxHp *= 1 + N.hp * n; e.hp = e.maxHp; e.poiseMax *= 1 + N.hp * n;

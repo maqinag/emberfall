@@ -19,8 +19,8 @@
     LIST: LIST,
 
     // 只有带 area 的房间才给，第一幕的精英保持教学用的样子
-    dress: function (g, e, count) {
-      if (!e.elite || !g.room.area || e.affix) return;
+    dress: function (g, e, count, force) {
+      if (!e.elite || (!g.room.area && !force) || e.affix) return;
       var keys = Object.keys(LIST), n = count || A().count, picked = [];
       while (picked.length < n) {
         var k = keys[U.randInt(0, keys.length - 1)];

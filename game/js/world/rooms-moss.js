@@ -36,7 +36,7 @@
     solids: [[0, 9, 2, 8], [34, 9, 2, 8], [2, 9, 6, 1], [28, 9, 6, 1], [29, 2, 1, 5], [33, 2, 1, 5]],
     plats: [[10, 18, 5], [22, 18, 5], [16, 15, 4], [10, 12, 4], [22, 12, 4]],
     seals: [{ x: 14, y: 21, w: 4, h: 3, needs: ROOT_KEYS }],
-    objects: [{ kind: "fire", id: "moss", x: 26, y: 21 }, { kind: "npc", who: "refugee", v: 1, x: 30, y: 21, talk: "rootkeeper" }],
+    objects: [{ kind: "build", x: 21, y: 21 }, { kind: "fire", id: "moss", x: 26, y: 21 }, { kind: "npc", who: "refugee", v: 1, x: 30, y: 21, talk: "rootkeeper" }],
     exits: [
       { side: "L", rows: [17, 21], to: "moss_hall", at: [44, 12] }, { side: "R", rows: [17, 21], to: "moss_bog", at: [3, 13] },
       { side: "L", rows: [5, 9], to: "moss_canopy", at: [56, 13] }, { side: "R", rows: [5, 9], to: "moss_hollow", at: [3, 33] },

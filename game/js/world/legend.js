@@ -3,7 +3,7 @@
   "use strict";
 
   var G = window.G, W = G.World;
-  var SLOTS_BY_I = ["head", "body", "charm"];
+  var SLOTS_BY_I = ["head", "body", "charm"]; // 传奇只在这三个部位
 
   function near(g, p, r) {
     return g.foes.filter(function (e) { return !e.dead && e.active !== false && Math.abs(e.x - p.x) < r && Math.abs(e.y - p.y) < 160; });
@@ -60,8 +60,8 @@
       return Object.keys(LIST).filter(function (id) { return LIST[id].hero === heroId; });
     },
 
-    make: function (id) {
-      var d = LIST[id], it = W.Gear.roll(4, d.slot || SLOTS_BY_I[0]);
+    make: function (id, ipow) {
+      var d = LIST[id], it = W.Gear.roll(4, d.slot || SLOTS_BY_I[0], null, ipow);
       it.name = d.name;
       it.legend = id;
       return it;
@@ -75,19 +75,20 @@
       if (e.key === "forestking" && !g.run && !g.flags.first_legend) {
         var mine = this.ids(g.player.id);
         g.flags.first_legend = true;
-        W.Gear.spawn(g, e.x, e.y - 30, this.make(mine[Math.floor(Math.random() * mine.length)]));
+        W.Gear.spawn(g, e.x, e.y - 30, this.make(mine[Math.floor(Math.random() * mine.length)], W.Loot.power(g)));
         return;
       }
       if (!g.run || g.run.def.kind !== "deep") return;
       var c = C(), r = g.run, chance = e.isBoss ? c.boss + c.perFloor * r.floor : e.elite && r.floor >= c.eliteFrom ? c.elite : 0;
-      if (Math.random() >= chance) return;
+      if (Math.random() >= chance * W.Tier.legendMul(g)) return;
       var ids = this.ids(g.player.id), fresh = ids.filter(function (id) { return !W.Roster.has("legends", id); }), pool = fresh.length ? fresh : ids;
-      W.Gear.spawn(g, e.x, e.y - 30, this.make(pool[Math.floor(Math.random() * pool.length)]));
+      W.Gear.spawn(g, e.x, e.y - 30, this.make(pool[Math.floor(Math.random() * pool.length)], W.Loot.power(g)));
     },
 
     fire: function (g, p, ev, c) {
       if (this.busy) return;
       this.busy = true; // 效果里可能再打中敌人，不能套娃
+      W.Sets.fire(g, p, ev, c);
       W.Gear.SLOTS.forEach(function (s) {
         var it = p.gear && p.gear[s], d = it && it.legend && LIST[it.legend];
         if (d && d.on === ev) d.fn(g, p, c || {});

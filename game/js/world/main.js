@@ -42,8 +42,8 @@
   p.writeSave = function () {
     var pl = this.player;
     this.save = {
-      hero: pl.id, fire: this.fire, souls: pl.souls, level: pl.level, up: pl.up, abilities: pl.abilities,
-      oil: pl.oil, wishN: pl.wishN, looks: pl.looks, petLook: pl.petLook, decor: pl.decor, herbs: pl.herbs, kit: pl.kit, kitSel: pl.kitSel, job: pl.job, gear: pl.gear, bag: pl.bag, dust: pl.dust, runes: pl.runes, socket: pl.socket, relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents, bonusPts: pl.bonusPts, pets: pl.pets, pet: pl.pet, wicks: pl.wicks, build: pl.build, skills: pl.skills,
+      hero: pl.id, para: pl.para, fire: this.fire, souls: pl.souls, level: pl.level, up: pl.up, abilities: pl.abilities,
+      oil: pl.oil, wishN: pl.wishN, looks: pl.looks, petLook: pl.petLook, decor: pl.decor, herbs: pl.herbs, kit: pl.kit, kitSel: pl.kitSel, job: pl.job, perks: pl.perks, gear: pl.gear, bag: pl.bag, dust: pl.dust, runes: pl.runes, socket: pl.socket, relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents, bonusPts: pl.bonusPts, pets: pl.pets, pet: pl.pet, wicks: pl.wicks, build: pl.build, skills: pl.skills,
       weapons: pl.weapons, wlevels: pl.wlevels, equipped: pl.weaponId,
       flags: this.flags, visited: this.visited, stain: this.stain || null, savedAt: Date.now()
     };
@@ -97,6 +97,7 @@
     }
     room.rects = room.rects.filter(function (r) { return !r.gate; });
     W.Mechs.prepare(this, room);
+    W.Horde.prepare(this, room);
     W.Moss.prepare(this, room);
     if (id === "throne" && !this.flags.ashlord_dead) {
       room.rects.push({ x: (room.w - 2) * T, y: 9 * T, w: 2 * T, h: 4 * T, gate: true });
@@ -233,7 +234,9 @@
           if (e.dead || s.hit.indexOf(e) >= 0) continue;
           if (P.overlap(e.x - e.w / 2, e.y - e.h, e.w, e.h, box)) {
             s.hit.push(e);
+            this.hitMode = s.lift ? "lift" : null;
             this.hitFoe(e, s.dmg, s.vx > 0 ? 1 : -1, !!s.heavy, !s.split); // 分裂出来的箭不再分裂
+            this.hitMode = null;
             W.Status.shot(this, e, s);
             if (s.chill) this.chillFoe(e, s.chill, s.root);
             if (!s.pierce) gone = true;
@@ -356,9 +359,6 @@
       case "weapons":
         W.Arms.menu(this);
         break;
-      case "travel":
-        W.Camp.travelMenu(this);
-        break;
       case "shop":
         W.Camp.shopMenu(this);
         break;
@@ -368,9 +368,6 @@
         if (inp.interactPress) {
           if (this.cursor === owned.length) { this.mode = "rest"; this.cursor = 5; } else this.toggleRelic(owned[this.cursor]);
         }
-        break;
-      case "map":
-        if (inp.mapPress || inp.pausePress) this.mode = "play";
         break;
       case "pause":
         this.menu(5, "up", "down");
@@ -472,8 +469,10 @@
     W.Moss.draw(ctx, this, t);
     W.Moves.draw(ctx, this, t);
     W.Gear.draw(ctx, this, t);
+    W.Aim.draw(ctx, this, t);
     this.foes.forEach(function (e) { G.Art.drawMonster(ctx, e, t); W.Props.foeMarks(ctx, e, g, t); });
     var pl = this.player;
+    W.VanguardFx.aura(ctx, pl, t);
     if (pl.iframe <= 0 || pl.rollT > 0 || pl.execT > 0 || Math.floor(t * 18) % 2 === 0) G.Art.drawHero(ctx, pl, t);
     W.Props.charge(ctx, pl, t);
     W.Pets.draw(ctx, pl, t);
@@ -513,8 +512,7 @@
     else if (this.mode === "relics") HUD.relics(ctx, this);
     else if (this.mode === "talents") HUD.talents(ctx, this);
     else if (this.mode === "weapons") HUD.weapons(ctx, this);
-    else if (this.mode === "travel" || this.mode === "shop") HUD[this.mode](ctx, this);
-    else if (this.mode === "map") HUD.map(ctx, this);
+    else if (this.mode === "shop") HUD.shop(ctx, this);
     else if (this.mode === "pause") HUD.pause(ctx, this);
     else if (this.mode === "settings" || this.mode === "keys") HUD[this.mode](ctx, this);
     else if (this.mode === "dead") HUD.dead(ctx, this);

@@ -62,8 +62,11 @@
 
   p.hitFoe = function (e, dmg, dir, heavy, ranged) {
     if (e.chillT > 0 || e.freeze > 0) dmg *= this.player.tal("hunter");
+    dmg = W.Loot.crit(this, dmg, e);
     if (this.player.tal("streak")) this.player.streakN = (this.player.streakN || 0) + 1;
     e.damage(dmg, dir, this, heavy, ranged);
+    W.Moveset.onHit(this, e, dir);
+    W.Loot.leech(this, dmg);
     W.Runes.onHit(this, e, dmg);
     W.Legend.fire(this, this.player, "hit", { e: e, dmg: dmg, heavy: heavy, ranged: ranged });
     this.kick = (dir || 0) * (heavy ? 10 : 5);
@@ -71,7 +74,7 @@
       G.Sound.tone(heavy ? 74 : 96, 0.12, "sine", 0.55, 42);
       G.Sound.noise(0.05, "lowpass", 1400, 0.3);
     }
-    this.player.ember = Math.min(100, this.player.ember + W.TUNE.PLAYER.emberPerHit * this.player.relicMul("ember") * this.player.tal("ember") * (this.player.wdef.ember || 1));
+    this.player.ember = Math.min(100, this.player.ember + W.TUNE.PLAYER.emberPerHit * W.Horde.emberMul(this) * this.player.relicMul("ember") * this.player.tal("ember") * (this.player.wdef.ember || 1));
     W.Feel.spark(this, e.x - (dir || 0) * e.w * 0.3, e.y - e.h * 0.55, dir || 1);
     this.burst(e.x, e.y - e.h / 2, "#ffcf8a", 8);
     this.shake(heavy ? 6 : 3);
@@ -151,6 +154,12 @@
     if (this.coop) W.Net.send({ t: "kill", key: e.key, elite: !!e.elite, souls: e.t.souls });
     this.player.souls += Math.round(e.t.souls * this.player.relicMul("souls"));
     W.Gear.onKill(this, e);
+    W.Horde.onKill(this, e);
+    W.Loot.killHeal(this);
+    W.Para.gain(this, e);
+    W.Rift.onKill(this, e);
+    if (e.isBoss && Math.random() < W.TUNE.RIFT.keyChance && this.flags.act2_done) W.Rift.addKey(this, 1);
+    if (e.isBoss) W.Tier.onBoss(this);
     W.Roster.note("foes", e.key);
     W.Legend.fire(this, this.player, "kill", { e: e });
     var kh = this.player.tal("killHeal");

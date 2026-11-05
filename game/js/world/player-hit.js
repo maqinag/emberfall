@@ -32,6 +32,7 @@
       g.shake(4);
       G.Sound.play("hit");
     } else {
+      W.Moveset.broke(this);
       this.stun = 0.28; this.vx = dir * 300; this.vy = -240; this.chargeT = 0;
       this.atkAnim = 0; this.drink = 0;
       this.hitFlash = 0.5;

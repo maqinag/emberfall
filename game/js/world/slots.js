@@ -85,6 +85,14 @@
       return true;
     },
 
+    rift: function (hero, n) {
+      var d = load();
+      d.rift = d.rift || {};
+      if (n <= (d.rift[hero] || 0)) return;
+      d.rift[hero] = n;
+      write(ACCOUNT, d);
+    },
+
     deep: function (hero, n) {
       var d = load();
       if (n <= (d.deep[hero] || 0)) return;

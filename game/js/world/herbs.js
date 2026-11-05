@@ -61,6 +61,18 @@
       return true;
     },
 
+    // 药圃：休息是免费的，所以一天只给一次
+    garden: function (g) {
+      var p = g.player, lv = W.Build.level(p, "garden"), day = W.Rotate.day();
+      if (!lv || g.flags.garden_day === day) return 0;
+      g.flags.garden_day = day;
+      var keys = Object.keys(C().list), n = lv * W.TUNE.BUILD.garden.herbs;
+      for (var i = 0; i < n; i++) { var k = keys[i % keys.length]; p.herbs[k] = (p.herbs[k] || 0) + 1; }
+      g.toast = "药圃收了 " + n + " 份草药";
+      g.toastT = 3;
+      return n;
+    },
+
     canBrew: function (p, id) {
       var d = C().potions[id];
       if ((p.kit[id] || 0) >= C().carry) return false;

@@ -28,6 +28,7 @@
         if (o.needs && !this.flags[o.needs]) continue;
         if (o.kind === "altar" && pl.abilities[o.grants]) continue;
         if (o.kind === "rope" && this.coop) continue; // 苔庭还不进联机
+        if (o.kind === "emberdoor" && !this.flags.portal) continue;
         if (o.kind === "nameroot" && this.flags["name_" + o.id]) continue;
         if (o.kind === "herb" && W.Herbs.cut(this, o)) continue;
         if (o.kind === "chest" && this.flags["chest_" + o.id]) continue;
@@ -40,12 +41,13 @@
 
   p.promptFor = function (o) {
     if (!o) return "";
-    return o.kind === "rope" ? o.label : o.kind === "wishlamp" ? "祈火" : o.kind === "herb" ? "采集" : o.kind === "nameroot" ? "把手放在根上" : o.kind === "fire" ? "点火歇脚" : o.kind === "stele" ? "读碑文" : o.kind === "altar" ? "拾取" : o.kind === "chest" ? "打开" : o.kind === "lever" ? "拉动" : o.kind === "shop" ? "交易" : o.kind === "board" ? "查看委托" : o.kind === "portal" ? "走进裂隙" : o.kind === "netstone" ? "触摸同火石" : o.kind === "nest" ? "看看灯灵" : o.kind === "build" ? "修缮营地" : "交谈";
+    return o.kind === "emberdoor" ? "穿过烬门" : o.kind === "rope" ? o.label : o.kind === "wishlamp" ? "祈火" : o.kind === "herb" ? "采集" : o.kind === "nameroot" ? "把手放在根上" : o.kind === "fire" ? "点火歇脚" : o.kind === "stele" ? "读碑文" : o.kind === "altar" ? "拾取" : o.kind === "chest" ? "打开" : o.kind === "lever" ? "拉动" : o.kind === "shop" ? "交易" : o.kind === "board" ? "查看委托" : o.kind === "portal" ? "走进裂隙" : o.kind === "netstone" ? "触摸同火石" : o.kind === "nest" ? "看看灯灵" : o.kind === "build" ? "修缮营地" : "交谈";
   };
 
   p.interact = function (o) {
     if (o.kind === "fire") { this.rest(o); return; }
     if (o.kind === "rope") { this.go({ to: o.to, at: o.at }); return; }
+    if (o.kind === "emberdoor") { W.Portal.back(this); return; }
     if (o.kind === "nameroot") { W.Names.open(this, o.id); return; }
     if (o.kind === "wishlamp") { this.mode = "wish"; this.cursor = 0; this.wishOut = null; return; }
     if (o.kind === "herb") { W.Herbs.pick(this, o); return; }
@@ -140,6 +142,7 @@
     this.fire = { room: this.room.id, at: [o.x, o.y] };
     this.flags["fire_" + o.id] = true;
     this.killed = {};
+    W.Herbs.garden(this);
     W.Cloud.flush();
     this.mode = "rest"; this.cursor = 0;
     G.Sound.play("heal");
@@ -167,14 +170,16 @@
       },
       { label: "武器", val: function () { return pl.wdef.name; }, act: function () { self.mode = "weapons"; self.cursor = 0; } },
       { label: "遗物", val: function () { return pl.worn.length + " / " + W.TUNE.RELIC_SLOTS; }, act: function () { self.mode = "relics"; self.cursor = 0; } },
-      { label: "传送", val: function () { return W.Camp.fires(self).length + " 处篝火"; }, act: function () { self.mode = "travel"; self.cursor = 0; } },
-      { label: "技能", val: function () { return pl.skills.filter(Boolean).length + " / 2"; }, act: function () { self.mode = "skills"; self.cursor = 0; } },
+      { label: "传送", val: function () { return W.Camp.fires(self).length + " 处篝火"; }, act: function () { W.Camp.openTravel(self); } },
+      { label: "技能", val: function () { return pl.skills.filter(Boolean).length + " / 4"; }, act: function () { self.mode = "skills"; self.cursor = 0; } },
       { label: "起身", act: function () { self.enter(self.room.id, self.fire.at); self.mode = "play"; self.writeSave(); } }
     ];
     if (this.flags.elements) {
       this.restItems.splice(8, 0, { label: "装备", val: function () { return pl.bag.length + " 件在包里"; }, act: function () { self.mode = "gear"; self.gearTab = false; self.cursor = 0; } });
       this.restItems.splice(9, 0, { label: "炼药", val: function () { return pl.kitSel ? W.TUNE.HERBS.potions[pl.kitSel].name : "未设快捷药"; }, act: function () { self.mode = "alchemy"; self.cursor = 0; } });
     }
+    if (W.Para.open(this)) this.restItems.splice(this.restItems.length - 1, 0, { label: "余火", val: function () { return pl.para.lv + " 级  " + W.Para.free(pl) + " 点"; }, act: function () { self.mode = "paragon"; self.cursor = 0; } });
+    if (this.flags.act2_done) this.restItems.splice(this.restItems.length - 1, 0, { label: "焚度", val: function () { return W.Tier.now(self) + " / " + W.Tier.max(self); }, act: function () { self.mode = "tier"; } });
     if (W.Classes.open(this)) {
       this.restItems.splice(10, 0, { label: "进阶", val: function () { var j = W.Classes.def(pl); return j ? j.name : "可以选择"; }, act: function () { self.mode = "jobs"; self.cursor = 0; } });
     }

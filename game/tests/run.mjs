@@ -36,7 +36,7 @@ try {
     if (r.result?.result?.value === "object") break;
     await sleep(100);
   }
-  for (const f of ["cases-moss.js", "cases-moss2.js", "cases-moss3.js", "cases-reach.js", "cases-gear.js", "cases-jobs.js", "cases-loop.js", "cases-wish.js"]) await send("Runtime.evaluate", { expression: readFileSync(join(here, f), "utf8") });
+  for (const f of ["cases-moss.js", "cases-moss2.js", "cases-moss3.js", "cases-reach.js", "cases-gear.js", "cases-jobs.js", "cases-loop.js", "cases-wish.js", "cases-aim.js", "cases-perk.js", "cases-map.js", "cases-arena.js", "cases-combo.js", "cases-horde.js", "cases-loot.js", "cases-rift.js"]) await send("Runtime.evaluate", { expression: readFileSync(join(here, f), "utf8") });
   const res = await send("Runtime.evaluate", { expression: readFileSync(join(here, "cases.js"), "utf8"), returnByValue: true });
   const ex = res.result?.exceptionDetails;
   if (ex) throw new Error(ex.exception?.description || ex.text);

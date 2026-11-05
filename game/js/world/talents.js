@@ -106,7 +106,7 @@
       return null;
     },
 
-    points: function (p) { return p.level - 1 + p.bonusPts - p.talents.length; },
+    points: function (p) { return p.level - 1 + p.bonusPts - p.talents.length - (p.perks ? p.perks.length : 0); },
 
     // 能学：有点数、没学过、上一层已学、同层没选另一项
     can: function (p, id) {
@@ -124,9 +124,10 @@
     },
 
     reset: function (p) {
-      if (!p.talents.length || p.souls < this.RESET_COST) return false;
+      if ((!p.talents.length && !p.perks.length) || p.souls < this.RESET_COST) return false;
       p.souls -= this.RESET_COST;
       p.talents = [];
+      p.perks = [];
       p.recalcKeepRatio();
       return true;
     },

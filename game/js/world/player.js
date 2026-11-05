@@ -33,7 +33,9 @@
     W.Gear.load(this, save);
     W.Herbs.load(this, save);
     W.Wish.load(this, save);
+    W.Para.load(this, save);
     this.job = (save && save.job) || null;
+    this.perks = (save && save.perks) || [];
     this.relics = (save && save.relics) || [];
     this.worn = (save && save.worn) || [];
     this.shards = (save && save.shards) || 0;
@@ -91,6 +93,7 @@
     if (this.cryT > 0) v *= W.TUNE.SKILL_RULES.cry;
     if (this.markT > 0) v *= W.TUNE.SKILL_RULES.mark;
     if (this.streakOn) v *= 1.4;
+    if (this.focusT > 0) v *= W.TUNE.COMBO.perfect.mul;
     return v * W.Classes.power(this);
   };
 
@@ -104,7 +107,7 @@
     for (var i = 0; i < (this.worn || []).length; i++) m *= W.TUNE.RELICS[this.worn[i]][key] || 1;
     // 挑战里的祝福和遗物同一套字段
     for (var k = 0; k < (this.boons || []).length; k++) m *= this.boons[k][key] || 1;
-    return m * W.Gear.mul(this, key) * W.Runes.mul(this, key);
+    return m * W.Gear.mul(this, key) * W.Runes.mul(this, key) * W.Para.mul(this, key);
   };
 
   Player.prototype.place = function (x, y) {
@@ -221,7 +224,8 @@
     }
 
     // 输入缓冲：动作还没结束时按的键先记着，能出手的第一帧就出
-    this.atkBuf = inp.attackPress ? N.attackBuffer : Math.max(0, (this.atkBuf || 0) - dt);
+    W.Moveset.tick(this, g, dt);
+    this.atkBuf = inp.attackPress || (inp.attack && W.Horde.autoAttack(g, this)) ? N.attackBuffer : Math.max(0, (this.atkBuf || 0) - dt);
     this.dodgeBuf = inp.dodgePress ? N.dodgeBuffer : Math.max(0, (this.dodgeBuf || 0) - dt);
     var chain = !attacking || 1 - this.atkAnim / this.atkAnimMax >= (this.wdef.chain || N.chainAt);
 
@@ -235,6 +239,7 @@
         this.flip = this.rollDirX;
         this.iframe = Math.max(this.iframe, N.dodgeIframe + this.tal("iframe"));
         W.Legend.fire(g, this, "roll");
+        W.Moveset.onRoll(g, this);
         this.atkAnim = 0; this.guardT = 0;
         G.Sound.play("wind");
       } else if (this.atkBuf > 0 && chain && g.executable(this)) {
@@ -245,10 +250,8 @@
         this.startAttack(g, inp);
       } else if (inp.specialPress) {
         this.special(g);
-      } else if (inp.skillPress && W.Skills.ready(this, 0)) {
-        W.Skills.cast(this, g, 0);
-      } else if (inp.skill2Press && W.Skills.ready(this, 1)) {
-        W.Skills.cast(this, g, 1);
+      } else if (W.Skills.pressed(this, inp) >= 0) {
+        W.Skills.cast(this, g, W.Skills.pressed(this, inp));
       } else if (inp.ultPress && W.Classes.ready(this, g)) {
         W.Classes.cast(this, g);
       } else if (inp.itemPress) {
@@ -331,7 +334,7 @@
     this.combo = this.comboT > 0 ? (this.combo + 1) % 3 : 0;
     this.comboT = 0.62;
     this.swingSide = this.combo % 2;
-    this.atkAnim = this.atkAnimMax = w.time + (!w.ranged && this.combo === 2 ? 0.06 : 0);
+    this.atkAnim = this.atkAnimMax = (w.time + (!w.ranged && this.combo === 2 ? 0.06 : 0)) / W.Loot.m(g, this, "speed");
     this.atkHit = false;
     this.pogo = !w.ranged && !this.onGround && inp.down;
     if (charged) {
@@ -342,7 +345,9 @@
     }
     var d = inp.right ? 1 : inp.left ? -1 : 0;
     if (d) this.flip = d;
+    else if (w.ranged) W.Aim.turn(g, this);
     this.lockT = 0.2;
+    W.Moveset.begin(this, g, inp, charged);
     G.Sound.play(w.ranged ? (w.ranged === "arrow" ? "arrow" : w.ranged === "ice" ? "ice" : "fire") : w.heavy || this.combo === 2 ? "heavy" : "melee");
   };
 
@@ -358,6 +363,7 @@
         this.vy = -520;
         this.iframe = Math.max(this.iframe, 0.18);
         this.airJumps = this.maxAir();
+        this.slamArmed = false;
       }
       return;
     }
@@ -365,24 +371,28 @@
     this.atkHit = true;
     var dir = this.flip;
     if (w.ranged) {
-      var pw = this.power() * w.atk * (this.charged ? C.chargeMul * this.tal("chargeDmg") : 1);
-      this.markT = 0;
+      var pw = this.power() * w.atk * (this.charged ? C.chargeMul * this.tal("chargeDmg") : 1) * W.Moveset.mul(this);
+      this.markT = this.focusT = 0;
       if (w.ranged !== "arrow" && this.ember > 60) pw *= this.tal("overload");
       if (w.ranged === "arrow") {
         this.shotN = (this.shotN || 0) + 1;
-        if (this.tal("volley") && this.shotN % 3 === 0) g.shoot({ x: this.x + dir * 30, y: this.y - 42, vx: dir * 900, vy: 0, r: 7, dmg: pw, owner: "hero", kind: "arrow", life: 1 });
-        g.shoot({ x: this.x + dir * 30, y: this.y - 26, vx: dir * 900, vy: 0, r: this.charged ? 11 : 7, dmg: pw, owner: "hero", kind: "arrow", life: 1, pierce: this.charged || this.tal("pierce") > 0, heavy: this.charged });
+        var av = W.Aim.velocity(g, this, dir, 900, this.x + dir * 30, this.y - 26);
+        if (this.tal("volley") && this.shotN % 3 === 0) g.shoot({ x: this.x + dir * 30, y: this.y - 42, vx: av.vx, vy: av.vy, r: 7, dmg: pw, owner: "hero", kind: "arrow", life: 1 });
+        g.shoot({ x: this.x + dir * 30, y: this.y - 26, vx: av.vx, vy: av.vy, r: this.charged ? 11 : 7, dmg: pw, owner: "hero", kind: "arrow", life: 1, pierce: this.charged || this.tal("pierce") > 0, heavy: this.charged });
       } else {
+        var ov = W.Aim.velocity(g, this, dir, w.ranged === "ice" ? 680 : 560, this.x + dir * 34, this.y - 26);
         g.shoot({
-          x: this.x + dir * 34, y: this.y - 26, vx: dir * (w.ranged === "ice" ? 680 : 560), vy: 0, r: 12, dmg: pw, owner: "hero", kind: w.ranged, life: 1.1,
+          x: this.x + dir * 34, y: this.y - 26, vx: ov.vx, vy: ov.vy, r: 12, dmg: pw, owner: "hero", kind: w.ranged, life: 1.1,
           blast: this.tal("orbBlast") || (this.charged ? 90 : 0), blastMul: 0.5, chill: w.chill || this.tal("orbChill"), heavy: this.charged
         });
       }
+      W.Moveset.third(this, g, dir, pw);
       return;
     }
     var mul = w.atk * (this.combo === 2 ? w.combo + this.tal("finisher") : 1);
     var reach = w.reach;
     if (this.charged) { mul = w.atk * C.chargeMul * this.tal("chargeDmg"); reach *= C.chargeReach; }
+    mul *= W.Moveset.mul(this);
     if (!this.onGround) this.vx += dir * 60;
     else this.vx = dir * (w.step || 200);
     var look = { style: w.style, hero: this.id, reach: Math.max(20, reach - 26) };
@@ -390,9 +400,9 @@
     else W.Feel.slash(g, this.x + dir * 26, this.y - 40, dir, w.heavy || this.charged ? 2 : this.combo, look);
     var tall = w.tall, top = this.y - 44 - tall / 2;
     if (tall >= 76) top = this.y - tall;
-    g.hitArea(dir > 0 ? this.x - 8 : this.x - reach, top, reach + 8, tall, this.power() * mul, dir, !!w.heavy || this.charged || this.combo === 2 || this.riposteT > 0);
+    W.Moveset.strike(this, g, dir, dir > 0 ? this.x - 8 : this.x - reach, top, reach + 8, tall, this.power() * mul, !!w.heavy || this.charged || this.combo === 2 || this.riposteT > 0);
     this.riposteT = 0;
-    this.markT = 0;
+    this.markT = this.focusT = 0;
   };
 
   Player.prototype.special = function (g) {
@@ -402,7 +412,8 @@
       this.vy = this.onGround ? -180 : this.vy;
       this.iframe = Math.max(this.iframe, 0.2);
       if (this.wdef.ranged) {
-        g.shoot({ x: this.x, y: this.y - 26, vx: this.flip * 900, vy: 0, r: 7, dmg: this.atk * 0.8, owner: "hero", kind: "arrow", life: 1 });
+        var qv = W.Aim.velocity(g, this, this.flip, 900, this.x, this.y - 26);
+        g.shoot({ x: this.x, y: this.y - 26, vx: qv.vx, vy: qv.vy, r: 7, dmg: this.atk * 0.8, owner: "hero", kind: "arrow", life: 1 });
         G.Sound.play("arrow");
       }
     } else if (this.id === "mage" && this.stam > 0) {

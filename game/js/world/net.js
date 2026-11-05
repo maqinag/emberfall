@@ -234,7 +234,9 @@
       },
       hit: function (g, m) {
         var e = this.foe(g, m.id);
-        if (e) e.damage(m.dmg, m.dir, g, m.heavy);
+        if (!e) return;
+        e.damage(m.dmg, m.dir, g, m.heavy);
+        W.Moveset.react(g, e, m.dir, m.mode);
       },
       exec: function (g, m) {
         var e = this.foe(g, m.id);
@@ -303,7 +305,7 @@
       e.hp = Math.max(1, e.hp - dmg);
       e.hpHold = 0.3;
       g.number(e.x, e.y - e.h - 12, Math.round(dmg), "#ffe08a");
-      this.send({ t: "hit", id: e.netId, dmg: dmg, dir: dir, heavy: !!heavy });
+      this.send({ t: "hit", id: e.netId, dmg: dmg, dir: dir, heavy: !!heavy, mode: g.hitMode || null });
     },
 
     snapshot: function (g) {

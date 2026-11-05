@@ -68,8 +68,8 @@
         ctx.fillStyle = dg;
         ctx.fillRect(0, 0, 1280, 720);
       }
-      bar(ctx, 34, 30, 200 + p.maxHp * 0.6, 14, p.hp, p.maxHp, "#c5333a", p.hpGhost);
-      bar(ctx, 34, 50, 140 + p.maxStam * 0.8, 7, p.stam, p.maxStam, "#4fa86a");
+      bar(ctx, 34, 30, Math.min(560, 200 + p.maxHp * 0.6), 14, p.hp, p.maxHp, "#c5333a", p.hpGhost);
+      bar(ctx, 34, 50, Math.min(560, 140 + p.maxStam * 0.8), 7, p.stam, p.maxStam, "#4fa86a");
       bar(ctx, 34, 63, 180, 5, p.ember, 100, "#ff9a3a");
       for (var i = 0; i < p.flaskMax; i++) {
         ctx.fillStyle = i < p.flasks ? "#ffb04a" : "#3a2c26";
@@ -81,6 +81,8 @@
       text(ctx, p.wdef.name + (lv ? " +" + lv : "") + (p.weapons.length > 1 ? "   " + key("swap") : ""), 116, 92, "600 15px " + SERIF, "#c8b89a");
       text(ctx, "龙魂 " + p.souls, 1246, 44, "600 20px " + SERIF, "#e8d6a8", "right");
       W.Skills.hud(ctx, p);
+      W.Moveset.hud(ctx, p);
+      W.Rift.hud(ctx, g);
       var b = g.boss;
       if (b && !b.dead && b.active) {
         b.hpGhost = b.hpGhost === undefined ? b.hp : b.hpGhost - (b.hpGhost - b.hp) * 0.05;
@@ -189,21 +191,6 @@
       text(ctx, nav("up", "down") + "    Esc 起身", 640, 604, "400 14px " + SANS, "#6e6450", "center");
     },
 
-    travel: function (ctx, g) {
-      var list = W.Camp.fires(g);
-      fade(ctx, 0.6);
-      panel(ctx, 400, 170, 480, 380);
-      text(ctx, "循火而行", 640, 222, "600 30px " + SERIF, "#efe2c4", "center");
-      text(ctx, "走过的火，彼此记得", 640, 256, "400 16px " + SANS, "#a89878", "center");
-      list.forEach(function (f, i) {
-        var y = 306 + i * 42, on = i === g.cursor, here = f.room === g.room.id;
-        text(ctx, (on ? "›  " : "") + f.name, 470, y, "600 22px " + SERIF, on ? "#ffd98a" : "#b8a888");
-        if (here) text(ctx, "这里", 810, y, "400 16px " + SANS, "#a89878", "right");
-      });
-      var back = g.cursor === list.length;
-      text(ctx, (back ? "›  " : "") + "返回", 640, 520, "600 20px " + SERIF, back ? "#ffd98a" : "#9a8c74", "center");
-    },
-
     shop: function (ctx, g) {
       var list = W.Camp.stock(g), souls = g.player.souls;
       fade(ctx, 0.6);
@@ -253,28 +240,6 @@
       text(ctx, (back ? "›  " : "") + "返回", 640, 544, "600 20px " + SERIF, back ? "#ffd98a" : "#9a8c74", "center");
     },
 
-    map: function (ctx, g) {
-      fade(ctx, 0.78);
-      var area = g.room.area || "";
-      text(ctx, W.AREAS[area], 640, 90, "600 32px " + SERIF, "#efe2c4", "center");
-      var s = 36, ox = 110, oy = 170;
-      for (var id in W.ROOMS) {
-        if (!g.visited[id] || !W.ROOMS[id].map || (W.ROOMS[id].area || "") !== area) continue;
-        var r = W.ROOMS[id], m = r.map;
-        ctx.fillStyle = id === g.room.id ? "#8a5a2a" : "#3a3440";
-        ctx.fillRect(ox + m[0] * s + 2, oy + m[1] * s + 2, m[2] * s - 4, m[3] * s - 4);
-        ctx.strokeStyle = "#8a7c64";
-        ctx.strokeRect(ox + m[0] * s + 2, oy + m[1] * s + 2, m[2] * s - 4, m[3] * s - 4);
-        if (r.objects.some(function (o) { return o.kind === "fire"; })) {
-          ctx.fillStyle = "#ffb04a";
-          ctx.beginPath();
-          ctx.arc(ox + (m[0] + m[2] / 2) * s, oy + (m[1] + m[3] / 2) * s, 5, 0, 7);
-          ctx.fill();
-        }
-      }
-      text(ctx, "当前  " + g.room.name, 640, 640, "400 18px " + SERIF, "#c8b89a", "center");
-    },
-
     pause: function (ctx, g) {
       fade(ctx, 0.6);
       text(ctx, "暂停", 640, 170, "600 40px " + SERIF, "#efe2c4", "center");
@@ -285,7 +250,8 @@
       [
         key("left") + " " + key("right") + " 移动    " + key("jump") + " 跳跃（空中再按二段跳）    " + key("dodge") + " 闪避",
         key("attack") + " 攻击（按住蓄力）    空中按住 " + key("down") + " 下劈    " + key("special") + " 格挡 / 专属动作",
-        key("skill") + " " + key("skill2") + " 技能    " + key("ult") + " 终极    " + key("flask") + " 喝药    " + key("item") + " 快捷药    " + key("swap") + " 换武器    " + key("interact") + " 交互    " + key("map") + " 地图"
+        key("up") + " + " + key("attack") + " 挑空    闪避后 " + key("attack") + " 突进    空中连按 " + key("attack") + " 三段    贴身闪过敌招是完美闪避",
+        [key("skill"), key("skill2"), key("skill3"), key("skill4")].join(" ") + " 技能    " + key("portal") + " 烬门    " + key("ult") + " 终极    " + key("flask") + " 喝药    " + key("item") + " 快捷药    " + key("swap") + " 换武器    " + key("interact") + " 交互    " + key("map") + " 地图"
       ].forEach(function (s, i) {
         text(ctx, s, 640, 438 + i * 28, "400 16px " + SANS, "#a89878", "center");
       });
@@ -308,12 +274,13 @@
     keys: function (ctx, g) {
       var A = W.Settings.ACTIONS;
       fade(ctx, 0.78);
-      panel(ctx, 340, 40, 600, 640);
-      text(ctx, "按键设置", 640, 84, "600 28px " + SERIF, "#efe2c4", "center");
+      panel(ctx, 220, 60, 840, 600);
+      text(ctx, "按键设置", 640, 110, "600 28px " + SERIF, "#efe2c4", "center");
       A.forEach(function (a, i) {
-        var y = 122 + i * 30, on = i === g.cursor, wait = on && g.listening;
-        text(ctx, (on ? "›  " : "") + a[1], 400, y, "600 19px " + SERIF, on ? "#ffd98a" : "#b8a888");
-        text(ctx, wait ? "按下新按键…" : key(a[0]), 880, y, "400 18px " + SANS, wait ? "#ffb04a" : on ? "#e8d6a8" : "#8a7c64", "right");
+        // 两列，动作再多也不压到下面的说明
+        var col = i < 10 ? 0 : 1, y = 160 + (i % 10) * 38, on = i === g.cursor, wait = on && g.listening, x = 270 + col * 390;
+        text(ctx, (on ? "›  " : "") + a[1], x, y, "600 19px " + SERIF, on ? "#ffd98a" : "#b8a888");
+        text(ctx, wait ? "按下新按键…" : key(a[0]), x + 340, y, "400 18px " + SANS, wait ? "#ffb04a" : on ? "#e8d6a8" : "#8a7c64", "right");
       });
       var back = g.cursor === A.length;
       text(ctx, (back ? "›  " : "") + "返回", 640, 618, "600 19px " + SERIF, back ? "#ffd98a" : "#9a8c74", "center");

@@ -77,8 +77,20 @@
     }
   };
 
+  // 根下之火的修缮，只在苔庭的修缮台出现
+  Object.assign(TUNE.BUILD, {
+    garden: { name: "药圃", desc: "每天第一次休息，每级得 3 份草药", root: true, herbs: 3, tiers: [{ wicks: 2, souls: 1500 }, { wicks: 4, souls: 4000 }] },
+    runeforge: { name: "符文台", desc: "3 颗同种符文换 1 颗别的", root: true, fuse: 3, tiers: [{ wicks: 3, souls: 2500 }] }
+  });
+
   TUNE.JOBS = {
     reset: 2000,
+    // 专精：每项 1 天赋点，和天赋共用点数
+    perks: [
+      { id: "cost", name: "淬炼", desc: "终极消耗 -20 余烬", cut: 20 },
+      { id: "power", name: "极致", desc: "终极威力和时长 +30%", mul: 1.3 },
+      { id: "master", name: "精通", desc: "被动效果增强一半", boost: 1.5 }
+    ],
     riposte: 1.3, heavy: 1.25, afterRoll: 1.4, afterRollTime: 1.5, ranged: 1.15, burnRate: 1.5, frostTime: 1.5, bulwarkTaken: 0.4,
     hero: {
       vanguard: [

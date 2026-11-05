@@ -1,9 +1,9 @@
-/* 装备：头、身、饰三个部位，随机属性。属性都是倍率，汇入 relicMul，决斗按统一数值算所以不受影响 */
+/* 装备：七个部位，随机属性。属性都是倍率，汇入 relicMul，决斗按统一数值算所以不受影响 */
 (function () {
   "use strict";
 
   var G = window.G, W = G.World, T = W.T, U = G.U;
-  var SLOTS = ["head", "body", "charm"];
+  var SLOTS = ["head", "body", "hands", "legs", "ring", "sigil", "charm"];
   var GRAVITY = 1400, PICK_R = 70, RISE = -420;
   var uid = 0;
 
@@ -11,17 +11,17 @@
 
   function pick(list, rnd) { return list[Math.floor(rnd() * list.length)]; }
 
-  function statValue(key, rarity, rnd) {
-    var s = C().stats[key], k = C().rarity[rarity].pow, v = (s.min + (s.max - s.min) * rnd()) * k;
-    // 减伤写成小于 1 的倍率，其余大于 1
-    return Math.round((s.less ? 1 - v : 1 + v) * 1000) / 1000;
+  function statValue(key, rarity, rnd, ipow) {
+    var s = C().stats[key], k = C().rarity[rarity].pow * W.Loot.scale(ipow), v = (s.min + (s.max - s.min) * rnd()) * k;
+    // 减伤写成小于 1 的倍率，其余大于 1。减伤不能减到没有
+    return Math.round((s.less ? Math.max(W.TUNE.LOOT.lessFloor, 1 - v) : 1 + v) * 1000) / 1000;
   }
 
-  function rollStats(rarity, rnd) {
+  function rollStats(rarity, rnd, ipow) {
     var keys = Object.keys(C().stats), stats = {}, n = C().rarity[rarity].lines;
     for (var i = 0; i < n && keys.length; i++) {
       var k = keys.splice(Math.floor(rnd() * keys.length), 1)[0];
-      stats[k] = statValue(k, rarity, rnd);
+      stats[k] = statValue(k, rarity, rnd, ipow);
     }
     return stats;
   }
@@ -30,6 +30,7 @@
 
   var S = W.Gear = {
     SLOTS: SLOTS,
+    statValue: statValue,
 
     // 旧存档没有这些字段
     load: function (p, save) {
@@ -41,10 +42,10 @@
       p.socket = s.socket || {};
     },
 
-    roll: function (rarity, slot, rnd) {
+    roll: function (rarity, slot, rnd, ipow) {
       rnd = rnd || Math.random;
       var at = slot || pick(SLOTS, rnd), c = C();
-      return { id: Date.now().toString(36) + (++uid), slot: at, rarity: rarity, name: c.rarity[rarity].name + c.names[at], stats: rollStats(rarity, rnd) };
+      return { id: Date.now().toString(36) + (++uid), slot: at, rarity: rarity, name: c.rarity[rarity].name + c.names[at], ipow: ipow || 1, stats: rollStats(rarity, rnd, ipow) };
     },
 
     mul: function (p, key) {
@@ -53,7 +54,7 @@
         var it = p.gear && p.gear[s];
         if (it && it.stats[key]) m *= it.stats[key];
       });
-      return m;
+      return m * W.Sets.mul(p, key);
     },
 
     lines: function (it) {
@@ -75,13 +76,14 @@
 
     onKill: function (g, e) {
       if (!g.flags.elements) return;
-      var src = { boss: e.isBoss, elite: e.elite }, n = e.isBoss ? C().drop.bossCount : 1;
+      var src = { boss: e.isBoss, elite: e.elite }, n = e.isBoss ? C().drop.bossCount + W.Tier.bossCount(g) : 1;
       if (e.summoned) return;
       for (var i = 0; i < n; i++) {
         var r = this.tier(src);
+        if (r < 0 && Math.random() < W.Tier.extra(g)) r = 0;
         // 深根越深掉得越好
         if (r >= 0 && g.run && g.run.def.kind === "deep" && g.run.floor >= W.TUNE.DEEP.rareFrom) r = Math.min(3, r + 1);
-        if (r >= 0) this.spawn(g, e.x + (i - (n - 1) / 2) * 60, e.y - 30, this.roll(r));
+        if (r >= 0) this.spawn(g, e.x + (i - (n - 1) / 2) * 60, e.y - 30, W.Sets.bless(this.roll(r, null, null, W.Loot.power(g)), g.player.id));
       }
       W.Runes.onKill(g, e);
       W.Legend.maybe(g, e);
@@ -128,6 +130,7 @@
     },
 
     draw: function (ctx, g, t) {
+      W.Horde.draw(ctx, g, t);
       g.loot.forEach(function (l) {
         var col = C().rarity[l.item.rarity].col, a = 0.35 + Math.sin(t * 4) * 0.12;
         ctx.fillStyle = U.rgba(col, a);
@@ -169,7 +172,8 @@
       var p = g.player, it = p.bag[i];
       if (!it || p.dust < this.forgeCost(it)) { G.Sound.play("click"); return false; }
       p.dust -= this.forgeCost(it);
-      it.stats = rollStats(it.rarity, Math.random);
+      it.stats = rollStats(it.rarity, Math.random, it.ipow);
+      delete it.ench;
       G.Sound.play("level");
       g.writeSave();
       return true;

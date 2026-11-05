@@ -9,7 +9,11 @@
   function day() { return new Date().toDateString(); }
 
   var B = W.Build = {
-    ids: function () { return Object.keys(W.TUNE.BUILD); },
+    // 不传 g 是营地那批；传 g 时按所在地区分，根下之火有自己的两项
+    ids: function (g) {
+      var root = !!(g && g.room && g.room.area);
+      return Object.keys(W.TUNE.BUILD).filter(function (id) { return !!W.TUNE.BUILD[id].root === root; });
+    },
     def: function (id) { return W.TUNE.BUILD[id]; },
     level: function (p, id) { return p.build[id] || 0; },
 
@@ -178,13 +182,13 @@
 
   W.Modes.build = {
     update: function (g) {
-      var ids = B.ids(), inp = g.input;
+      var ids = B.ids(g), inp = g.input;
       g.menu(ids.length + 1, "up", "down");
       if (inp.pausePress || (inp.interactPress && g.cursor === ids.length)) { g.mode = "play"; return; }
       if (inp.interactPress) B.raise(g, ids[g.cursor]);
     },
     draw: function (ctx, g) {
-      var pl = g.player, ids = B.ids();
+      var pl = g.player, ids = B.ids(g);
       fade(ctx, 0.62);
       panel(ctx, 300, 120, 680, 480);
       text(ctx, "修缮台", 640, 172, "600 30px " + SERIF, HEAD, "center");

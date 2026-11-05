@@ -8,6 +8,11 @@
 
   function heroName(id) { return G.HEROES.filter(function (h) { return h.id === id; })[0].name; }
 
+  // 烬渊要钥匙，客机没有房主的钥匙和进度，这一版只能单人打
+  function coopRuns() {
+    return Object.keys(W.TUNE.RUNS).filter(function (id) { return W.TUNE.RUNS[id].kind !== "rift"; });
+  }
+
   W.Modes.netlobby = {
     // 联机是通关第一幕后的内容，入口只有营地的联机石
     open: function (g) {
@@ -29,7 +34,7 @@
       if (inp.pausePress) { this.leave(g); return; }
       if (!N.lan) { if (inp.interactPress) this.leave(g); return; }
       if (N.role !== "host") return;
-      var keys = Object.keys(W.TUNE.RUNS).concat("duel");
+      var keys = coopRuns().concat("duel");
       g.menu(keys.length, "up", "down");
       if (!inp.interactPress || !N.peer) return;
       if (keys[g.cursor] === "deep" && !g.flags.act2_done) { g.toast = "先走完第二幕才能开深根"; g.toastT = 3; G.Sound.play("click"); return; }
@@ -57,7 +62,7 @@
       text(ctx, "使用你的存档角色，龙魂、记录和任务都会保存", 640, 308, "400 15px " + SANS, "#8a7c64", "center");
       if (N.role === "host") {
         var R = W.TUNE.RUNS;
-        Object.keys(R).map(function (id) { return R[id].name; }).concat("决斗 · 三局两胜").forEach(function (name, i) {
+        coopRuns().map(function (id) { return R[id].name; }).concat("决斗 · 三局两胜").forEach(function (name, i) {
           var on = i === g.cursor;
           text(ctx, (on ? "›  " : "") + name, 640, 352 + i * 36, "600 21px " + SERIF, on ? LIT : "#b8a888", "center");
         });
