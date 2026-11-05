@@ -132,7 +132,7 @@ window.__gearCases = function (k) {
   g.input = { skillPress: true }; tick(1); g.input = {};
   check("界面里能分解", p.bag.length === 0, p.bag.length);
   g.input = { rightPress: true }; tick(1); g.input = {};
-  check("切到符文页", g.gearTab === true);
+  check("切到符文页", g.gearTab === 1);
   var ctx = document.querySelector("canvas").getContext("2d");
   W.Modes.gear.draw(ctx, g); g.gearTab = false; W.Modes.gear.draw(ctx, g);
   g.input = { pausePress: true }; tick(1); g.input = {};

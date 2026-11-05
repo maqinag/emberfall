@@ -186,6 +186,7 @@
     var near = this.nearObject();
     this.prompt = this.promptFor(near) || W.Moves.prompt(this);
     if (near && this.input.interactPress) this.interact(near);
+    if (this.input.bagPress) W.Stats.open(this);
     if (this.input.mapPress) {
       this.mode = room.id === "camp" ? "hub" : "map";
       this.cursor = 0;

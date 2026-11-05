@@ -133,4 +133,5 @@ window.__mossCases = function (k) {
   window.__hordeCases(k);
   window.__lootCases(k);
   window.__riftCases(k);
+  window.__statsCases(k);
 };

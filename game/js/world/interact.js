@@ -175,7 +175,7 @@
       { label: "起身", act: function () { self.enter(self.room.id, self.fire.at); self.mode = "play"; self.writeSave(); } }
     ];
     if (this.flags.elements) {
-      this.restItems.splice(8, 0, { label: "装备", val: function () { return pl.bag.length + " 件在包里"; }, act: function () { self.mode = "gear"; self.gearTab = false; self.cursor = 0; } });
+      this.restItems.splice(8, 0, { label: "装备", val: function () { return pl.bag.length + " 件在包里"; }, act: function () { self.mode = "gear"; self.gearFrom = null; self.gearTab = 0; self.cursor = 0; } });
       this.restItems.splice(9, 0, { label: "炼药", val: function () { return pl.kitSel ? W.TUNE.HERBS.potions[pl.kitSel].name : "未设快捷药"; }, act: function () { self.mode = "alchemy"; self.cursor = 0; } });
     }
     if (W.Para.open(this)) this.restItems.splice(this.restItems.length - 1, 0, { label: "余火", val: function () { return pl.para.lv + " 级  " + W.Para.free(pl) + " 点"; }, act: function () { self.mode = "paragon"; self.cursor = 0; } });

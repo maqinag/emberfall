@@ -251,7 +251,7 @@
         key("left") + " " + key("right") + " 移动    " + key("jump") + " 跳跃（空中再按二段跳）    " + key("dodge") + " 闪避",
         key("attack") + " 攻击（按住蓄力）    空中按住 " + key("down") + " 下劈    " + key("special") + " 格挡 / 专属动作",
         key("up") + " + " + key("attack") + " 挑空    闪避后 " + key("attack") + " 突进    空中连按 " + key("attack") + " 三段    贴身闪过敌招是完美闪避",
-        [key("skill"), key("skill2"), key("skill3"), key("skill4")].join(" ") + " 技能    " + key("portal") + " 烬门    " + key("ult") + " 终极    " + key("flask") + " 喝药    " + key("item") + " 快捷药    " + key("swap") + " 换武器    " + key("interact") + " 交互    " + key("map") + " 地图"
+        [key("skill"), key("skill2"), key("skill3"), key("skill4")].join(" ") + " 技能    " + key("portal") + " 烬门    " + key("bag") + " 背包    " + key("ult") + " 终极    " + key("flask") + " 喝药    " + key("item") + " 快捷药    " + key("swap") + " 换武器    " + key("interact") + " 交互    " + key("map") + " 地图"
       ].forEach(function (s, i) {
         text(ctx, s, 640, 438 + i * 28, "400 16px " + SANS, "#a89878", "center");
       });

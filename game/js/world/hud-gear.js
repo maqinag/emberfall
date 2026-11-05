@@ -6,7 +6,11 @@
   var text = K.text, panel = K.panel, fade = K.fade, SERIF = K.SERIF, SANS = K.SANS;
   var PAGE = 8, SLOT_NAME = { head: "头部", body: "身体", hands: "手部", legs: "腿部", ring: "戒指", sigil: "武器铭刻", charm: "饰物" };
 
+  var TABS = ["装备", "符文", "属性"];
+
+  // 从外面打开的回到游戏，从篝火打开的回到菜单
   function back(g) {
+    if (g.gearFrom === "play") { g.gearFrom = null; g.mode = "play"; return; }
     g.mode = "rest";
     g.cursor = g.restItems.map(function (r) { return r.label; }).indexOf("装备");
   }
@@ -51,7 +55,7 @@
     }
     var b = g.cursor === p.bag.length;
     text(ctx, (b ? "›  " : "") + "返回", 640, 544, "600 20px " + SERIF, b ? "#ffd98a" : "#9a8c74", "center");
-    text(ctx, K.key("interact") + " 穿上    " + K.key("skill") + " 分解    " + K.key("skill2") + " 重铸    " + K.key("skill3") + " 选词缀    " + K.key("skill4") + " 附魔    " + K.key("ult") + " 分解粗制和精良    " + K.key("left") + " " + K.key("right") + " 切到符文", 640, 584, "400 14px " + SANS, "#6e6450", "center");
+    text(ctx, K.key("interact") + " 穿上    " + K.key("skill") + " 分解    " + K.key("skill2") + " 重铸    " + K.key("skill3") + " 选词缀    " + K.key("skill4") + " 附魔    " + K.key("ult") + " 分解粗制和精良    " + K.key("left") + " " + K.key("right") + " 切换页面", 640, 584, "400 14px " + SANS, "#6e6450", "center");
   }
 
   function runePage(ctx, g) {
@@ -70,15 +74,15 @@
     });
     var b = g.cursor === ids.length;
     text(ctx, (b ? "›  " : "") + "返回", 640, 544, "600 20px " + SERIF, b ? "#ffd98a" : "#9a8c74", "center");
-    text(ctx, K.key("interact") + " 镶嵌    " + K.key("skill") + " 取下全部    " + (W.Build.level(p, "runeforge") ? K.key("skill2") + " 3 换 1    " : "") + K.key("left") + " " + K.key("right") + " 切到装备", 640, 584, "400 14px " + SANS, "#6e6450", "center");
+    text(ctx, K.key("interact") + " 镶嵌    " + K.key("skill") + " 取下全部    " + (W.Build.level(p, "runeforge") ? K.key("skill2") + " 3 换 1    " : "") + K.key("left") + " " + K.key("right") + " 切换页面", 640, 584, "400 14px " + SANS, "#6e6450", "center");
   }
 
   W.Modes.gear = {
     update: function (g) {
-      var inp = g.input, p = g.player, rune = !!g.gearTab, n = rune ? W.Runes.ids().length : p.bag.length;
+      var inp = g.input, p = g.player, tab = +g.gearTab || 0, rune = tab === 1, n = tab === 2 ? 0 : rune ? W.Runes.ids().length : p.bag.length;
       g.menu(n + 1, "up", "down");
-      if (inp.leftPress || inp.rightPress) { g.gearTab = !g.gearTab; g.cursor = 0; G.Sound.play("click"); return; }
-      if (inp.pausePress || (inp.interactPress && g.cursor === n)) { back(g); return; }
+      if (inp.leftPress || inp.rightPress) { g.gearTab = (tab + (inp.rightPress ? 1 : TABS.length - 1)) % TABS.length; g.cursor = 0; G.Sound.play("click"); return; }
+      if (inp.pausePress || (inp.bagPress && g.gearFrom === "play") || (inp.interactPress && g.cursor === n)) { back(g); return; }
       if (g.cursor >= n) return;
       if (rune) {
         if (inp.interactPress) W.Runes.insert(g, W.Runes.ids()[g.cursor]);
@@ -97,9 +101,12 @@
       var p = g.player;
       fade(ctx, 0.66);
       panel(ctx, 160, 100, 960, 510);
-      text(ctx, g.gearTab ? "符文" : "装备", 640, 146, "600 30px " + SERIF, "#efe2c4", "center");
+      var tab = +g.gearTab || 0;
+      TABS.forEach(function (name, i) {
+        text(ctx, name, 640 + (i - tab) * 110, 146, i === tab ? "600 30px " + SERIF : "400 18px " + SERIF, i === tab ? "#efe2c4" : "#6e6450", "center");
+      });
       text(ctx, "残料 " + p.dust + "    背包 " + p.bag.length + " / " + W.TUNE.GEAR.bag, 1090, 146, "400 15px " + SANS, "#a89878", "right");
-      if (g.gearTab) runePage(ctx, g); else gearPage(ctx, g);
+      if (tab === 2) W.Stats.draw(ctx, g); else if (tab === 1) runePage(ctx, g); else gearPage(ctx, g);
     }
   };
 })();

@@ -1,0 +1,89 @@
+/* 随时打开背包和属性面板 */
+window.__statsCases = function (k) {
+  var g = k.g, W = k.W, check = k.check, tick = k.tick, arena = k.arena;
+  var ST = W.Stats, ctx = document.querySelector("canvas").getContext("2d"), p;
+
+  function press(key) { var o = {}; o[key + "Press"] = true; g.input = o; tick(1); g.input = {}; }
+  function field() { var q = arena("vanguard", "ante", [8, 12]); g.flags.arena_ante = true; g.foes = []; return q; }
+  function row(rows, name) { return rows.filter(function (r) { return r[0] === name; })[0][1]; }
+
+  /* 打开和关闭 */
+  p = field();
+  press("bag");
+  check("按键打开背包", g.mode === "gear" && g.gearFrom === "play", g.mode);
+  check("默认装备页", g.gearTab === 0);
+  W.Modes.gear.draw(ctx, g);
+  press("bag");
+  check("再按关闭回到游戏", g.mode === "play", g.mode);
+  press("bag"); press("pause");
+  check("Esc 关闭回到游戏", g.mode === "play", g.mode);
+  press("bag"); g.cursor = p.bag.length; press("interact");
+  check("返回项回到游戏", g.mode === "play", g.mode);
+
+  /* 切页 */
+  press("bag"); press("right");
+  check("右键到符文", g.gearTab === 1);
+  W.Modes.gear.draw(ctx, g);
+  press("right");
+  check("再右到属性", g.gearTab === 2);
+  W.Modes.gear.draw(ctx, g);
+  press("right");
+  check("循环回装备", g.gearTab === 0);
+  press("left");
+  check("左键到属性", g.gearTab === 2);
+  press("interact");
+  check("属性页确定是返回", g.mode === "play", g.mode);
+
+  /* 第一幕也能开，篝火打开仍回菜单 */
+  p = field(); g.flags = {};
+  press("bag");
+  check("第一幕也能开", g.mode === "gear");
+  W.Modes.gear.draw(ctx, g); press("bag");
+  p = field(); g.flags.elements = true; g.rest({ kind: "fire", id: "x", x: 8, y: 12 });
+  g.restItems.filter(function (x) { return x.label === "装备"; })[0].act();
+  check("篝火打开不算外面", !g.gearFrom);
+  press("bag");
+  check("篝火打开时背包键不关", g.mode === "gear", g.mode);
+  press("pause");
+  check("篝火打开回菜单", g.mode === "rest", g.mode);
+  g.mode = "play";
+
+  /* 不能开的时候 */
+  p = field(); g.duel = { round: 1 };
+  check("决斗不能开", ST.open(g) === false && g.mode === "play");
+  g.duel = null;
+  g.mode = "pause"; g.input = { bagPress: true }; tick(1); g.input = {};
+  check("暂停时按键无效", g.mode === "pause", g.mode);
+  g.mode = "play";
+
+  /* 背包里能换装 */
+  p = field(); g.flags.elements = true; p.bag = [W.Gear.roll(2, "hands", null, 20)];
+  press("bag"); press("interact");
+  check("外面也能穿装备", !!p.gear.hands && g.mode === "gear", g.mode);
+  press("pause");
+
+  /* 属性 */
+  p = field(); p.gear = {}; p.recalc();
+  var c = ST.combat(p);
+  check("没装备暴击 0", row(c, "暴击率") === "0%", row(c, "暴击率"));
+  check("基础暴伤", row(c, "暴击伤害") === "×1.5", row(c, "暴击伤害"));
+  check("基础攻速", row(c, "攻击速度") === "+0%", row(c, "攻击速度"));
+  p.gear.ring = { slot: "ring", rarity: 2, name: "x", stats: { crit: 1.15, critDmg: 2, speed: 1.1, taken: 0.9 } }; p.recalc();
+  c = ST.combat(p);
+  check("暴击跟着装备变", row(c, "暴击率") === "15%", row(c, "暴击率"));
+  check("暴伤跟着装备变", row(c, "暴击伤害") === "×3", row(c, "暴击伤害"));
+  check("攻速跟着装备变", row(c, "攻击速度") === "+10%", row(c, "攻击速度"));
+  check("减伤显示为负", row(c, "受到伤害") === "-10%", row(c, "受到伤害"));
+  var b = ST.base(p);
+  check("基础面板有生命和攻击", row(b, "攻击") === p.atk && String(row(b, "生命")).indexOf(String(p.maxHp)) >= 0);
+  check("武器等级显示", (p.wlevels[p.weaponId] = 2, row(ST.base(p), "武器").indexOf("+2") > 0));
+  p.gear = { head: { slot: "head", rarity: 3, name: "x", set: "bloodwave", stats: {} }, body: { slot: "body", rarity: 3, name: "x", set: "bloodwave", stats: {} } };
+  check("显示套装件数", ST.sets(p)[0] === "血潮 2 件", ST.sets(p).join());
+  p.gear = { head: { slot: "head", rarity: 3, name: "x", set: "nope", stats: {} } };
+  check("未知套装不崩", ST.sets(p).length === 0);
+  p.gear = {};
+  ["ranger", "mage"].forEach(function (h) { var q = arena(h, "ante", [8, 12]); g.foes = []; g.mode = "gear"; g.gearTab = 2; g.cursor = 0; W.Modes.gear.draw(ctx, g); check(h + " 属性页能画", ST.combat(q).length === 12); });
+  check("键位有默认值", W.Settings.data.keys.bag === "c");
+  check("按键页放得下", W.Settings.ACTIONS.length <= 20, W.Settings.ACTIONS.length);
+  g.mode = "play"; g.input = {}; g.gearFrom = null; g.gearTab = 0;
+};
