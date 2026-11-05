@@ -71,8 +71,10 @@
     drawBack: function (ctx, room, cam, t) {
       var far = room.far;
       var fx = -(cam.x * 0.28) % 1600;
-      ctx.drawImage(far, fx - (fx > 0 ? 1600 : 0), 0, 1600, 720);
-      ctx.drawImage(far, fx + (fx > 0 ? 0 : 1600), 0, 1600, 720);
+      if (!(room.id === 'camp' && W.CampArt && W.CampArt.far(ctx, cam))) {
+        ctx.drawImage(far, fx - (fx > 0 ? 1600 : 0), 0, 1600, 720);
+        ctx.drawImage(far, fx + (fx > 0 ? 0 : 1600), 0, 1600, 720);
+      }
       ctx.save();
       ctx.scale(Z, Z);
       ctx.translate(-cam.x, -cam.y);

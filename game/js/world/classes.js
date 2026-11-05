@@ -17,9 +17,10 @@
       around(g, p, d.area).forEach(function (e) { W.Status.add(g, e, "burn", pw * d.mul); });
       g.hitArea(p.x - d.area, p.y - 150, d.area * 2, 160, pw * d.mul, dir, true);
     },
-    shade: function (p, g, pw, dir, d) {
+    shade: function (p, g, pw, dir, d, look) {
       p.iframe = Math.max(p.iframe, d.iframe);
       around(g, p, d.area).slice(0, d.count).forEach(function (e) {
+        look.links.push([p.x, p.y-40, e.x, e.y-e.h/2]);
         W.Feel.bolt(g, p.x, p.y - 40, e.x, e.y - e.h / 2);
         g.hitFoe(e, pw * d.mul, e.x > p.x ? 1 : -1, true);
       });
@@ -27,7 +28,7 @@
     hawk: function (p, g, pw, dir, d) {
       function shot(i) {
         return function () {
-          g.shoot({ x: p.x + p.flip * 30, y: p.y - 18 - i * 12, vx: p.flip * 1300, vy: 0, r: 12, dmg: pw * d.mul, owner: "hero", kind: "arrow", life: 1, pierce: true });
+          g.shoot({ x: p.x + p.flip * 30, y: p.y - 18 - i * 12, vx: p.flip * 1300, vy: 0, r: 12, dmg: pw * d.mul, owner: "hero", kind: "arrow", vfx: "hawk", life: 1, pierce: true });
           G.Sound.play("arrow");
         };
       }
@@ -132,10 +133,11 @@
       p.ember -= this.ultCost(p);
       p.atkAnim = p.atkAnimMax = 0.5;
       p.atkHit = true;
-      CAST[d.id](p, g, p.power() * p.tal("skill"), p.flip, u);
-      var look = { area: d.ult.area };
-      W.VanguardFx.ult(g, d.id, p.x, p.y, p.flip, d.ult.area);
-      W.Net.fx(g, d.id, p.x, p.y, p.flip, look);
+      var look={job:d.id,area:u.area||150,duration:u.time||0,links:[]};
+      CAST[d.id](p, g, p.power() * p.tal("skill"), p.flip, u, look);
+      W.VanguardFx.ult(g,d.id,p.x,p.y,p.flip,u.area);
+      if(W.SkillVFX) W.SkillVFX.ultimate(g,d.id,p.x,p.y,p.flip,look);
+      W.Net.fx(g,d.id,p.x,p.y,p.flip,look);
       G.Sound.play("heavy");
     },
 

@@ -60,11 +60,14 @@
     follow: function (owner, dt) {
       if (!owner.pet) return;
       var s = state(owner), fly = this.def(owner.pet).fly;
-      var k = Math.min(1, dt * 6);
+      var k = Math.min(1, dt * 6), oldX=s.x;
       s.x = U.lerp(s.x, owner.x - owner.flip * 54, k);
       s.y = U.lerp(s.y, owner.y - (fly ? 62 : 0), Math.min(1, dt * 10));
       s.dir = owner.flip;
+      s.moving = Math.abs(s.x-oldX) > .15;
       s.bite = Math.max(0, s.bite - dt);
+      s.heal = Math.max(0, (s.heal||0) - dt);
+      s.guard = Math.max(0, (s.guard||0) - dt);
     },
 
     update: function (g, dt) {
@@ -93,6 +96,7 @@
       var s = state(pl);
       if (s.cd > 0) return false;
       s.cd = d.gap[this.level(pl, pl.pet) - 1];
+      s.guard = 0.7;
       pl.iframe = Math.max(pl.iframe, 0.5);
       g.burst(pl.x, pl.y - 40, "#9ad0ff", 22);
       g.number(pl.x, pl.y - 96, "石龟挡下", "#9ad0ff");
@@ -103,6 +107,7 @@
     onKill: function (g) {
       var pl = g.player;
       if (!pl.pet || this.def(pl.pet).skill !== "heal") return;
+      state(pl).heal = 0.7;
       pl.hp = Math.min(pl.maxHp, pl.hp + pl.maxHp * this.def(pl.pet).heal[this.level(pl, pl.pet) - 1]);
       g.burst(pl.x, pl.y - 40, "#ffe6a8", 8);
     },
@@ -114,7 +119,7 @@
       ctx.translate(s.x, s.y);
       ctx.scale(s.dir, 1);
       W.Wish.tint(ctx, owner);
-      ART[owner.pet](ctx, t, s.bite > 0);
+      if (!W.PetArt.draw(ctx, owner.pet, t, s)) ART[owner.pet](ctx, t, s.bite > 0);
       ctx.filter = "none";
       ctx.restore();
     }
@@ -189,6 +194,7 @@
   };
 
   W.HubArt.nest = function (ctx, x, y, t) {
+    if (W.PetArt.drawNest(ctx,x,y)) return;
     ctx.fillStyle = "#3a3640";
     ctx.beginPath();
     ctx.ellipse(x, y - 8, 46, 13, 0, 0, 7);
@@ -221,25 +227,29 @@
       if (inp.skillPress && pl.pets[id]) P.buy(g, id);
     },
     draw: function (ctx, g) {
-      var pl = g.player, ids = Object.keys(W.TUNE.PETS);
-      fade(ctx, 0.62);
-      panel(ctx, 300, 120, 680, 480);
-      text(ctx, "灯灵窝", 640, 172, "600 30px " + SERIF, HEAD, "center");
-      text(ctx, "末灯的余温孵出来的。认了你，就跟你走    现有 " + pl.souls + " 龙魂", 640, 204, "400 16px " + SANS, SOFT, "center");
+      var pl = g.player, ids = Object.keys(W.TUNE.PETS), V=W.UICraft;
+      V.frame(ctx,g,'灯灵窝','末灯的余温孵出来的。认了你，就跟你走');
+      V.glow(ctx,322,390,230,'rgba(217,132,48,.18)');
+      W.ItemArt.draw(ctx,'pet_nest',320,380,360);
+      V.title(ctx,'余温尚在，灯灵相伴',320,604,17,'#d9bc8e','center');
+      V.text(ctx,'现有 '+pl.souls+' 龙魂',1115,149,15,'#d6b16c','right');
       ids.forEach(function (id, i) {
-        var d = P.def(id), y = 262 + i * 88, on = i === g.cursor, lv = P.level(pl, id), c = P.cost(pl, id);
+        var d = P.def(id), y = 182 + i * 132, on = i === g.cursor, lv = P.level(pl, id), c = P.cost(pl, id);
+        V.box(ctx,550,y,570,116,on);
         ctx.save();
-        ctx.translate(372, y + 22);
-        ART[id](ctx, g.time, false);
+        ctx.translate(615, y + 77);
+        ctx.scale(1.35,1.35);
+        if (!W.PetArt.draw(ctx,id,g.time,{})) ART[id](ctx, g.time, false);
         ctx.restore();
-        text(ctx, (on ? "›  " : "") + d.name + (lv ? "  " + lv + " 级" : ""), 430, y, "600 22px " + SERIF, on ? LIT : "#c8b89a");
-        text(ctx, d.desc, 430, y + 26, "400 15px " + SANS, "#8a7c64");
+        text(ctx, (on ? "›  " : "") + d.name + (lv ? "  " + lv + " 级" : ""), 690, y+40, "600 22px " + SERIF, on ? LIT : "#c8b89a");
+        text(ctx, d.desc, 690, y+70, "400 15px " + SANS, "#a99b80");
         var tag = !lv ? c + " 龙魂领养" : pl.pet === id ? "跟随中" : "已领养";
-        text(ctx, tag, 940, y, "400 16px " + SANS, pl.pet === id ? "#e3b23c" : !lv && pl.souls < c ? "#a8584a" : SOFT, "right");
-        if (lv) text(ctx, c ? K.key("skill") + " 升级 " + c + " 龙魂" : "已满级", 940, y + 26, "400 14px " + SANS, "#8a7c64", "right");
+        text(ctx, tag, 1092, y+40, "400 16px " + SANS, pl.pet === id ? "#e3b23c" : !lv && pl.souls < c ? "#a8584a" : SOFT, "right");
+        if (lv) text(ctx, c ? K.key("skill") + " 升级 " + c + " 龙魂" : "已满级", 1092, y+72, "400 14px " + SANS, "#a99b80", "right");
       });
       var back = g.cursor === ids.length;
-      text(ctx, (back ? "›  " : "") + "离开", 640, 574, "600 20px " + SERIF, back ? LIT : "#9a8c74", "center");
+      V.title(ctx,(back?'›  ':'')+'离开',835,615,19,back?LIT:'#9a8c74','center');
+      V.text(ctx,K.nav('up','down')+'    '+K.key('skill')+' 升级    Esc 离开',640,660,12,V.muted,'center');
     }
   };
 })();

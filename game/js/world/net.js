@@ -217,7 +217,12 @@
         if (wid && wid !== gh.weaponId) gh.equip(wid);
       },
       w: function (g, m) { this.applyWorld(g, m); },
-      fx: function (g, m) { W.Skills.show(g, m.k, m.x, m.y, m.d, m.v, g.ghost); },
+      fx: function (g, m) {
+        var jobs=['bulwark','pyre','shade','hawk','cinder','frost'];
+        if(m.k==='nova' && m.v && jobs.indexOf(m.v.job)>=0 && W.SkillVFX && W.SkillVFX.ultimate(g,m.v.job,m.x,m.y,m.d,m.v,g.ghost)) return;
+        if(jobs.indexOf(m.k)>=0 && W.SkillVFX){W.Skills.show(g,m.k,m.x,m.y,m.d,m.v,g.ghost);W.SkillVFX.ultimate(g,m.k,m.x,m.y,m.d,m.v,g.ghost);return;}
+        W.Skills.show(g, m.k, m.x, m.y, m.d, m.v, g.ghost);
+      },
       st: function (g, m) {
         var e = g.foes.filter(function (f) { return f.netId === m.id; })[0];
         if (e) W.Status.add(g, e, m.k, m.p);
@@ -321,7 +326,7 @@
     playerState: function (g) {
       var pl = g.player;
       var s = HERO.map(function (k) { return FLAGS[k] ? (pl[k] ? 1 : 0) : S.round(pl[k] || 0); });
-      var b = g.shots.filter(function (q) { return q.owner === "hero"; }).map(function (q) { return [Math.round(q.x), Math.round(q.y), q.vx, q.vy, q.r, q.kind]; });
+      var b = g.shots.filter(function (q) { return q.owner === "hero"; }).map(function (q) { var row=[Math.round(q.x), Math.round(q.y), q.vx, q.vy, q.r, q.kind]; if(['pierce','hawk','fan','burst'].indexOf(q.vfx)>=0)row.push(q.vfx); return row; });
       var msg = { t: "p", ts: performance.now(), s: s, w: pl.weaponId, pet: pl.pet };
       if (b.length) msg.b = b;
       this.send(msg);
@@ -371,7 +376,7 @@
       if (!gh) return;
       G.Art.drawHero(ctx, gh, t);
       W.Pets.draw(ctx, gh, t);
-      gh.shots.forEach(function (q) { W.Props.shot(ctx, { x: q[0], y: q[1], vx: q[2], vy: q[3], r: q[4], kind: q[5], owner: "hero" }, t); });
+      gh.shots.forEach(function (q) { W.Props.shot(ctx, { x: q[0], y: q[1], vx: q[2], vy: q[3], r: q[4], kind: q[5], vfx: q[6], owner: "hero" }, t); });
       var top = gh.y - gh.h - 18;
       ctx.fillStyle = "rgba(6,4,10,0.7)";
       ctx.fillRect(gh.x - 26, top, 52, 6);
