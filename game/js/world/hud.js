@@ -156,6 +156,9 @@
         ctx.fillStyle = "#b8a888";
         ctx.textAlign = "left";
         wrap(ctx, h.blurb, x + 28, 444, 264, 26);
+        var slot = W.Slots.info(h.id);
+        text(ctx, slot ? "Lv." + (slot.level || 1) + "  继续这份存档" : "新的旅程", x + 160, 376, "600 16px " + SANS, slot ? "#e3b23c" : "#a89878", "center");
+        if (on && slot) text(ctx, g.selArm === h.id ? "再按一次 " + key("skill") + " 重新开始（旧档留备份）" : key("skill") + " 重新开始", x + 160, 610, "400 15px " + SANS, g.selArm === h.id ? "#d8705a" : "#8a7c64", "center");
         var c = W.CLASS[h.id];
         text(ctx, "生命 " + c.hp + "   攻击 " + c.atk + "   耐力 " + c.stam, x + 160, 556, "400 15px " + SANS, "#a89878", "center");
       });
@@ -178,7 +181,7 @@
       text(ctx, "在火边歇脚", 640, 146, "600 30px " + SERIF, "#efe2c4", "center");
       text(ctx, "等级 " + p.level + "    升级需要 " + cost + " 龙魂    现有 " + p.souls, 640, 180, "400 16px " + SANS, "#a89878", "center");
       g.restItems.forEach(function (it, i) {
-        var y = 232 + i * 44, on = i === g.cursor;
+        var y = 228 + i * Math.min(40, 360 / g.restItems.length), on = i === g.cursor;
         text(ctx, (on ? "›  " : "") + it.label, 470, y, "600 22px " + SERIF, on ? "#ffd98a" : "#b8a888");
         if (it.val) text(ctx, it.val(), 810, y, "400 18px " + SANS, "#a89878", "right");
       });
@@ -251,10 +254,11 @@
 
     map: function (ctx, g) {
       fade(ctx, 0.78);
-      text(ctx, "灰烬堡垒", 640, 90, "600 32px " + SERIF, "#efe2c4", "center");
+      var area = g.room.area || "";
+      text(ctx, W.AREAS[area], 640, 90, "600 32px " + SERIF, "#efe2c4", "center");
       var s = 36, ox = 110, oy = 170;
       for (var id in W.ROOMS) {
-        if (!g.visited[id] || !W.ROOMS[id].map) continue;
+        if (!g.visited[id] || !W.ROOMS[id].map || (W.ROOMS[id].area || "") !== area) continue;
         var r = W.ROOMS[id], m = r.map;
         ctx.fillStyle = id === g.room.id ? "#8a5a2a" : "#3a3440";
         ctx.fillRect(ox + m[0] * s + 2, oy + m[1] * s + 2, m[2] * s - 4, m[3] * s - 4);
@@ -273,17 +277,18 @@
     pause: function (ctx, g) {
       fade(ctx, 0.6);
       text(ctx, "暂停", 640, 170, "600 40px " + SERIF, "#efe2c4", "center");
-      ["继续", "设置", "任务日志", g.run ? "放弃挑战" : "回到标题"].forEach(function (it, i) {
+      ["继续", "设置", "任务日志", "名册", g.run ? "放弃挑战" : "回到标题"].forEach(function (it, i) {
         var on = i === g.cursor;
-        text(ctx, (on ? "›  " : "") + it, 640, 240 + i * 44, "600 24px " + SERIF, on ? "#ffd98a" : "#9a8c74", "center");
+        text(ctx, (on ? "›  " : "") + it, 640, 226 + i * 40, "600 24px " + SERIF, on ? "#ffd98a" : "#9a8c74", "center");
       });
       [
         key("left") + " " + key("right") + " 移动    " + key("jump") + " 跳跃（空中再按二段跳）    " + key("dodge") + " 闪避",
         key("attack") + " 攻击（按住蓄力）    空中按住 " + key("down") + " 下劈    " + key("special") + " 格挡 / 专属动作",
-        key("skill") + " " + key("skill2") + " 技能    " + key("flask") + " 喝药    " + key("swap") + " 换武器    " + key("interact") + " 交互    " + key("map") + " 地图"
+        key("skill") + " " + key("skill2") + " 技能    " + key("ult") + " 终极    " + key("flask") + " 喝药    " + key("item") + " 快捷药    " + key("swap") + " 换武器    " + key("interact") + " 交互    " + key("map") + " 地图"
       ].forEach(function (s, i) {
-        text(ctx, s, 640, 420 + i * 32, "400 17px " + SANS, "#a89878", "center");
+        text(ctx, s, 640, 438 + i * 28, "400 16px " + SANS, "#a89878", "center");
       });
+      if (g.player) W.Goals.draw(ctx, g, 548);
     },
 
     settings: function (ctx, g) {
@@ -304,7 +309,7 @@
       panel(ctx, 340, 40, 600, 640);
       text(ctx, "按键设置", 640, 84, "600 28px " + SERIF, "#efe2c4", "center");
       A.forEach(function (a, i) {
-        var y = 124 + i * 34, on = i === g.cursor, wait = on && g.listening;
+        var y = 122 + i * 30, on = i === g.cursor, wait = on && g.listening;
         text(ctx, (on ? "›  " : "") + a[1], 400, y, "600 19px " + SERIF, on ? "#ffd98a" : "#b8a888");
         text(ctx, wait ? "按下新按键…" : key(a[0]), 880, y, "400 18px " + SANS, wait ? "#ffb04a" : on ? "#e8d6a8" : "#8a7c64", "right");
       });
@@ -324,8 +329,9 @@
     ending: function (ctx, g) {
       fade(ctx, Math.min(1, g.endT * 0.5));
       ctx.globalAlpha = U.clamp(g.endT - 1.5, 0, 1);
-      text(ctx, "第一幕 · 完", 640, 340, "600 52px " + SERIF, "#efe2c4", "center");
-      text(ctx, "往下，是苔庭。", 640, 396, "400 22px " + SERIF, "#a89878", "center");
+      var moss = !!g.room.area;
+      text(ctx, moss ? "第二幕 · 完" : "第一幕 · 完", 640, 340, "600 52px " + SERIF, "#efe2c4", "center");
+      text(ctx, moss ? "再往下，是熔窟。" : "往下，是苔庭。", 640, 396, "400 22px " + SERIF, "#a89878", "center");
       ctx.globalAlpha = U.clamp(g.endT - 3.5, 0, 1);
       text(ctx, key("interact") + " 继续", 640, 470, "400 18px " + SANS, "#a89878", "center");
       ctx.globalAlpha = 1;

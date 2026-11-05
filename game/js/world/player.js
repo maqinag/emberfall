@@ -30,6 +30,9 @@
     this.wicks = (save && save.wicks) || 0;
     this.build = (save && save.build) || {};
     W.Skills.load(this, save);
+    W.Gear.load(this, save);
+    W.Herbs.load(this, save);
+    this.job = (save && save.job) || null;
     this.relics = (save && save.relics) || [];
     this.worn = (save && save.worn) || [];
     this.shards = (save && save.shards) || 0;
@@ -48,7 +51,7 @@
     var c = this.cls, u = this.up;
     this.maxHp = Math.round((c.hp + u.hp * N.perLevel.hp) * this.relicMul("hp") * this.tal("hp"));
     this.atk = Math.round((c.atk + u.atk * N.perLevel.atk) * this.relicMul("atk") * this.tal("atk") * W.Build.atkMul(this));
-    this.maxStam = (c.stam + u.stam * N.perLevel.stam) * this.tal("stam");
+    this.maxStam = (c.stam + u.stam * N.perLevel.stam) * this.tal("stam") * this.relicMul("stam");
     this.flaskMax = N.flasks + this.shards + this.tal("flasks") + W.Build.flasks(this);
     if (this.flasks > this.flaskMax) this.flasks = this.flaskMax;
   };
@@ -58,6 +61,7 @@
     this.wdef = W.Arms.def(id);
     this.weapon = { base: id };
     this.atkAnim = 0;
+    if (this.maxHp) this.recalcKeepRatio(); // 符文跟着武器走，换武器属性会变
   };
 
   // 重武器在出手前到命中这段不会被打断
@@ -84,7 +88,7 @@
     if (this.cryT > 0) v *= W.TUNE.SKILL_RULES.cry;
     if (this.markT > 0) v *= W.TUNE.SKILL_RULES.mark;
     if (this.streakOn) v *= 1.4;
-    return v;
+    return v * W.Classes.power(this);
   };
 
   Player.prototype.skillCost = function () { return W.Skills.cost(this, 0); };
@@ -97,12 +101,12 @@
     for (var i = 0; i < (this.worn || []).length; i++) m *= W.TUNE.RELICS[this.worn[i]][key] || 1;
     // 挑战里的祝福和遗物同一套字段
     for (var k = 0; k < (this.boons || []).length; k++) m *= this.boons[k][key] || 1;
-    return m;
+    return m * W.Gear.mul(this, key) * W.Runes.mul(this, key);
   };
 
   Player.prototype.place = function (x, y) {
     this.x = x; this.y = y; this.vx = 0; this.vy = 0;
-    this.rollT = 0; this.atkAnim = 0;
+    this.rollT = 0; this.atkAnim = 0; this.hook = null; this.sinking = false;
   };
 
   Player.prototype.refill = function () {
@@ -132,9 +136,11 @@
     this.cryT = Math.max(0, (this.cryT || 0) - dt);
     this.markT = Math.max(0, (this.markT || 0) - dt);
     this.stamWait = Math.max(0, this.stamWait - dt);
-    if (this.stamWait === 0) this.stam = Math.min(this.maxStam, this.stam + N.staminaRegen * dt);
+    if (this.stamWait === 0) this.stam = Math.min(this.maxStam, this.stam + N.staminaRegen * (this.fogged ? W.TUNE.MOSS.fogStam : 1) * dt);
     if (this.downed) { this.later.length = 0; this.vx *= 0.9; this.vy += N.gravity * dt; W.Physics.move(this, room, dt); return; }
     W.Skills.tick(this, dt);
+    W.Herbs.tick(this, dt);
+    W.Classes.tick(this, dt);
 
     if (this.drink > 0) {
       this.drink -= dt;
@@ -147,13 +153,14 @@
 
     var dirIn = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
     var attacking = this.atkAnim > 0;
+    if (W.Moves.pre(this, g, dt, inp, dirIn)) return;
 
     if (this.rollT > 0) {
       this.rollT -= dt;
       this.vx = this.rollDirX * N.dodgeSpeed * (0.45 + 0.55 * this.rollT / N.dodgeTime);
     } else if (this.stun > 0) {
       this.vx *= Math.pow(0.002, dt);
-    } else {
+    } else if (!W.Moves.locked(this)) {
       var slow = this.drink > 0 ? 0.35 : this.guardT > 0 ? 0.25 : attacking && this.onGround ? this.wdef.slow : this.chargeT > 0 ? 0.35 : 1;
       var target = dirIn * N.run * this.tal("run") * slow * (this.webT > 0 ? 0.55 : 1);
       var rate = this.onGround ? N.groundAccel : N.airAccel;
@@ -165,7 +172,7 @@
 
     // 跳跃：土狼时间 + 预输入，松手截断跳高
     this.coyote = this.onGround ? 0.1 : Math.max(0, this.coyote - dt);
-    if (inp.jumpPress) this.jumpBuf = 0.13;
+    if (inp.jumpPress && !this.kicked) this.jumpBuf = 0.13;
     this.jumpBuf = Math.max(0, this.jumpBuf - dt);
     if (this.onGround) this.airJumps = this.maxAir();
     if (this.jumpBuf > 0 && !this.busy() && this.rollT <= 0) {
@@ -188,10 +195,12 @@
     var gv = N.gravity;
     if (this.vy > 90) gv *= N.fallGravity;
     else if (this.vy > -90) gv *= N.apexGravity;
-    else if (!inp.jump) gv *= N.cutGravity;
+    else if (!inp.jump && !this.sprung) gv *= N.cutGravity; // 弹力菌弹起时松手也不截断
+    if (this.vy > -90) this.sprung = false;
     this.vy = Math.min(N.fallMax, this.vy + gv * dt);
     var fallV = this.vy, wasAir = this.air;
     W.Physics.move(this, room, dt);
+    W.Moves.post(this, g, dirIn);
     this.air = !this.onGround;
     // 落地缓冲：下落越快蹲得越深；跑动时脚下扬灰
     this.landT = Math.max(0, (this.landT || 0) - dt * 5);
@@ -220,6 +229,7 @@
         this.rollDirX = dirIn || this.flip;
         this.flip = this.rollDirX;
         this.iframe = Math.max(this.iframe, N.dodgeIframe + this.tal("iframe"));
+        W.Legend.fire(g, this, "roll");
         this.atkAnim = 0; this.guardT = 0;
         G.Sound.play("wind");
       } else if (this.atkBuf > 0 && chain && g.executable(this)) {
@@ -234,6 +244,10 @@
         W.Skills.cast(this, g, 0);
       } else if (inp.skill2Press && W.Skills.ready(this, 1)) {
         W.Skills.cast(this, g, 1);
+      } else if (inp.ultPress && W.Classes.ready(this, g)) {
+        W.Classes.cast(this, g);
+      } else if (inp.itemPress) {
+        W.Herbs.use(this, g);
       } else if (inp.swapPress && !attacking && W.Arms.cycle(this)) {
         g.toast = "切换为 " + this.wdef.name;
         g.toastT = 1.5;
@@ -395,57 +409,7 @@
   Player.prototype.skill = function (g) { W.Skills.cast(this, g, 0); };
 
   // 返回实际结算：格挡、弹反、护罩都在这里
-  Player.prototype.takeHit = function (dmg, fromX, g, src) {
-    if (this.iframe > 0 || this.downed) return;
-    if (W.Pets.shield(this, g)) return;
-    // 敌人出招时按招式方向算，扑过身也算正面；其余按相对位置
-    var dir = src && src.state === "act" && src.atkDir ? src.atkDir : fromX < this.x ? 1 : -1;
-    var unblock = !!(src && src.unblock);
-    if (this.barrier > 0 && !unblock) { this.barrier = 0; this.iframe = 0.4; this.ember = Math.min(100, this.ember + this.tal("barrierEmber")); g.burst(this.x, this.y - 40, "#c79bff", 18); G.Sound.play("guard"); return; }
-    if (this.guard && dir === -this.flip && !unblock) {
-      if (this.perfectT > 0) {
-        this.iframe = 0.3; this.ember = Math.min(100, this.ember + 25);
-        this.hp = Math.min(this.maxHp, this.hp + this.maxHp * this.tal("parryHeal"));
-        if (this.tal("riposte") > 0) this.riposteT = 3;
-        g.parried(src, this);
-        return;
-      }
-      this.spend(dmg * N.guardStamina * this.tal("guardCost"));
-      if (this.tal("thorns") && src && src.damage) g.hitFoe(src, dmg * this.tal("thorns"), this.flip, false);
-      dmg *= N.guardReduce * this.tal("guard") * this.wdef.guard;
-      this.vx = dir * 120;
-      W.Feel.spark(g, this.x + this.flip * 24, this.y - 42, this.flip, "#e8ecf1");
-      g.shake(3);
-      G.Sound.play("guard");
-    } else if (this.armored()) {
-      dmg *= 0.7;
-      this.hitFlash = 0.3;
-      g.shake(4);
-      G.Sound.play("hit");
-    } else {
-      this.stun = 0.28; this.vx = dir * 300; this.vy = -240; this.chargeT = 0;
-      this.atkAnim = 0; this.drink = 0;
-      this.hitFlash = 0.5;
-      g.shake(7); g.hitstop(0.05);
-      G.Sound.play("hit");
-    }
-    // 决斗的血量和伤害是统一的，减伤和保命天赋不算
-    var fair = !!(src && src.duel);
-    if (!fair) dmg *= this.tal("taken") * (this.ember >= 100 ? this.tal("emberArmor") : 1);
-    this.hp -= dmg;
-    this.iframe = N.hurtIframe;
-    g.number(this.x, this.y - 80, Math.round(dmg), "#ff7a6a");
-    if (this.hp <= 0 && !fair && this.tal("undying") && !this.undyingUsed) {
-      this.undyingUsed = true;
-      this.hp = 1;
-      this.iframe = 1.2;
-      g.number(this.x, this.y - 104, "不屈", "#ffd98a");
-      g.burst(this.x, this.y - 40, "#ffd98a", 26);
-      return;
-    }
-    if (this.hp <= 0) { this.hp = 0; this.downed = true; g.onDeath(); }
-  };
 
-  G.World.Player = Player;
+G.World.Player = Player;
   G.World.CLASS = CLASS;
 })();

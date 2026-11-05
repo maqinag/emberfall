@@ -22,7 +22,7 @@
     this.isBoss = !!isBoss; this.name = t.name;
     this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.w = t.w; this.h = t.h;
     this.maxHp = this.hp = t.hp;
-    this.depthScale = isBoss ? t.scale : 0.56 * (elite ? W.TUNE.ELITE.size : 1);
+    this.depthScale = isBoss ? t.scale : (t.scale || 0.56) * (elite ? W.TUNE.ELITE.size : 1);
     this.seed = U.randInt(0, 99999);
     this.home = x; this.dir = U.chance(0.5) ? 1 : -1; this.patrolT = U.rand(1, 3);
     this.state = "idle"; this.timer = 0; this.cd = U.rand(0.3, 1);
@@ -35,9 +35,10 @@
 
   Enemy.prototype.isAlive = function () { return !this.dead; };
 
-  Enemy.prototype.damage = function (dmg, dir, g, heavy) {
+  Enemy.prototype.damage = function (dmg, dir, g, heavy, ranged) {
     if (this.dead) return;
     if (g.netGuest) { W.Net.foeHit(g, this, dmg, dir, heavy); return; } // 血量归房主管
+    dmg = W.Affix.hurt(this, dmg * W.Status.mul(this), g, ranged);
     this.hp -= dmg;
     this.hitFlash = 0.18;
     g.number(this.x, this.y - this.h - 12, Math.round(dmg), "#ffe08a");
@@ -51,6 +52,7 @@
       this.hp = 0; this.dead = true; this.deathT = this.deathMax;
       this.deathDir = dir || 1; this.windup = 0;
       g.onKill(this);
+      W.Affix.died(this, g);
       return;
     }
     this.addPoise(dmg * (heavy ? C.poiseHeavy : 1) * (this.isBoss ? C.bossPoise : 1) * g.player.relicMul("poise") * g.player.tal("poise"));
@@ -100,7 +102,7 @@
       if (p.downed || !W.Physics.overlap(px - p.w / 2, py - p.h, p.w, p.h, box)) return;
       var was = p.hp;
       p.takeHit(dmg, this.x, g, this);
-      if (p.hp !== was) landed = true;
+      if (p.hp !== was) { landed = true; W.Affix.landed(this, was - p.hp); }
     }, this);
     return landed;
   };
@@ -118,6 +120,8 @@
       W.Physics.move(this, g.room, dt);
       return;
     }
+    W.Status.tick(this, dt, g);
+    if (this.dead) return;
     // 减速：行动节奏和移动一起变慢
     this.chillT = Math.max(0, (this.chillT || 0) - dt);
     this.freeze = this.chillT > 0 ? this.chillT : 0;
@@ -140,10 +144,11 @@
     this.moving = false;
 
     if (this.isBoss) { if (this.active) this.bossThink(dt * slow, g, dx, ad, face); }
+    else if (this.t.ai === "fly") this.flyThink(dt * slow, g, dx, ad, face, near);
     else this.think(dt * slow, g, dx, ad, face, near);
     if (slow < 1 && this.state !== "act") this.vx *= slow;
 
-    this.vy = Math.min(900, this.vy + GRAV * dt);
+    if (this.t.ai !== "fly") this.vy = Math.min(900, this.vy + GRAV * dt);
     W.Physics.move(this, g.room, dt);
 
     // 身体碰撞也算轻伤，逼玩家别贴脸
@@ -185,7 +190,7 @@
       this.dir = face;
       if (t.ai === "ranged") {
         if (ad < 200 && W.Physics.groundAhead(this, room, -face)) { this.vx = -face * t.speed; this.moving = true; } else this.vx = 0;
-        if (this.cd <= 0 && ad < t.reach) this.startWind(t.wind, this.throwFire, face);
+        if (this.cd <= 0 && ad < t.reach) this.startWind(t.wind, t.shot === "spore" ? this.spit : this.throwFire, face);
         return;
       }
       if (ad <= t.reach && this.cd <= 0) {
@@ -258,8 +263,9 @@
       this.phase2 = true;
       g.bossPhase(this);
     }
-    var speedK = this.phase2 ? 1.28 : 1;
+    var speedK = this.phase2 ? 1.28 : 1, flies = t.ai === "fly";
     this.cd = Math.max(0, this.cd - dt);
+    if (flies && this.state !== "act") this.hover(g, dt);
     if (this.state === "wind") {
       this.vx *= Math.pow(0.0005, dt);
       this.windup -= dt / speedK * speedK;
@@ -283,11 +289,11 @@
       return;
     }
     if (this.cd <= 0) {
-      if (this.key === "oath") this.oathPick(ad, face, speedK);
-      else this.ashPick(ad, face, speedK);
+      this.game = g;
+      (this[this.key + "Pick"] || this.ashPick).call(this, ad, face, speedK);
       return;
     }
-    this.vx = face * t.speed * speedK;
+    if (!flies) this.vx = face * t.speed * speedK;
     this.moving = true;
   };
 

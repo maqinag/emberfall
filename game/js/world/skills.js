@@ -91,7 +91,7 @@
       G.Sound.play("wind");
     },
     nova: function (p, g, pw, dir, d) {
-      nearFoes(g, p.x, p.y, d.area).forEach(function (e) { g.chillFoe(e, d.chill); });
+      nearFoes(g, p.x, p.y, d.area).forEach(function (e) { g.chillFoe(e, d.chill); W.Status.add(g, e, "frost", pw * d.mul); });
       g.hitArea(p.x - d.area, p.y - 110, d.area * 2, 120, pw * d.mul, 0);
       G.Sound.play("ice");
     },
@@ -101,6 +101,7 @@
         var ey = e.y - e.h / 2;
         W.Feel.bolt(g, x, y, e.x, ey);
         g.hitFoe(e, pw * d.mul, e.x > p.x ? 1 : -1, false);
+        W.Status.add(g, e, "shock", pw * d.mul);
         x = e.x; y = ey;
       });
       var gh = g.duel && g.ghost;
@@ -158,6 +159,7 @@
       p.riposteT = 0;
       p.streakOn = false;
       CAST[d.id](p, g, pw, dir, d);
+      W.Legend.fire(g, p, "skill", { id: d.id, again: function () { CAST[d.id](p, g, pw, dir, d); } });
       this.show(g, d.id, p.x, p.y, dir);
       W.Net.fx(g, d.id, p.x, p.y, dir);
     },
@@ -189,6 +191,8 @@
     },
 
     hud: function (ctx, p) {
+      W.Classes.hud(ctx, p);
+      W.Herbs.hud(ctx, p);
       p.skills.forEach(function (id, i) {
         var d = id && S.def(p.id, id), on = d && S.ready(p, i), x = 222 + i * 92;
         text(ctx, K.key(SLOT_KEYS[i]) + " " + (d ? d.name : "空"), x, 72, "700 13px " + SANS, on ? "#ffb04a" : "#6e6450");

@@ -34,7 +34,7 @@
 
   function shot(ctx, s) {
     if (s.kind === "trap") { trap(ctx, s); return; }
-    var col = s.owner === "hero" ? (s.kind === "ice" ? "#bff2ff" : s.kind === "orb" || s.kind === "meteor" ? "#c79bff" : "#fff4dc") : s.kind === "rock" ? "#8a6a58" : s.kind === "web" ? "#d8e8c8" : "#ff7a3a";
+    var col = s.owner === "hero" ? (s.kind === "ice" ? "#bff2ff" : s.kind === "orb" || s.kind === "meteor" ? "#c79bff" : "#fff4dc") : s.kind === "rock" ? "#8a6a58" : s.kind === "web" ? "#d8e8c8" : s.kind === "spore" ? "#b8e070" : s.kind === "spark" ? "#ffe36e" : "#ff7a3a";
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     var g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 2.6);
@@ -248,10 +248,32 @@
     }
   }
 
+  var ropeSign = "";
+
+  function rope(ctx, x, y, t) {
+    ctx.font = "600 18px serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(255,217,138," + (0.7 + Math.sin(t * 2.4) * 0.25) + ")";
+    if (ropeSign) ctx.fillText(ropeSign, x, y - 118);
+    var sway = Math.sin(t * 1.3) * 5;
+    ctx.strokeStyle = "#8a7048";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 400);
+    ctx.quadraticCurveTo(x + sway, y - 180, x + sway * 0.4, y - 8);
+    ctx.stroke();
+    ctx.fillStyle = "#6a5434";
+    for (var k = 1; k < 7; k++) ctx.fillRect(x - 7 + sway * k / 8, y - k * 56, 14, 5);
+  }
+
   function object(ctx, g, o, t) {
     var x = o.x * T, y = o.y * T;
     if (o.needs && !g.flags[o.needs]) return;
-    if (o.kind === "fire") bonfire(ctx, x, y, t);
+    ropeSign = o.to === "moss_mouth" ? "往下 · 苔庭" : "";
+    if (o.kind === "rope") rope(ctx, x, y, t);
+    else if (o.kind === "nameroot") W.Names.art(ctx, g, o, t);
+    else if (o.kind === "herb") W.Herbs.art(ctx, g, o, t);
+    else if (o.kind === "fire") bonfire(ctx, x, y, t);
     else if (o.kind === "chest") chest(ctx, x, y, g.flags["chest_" + o.id]);
     else if (o.kind === "stele") {
       ctx.beginPath();
@@ -297,6 +319,8 @@
   // 敌人头顶：架势条、不可格挡警告、破防处决提示
   function foeMarks(ctx, e, g, t) {
     if (e.dead) return;
+    W.Status.marks(ctx, e, t);
+    W.Affix.marks(ctx, e);
     var top = e.y - e.h - 14, C = W.TUNE.COMBAT;
     if (e.unblock && e.state === "wind") {
       ctx.save();
@@ -350,5 +374,5 @@
     ctx.restore();
   }
 
-  W.Props = { shot: shot, object: object, foeMarks: foeMarks, charge: charge, peddler: peddler, bonfire: bonfire };
+  W.Props = { rope: rope, shot: shot, object: object, foeMarks: foeMarks, charge: charge, peddler: peddler, bonfire: bonfire };
 })();

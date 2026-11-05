@@ -29,11 +29,18 @@
       pl.recalc();
       pl.refill();
       pl.ember = 0;
+      if (def.kind === "deep") g.run.floor = W.Deep.startFloor(g) - 1;
       this.advance(g);
+    },
+
+    // 不走挑战流程的入口，列在同一张表里
+    extra: function (g) {
+      return [{ id: "ng", def: { kind: "ng", name: "再燃", desc: "保留养成，从城门重走主线，敌人更强", lock: "先走完第二幕" }, locked: !g.flags.act2_done }];
     },
 
     bossFor: function (r) {
       var d = r.def;
+      if (d.kind === "deep") return W.Deep.boss(r);
       if (d.kind === "rush") return d.stages[r.floor - 1];
       return d.kind === "tower" && r.floor === d.floors ? d.boss : null;
     },
@@ -46,6 +53,7 @@
     // 敌人强度随层数上涨；联机时再乘一个系数，两个人不能白打
     power: function (g, r) {
       var d = r.def, per = d.kind === "endless" ? 0.08 : 0.06;
+      if (d.kind === "deep") return W.Deep.power(g, r);
       return d.scale * (1 + per * (r.floor - 1)) * (g.coop ? W.TUNE.COOP_SCALE : 1);
     },
 
@@ -56,7 +64,7 @@
       r.boss = this.bossFor(r);
       r.waves = r.boss ? [] : this.waves(r);
       if (!endless || r.floor === 1) {
-        g.enter(ROOMS[(r.floor - 1) % ROOMS.length], [5, 12]);
+        g.enter(r.def.kind === "deep" ? W.Deep.room(r) : ROOMS[(r.floor - 1) % ROOMS.length], [5, 12]);
         g.foes = [];
       }
       g.toast = endless ? "第 " + r.floor + " 波" : "第 " + r.floor + " 层" + (r.boss ? " · 首领" : "");
@@ -66,6 +74,7 @@
 
     waves: function (r) {
       var d = r.def, endless = d.kind === "endless";
+      if (d.kind === "deep") return W.Deep.waves(r);
       var tier = Math.min(POOLS.length - 1, (d.pool || 0) + Math.floor((r.floor - 1) / (endless ? 3 : 2)));
       var out = [], rounds = endless ? 1 : 2;
       for (var i = 0; i < rounds; i++) {
@@ -84,6 +93,7 @@
       e.maxHp *= k; e.hp = e.maxHp; e.poiseMax *= k;
       e.t = Object.assign({}, e.t, { dmg: e.t.dmg * (1 + (k - 1) * 0.5) });
       e.hunt = true;
+      if (r.def.kind === "deep") W.Deep.dress(g, e, r);
       e.slot = 300 + r.uid;
       e.netId = ++r.uid;
       g.foes.push(e);
@@ -119,7 +129,7 @@
       var r = g.run, endless = r.def.kind === "endless";
       if (endless) W.Quests.event(g, "wave", null, r.floor);
       if (r.floor >= this.total(r)) { this.finish(g, true); return; }
-      if (endless && r.floor % 3) { this.advance(g); return; }
+      if ((endless || r.def.kind === "deep") && r.floor % 3) { this.advance(g); return; }
       this.offerBoons(g);
     },
 
@@ -150,12 +160,14 @@
       r.over = true;
       var endless = d.kind === "endless";
       var souls = Math.round((endless ? (r.floor - 1) * 60 : win ? d.reward.souls : 0) * W.Build.soulMul(pl));
-      var wicks = W.Build.runWicks(d, win, r.floor - 1);
+      var wicks = W.Build.runWicks(d, win, r.floor - 1), deep = d.kind === "deep" ? W.Deep.settle(g, r) : null;
+      if (deep) { souls = deep.souls; wicks = deep.wicks; }
       pl.souls += souls;
       pl.wicks += wicks;
       if (win) { g.flags["run_" + r.id] = true; W.Quests.event(g, "run", r.id, 1); }
       if (endless) g.flags.arena_best = Math.max(g.flags.arena_best || 0, r.floor - 1);
-      g.result = { win: win, name: d.name, floor: endless ? r.floor - 1 : r.floor, souls: souls, wicks: wicks, endless: endless, best: g.flags.arena_best || 0 };
+      g.result = { win: win, name: d.name, floor: endless ? r.floor - 1 : r.floor, souls: souls, wicks: wicks, endless: endless, best: g.flags.arena_best || 0, deep: !!deep, anomaly: !!(deep && deep.anomaly) };
+      if (deep) { g.result.floor = r.floor - 1; g.result.best = W.Deep.best(g); }
       g.mode = "runend";
       g.cursor = 0;
       G.Sound.play(win ? "level" : "death");

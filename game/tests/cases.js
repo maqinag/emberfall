@@ -476,7 +476,7 @@
   check("暂停菜单进入设置", g.mode === "settings", g.mode);
   press("pause"); tick(1);
   check("设置 Esc 回到暂停", g.mode === "pause", g.mode);
-  g.cursor = 3; press("interact"); tick(1);
+  g.cursor = 4; press("interact"); tick(1);
   check("回到标题", g.mode === "title" && g.titleItems[g.titleItems.length - 1] === "设置", g.mode);
   g.cursor = g.titleItems.length - 1; press("interact"); tick(1);
   check("标题进入设置", g.mode === "settings", g.mode);
@@ -875,7 +875,7 @@
   check("死亡后回营地满血", g.room.id === "camp" && p.hp === p.maxHp && !p.downed, p.hp);
 
   // 放弃
-  RN.start(g, "corridor1"); g.mode = "pause"; g.cursor = 3; press("interact"); tick(2);
+  RN.start(g, "corridor1"); g.mode = "pause"; g.cursor = 4; press("interact"); tick(2);
   check("暂停可放弃挑战", !g.run && g.room.id === "camp", g.room.id);
 
   // 竞技场
@@ -1292,6 +1292,8 @@
   var hot = g.shots[0] && g.shots[0].dmg; p = arena("mage"); p.ember = 80; g.shots = []; p.flip = 1; p.startAttack(g, {}); tick(30);
   check("过载法球加伤", hot > g.shots[0].dmg, hot);
   g.shots = [];
+
+  window.__mossCases({ g: g, W: W, T: T, check: check, tick: tick, arena: arena, foeAt: foeAt });
 
   CB.feint = savedFeint; CB.unblockElite = savedUnblock;
   try { localStorage.removeItem("emberfall.rpg.v1"); } catch (err) { results.push({ name: "storage", pass: false, info: err.message }); }

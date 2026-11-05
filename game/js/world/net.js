@@ -6,7 +6,7 @@
   var SEND_GAP = 1 / 30, WORLD_GAP = 0.05, PING_GAP = 1, REVIVE_TIME = 2, REVIVE_RANGE = 90;
   var SAVE_KEY = "emberfall.rpg.v1", FORWARD_TRIES = 6;
   var FOE = ["x", "y", "vx", "dir", "state", "windup", "windupMax", "lungeT", "lungeMax", "lungeDir", "atkDir", "hurtT", "hurtDir",
-    "hp", "maxHp", "poiseV", "poiseMax", "brokenT", "unblock", "moving", "dead", "deathT", "deathDir", "hitFlash", "atkAnim", "freeze", "phase2", "onGround"];
+    "stMask", "hp", "maxHp", "poiseV", "poiseMax", "brokenT", "unblock", "moving", "dead", "deathT", "deathDir", "hitFlash", "atkAnim", "freeze", "phase2", "onGround"];
   // 只发对方画得出来、用得上的字段。按位置发数组，不带键名
   var HERO = ["x", "y", "vx", "vy", "flip", "hp", "maxHp", "atkAnim", "atkAnimMax", "swingSide", "combo", "rollT", "hitFlash", "landT", "chargeT",
     "stun", "drink", "barrier", "guard", "downed", "air", "onGround"];
@@ -218,6 +218,11 @@
       },
       w: function (g, m) { this.applyWorld(g, m); },
       fx: function (g, m) { W.Skills.show(g, m.k, m.x, m.y, m.d); },
+      st: function (g, m) {
+        var e = g.foes.filter(function (f) { return f.netId === m.id; })[0];
+        if (e) W.Status.add(g, e, m.k, m.p);
+      },
+
       chill: function (g, m) {
         var e = this.foe(g, m.id);
         if (e) g.chillFoe(e, m.c, m.root);
@@ -253,6 +258,8 @@
         W.Pets.onKill(g);
         W.Quests.event(g, "kill", m.key, 1);
         if (m.elite) W.Quests.event(g, "elite", m.key, 1);
+        // 掉落各算各的，对方杀的怪这边也掉一份
+        W.Gear.onKill(g, { x: pl.x, y: pl.y, key: m.key, elite: m.elite });
       }
     },
 

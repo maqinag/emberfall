@@ -13,7 +13,7 @@
       var base = "http://localhost:" + (m ? m[1] : DEFAULT_PORT) + "/";
       fetch(base + "net/info").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
         if (!d || !d.lan) return;
-        var pack = { save: localStorage.getItem(SAVE_KEY), settings: localStorage.getItem(W.Settings.KEY) };
+        var pack = { save: localStorage.getItem(SAVE_KEY), settings: localStorage.getItem(W.Settings.KEY), slots: W.Slots.all(), account: localStorage.getItem(W.Slots.ACCOUNT) };
         location.replace(base + "#import=" + encodeURIComponent(JSON.stringify(pack)));
       }).catch(function () {
         // 服务器可能还在启动；一直连不上就是单机打开，留在本页
@@ -31,6 +31,12 @@
         var own = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
         var valid = incoming && G.HEROES.some(function (h) { return h.id === incoming.hero; });
         if (valid && (!own || (incoming.savedAt || 0) > (own.savedAt || 0))) localStorage.setItem(SAVE_KEY, pack.save);
+        // 这里还在脚本加载阶段，W.Slots 没定义，直接按键名写
+        Object.keys(pack.slots || {}).forEach(function (h) {
+          var key = SAVE_KEY + "." + h, mine = JSON.parse(localStorage.getItem(key) || "null"), theirs = JSON.parse(pack.slots[h]);
+          if (theirs && theirs.hero === h && (!mine || (theirs.savedAt || 0) > (mine.savedAt || 0))) localStorage.setItem(key, pack.slots[h]);
+        });
+        if (pack.account && !localStorage.getItem("emberfall.account.v1")) localStorage.setItem("emberfall.account.v1", pack.account);
         if (pack.settings && !localStorage.getItem(W.Settings.KEY)) {
           localStorage.setItem(W.Settings.KEY, pack.settings);
           W.Settings.load();

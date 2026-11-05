@@ -1,0 +1,72 @@
+/* 炼药和进阶界面 */
+(function () {
+  "use strict";
+
+  var G = window.G, W = G.World, K = W.HUD.kit;
+  var text = K.text, panel = K.panel, fade = K.fade, SERIF = K.SERIF, SANS = K.SANS;
+
+  function back(g, label) {
+    g.mode = "rest";
+    g.cursor = g.restItems.map(function (r) { return r.label; }).indexOf(label);
+  }
+
+  function costText(d) {
+    var L = W.TUNE.HERBS.list;
+    return Object.keys(d.cost).map(function (k) { return L[k].name + " ×" + d.cost[k]; }).join("  ");
+  }
+
+  W.Modes.alchemy = {
+    update: function (g) {
+      var inp = g.input, ids = Object.keys(W.TUNE.HERBS.potions), p = g.player;
+      g.menu(ids.length + 1, "up", "down");
+      if (inp.pausePress || (inp.interactPress && g.cursor === ids.length)) { back(g, "炼药"); return; }
+      var id = ids[g.cursor];
+      if (!id) return;
+      if (inp.interactPress) W.Herbs.brew(g, id);
+      if (inp.skillPress) { p.kitSel = id; G.Sound.play("click"); g.writeSave(); }
+    },
+    draw: function (ctx, g) {
+      var p = g.player, H = W.TUNE.HERBS, ids = Object.keys(H.potions);
+      fade(ctx, 0.62);
+      panel(ctx, 280, 110, 720, 500);
+      text(ctx, "炼药", 640, 160, "600 30px " + SERIF, "#efe2c4", "center");
+      text(ctx, Object.keys(H.list).map(function (k) { return H.list[k].name + " " + (p.herbs[k] || 0); }).join("    "), 640, 192, "400 16px " + SANS, "#a89878", "center");
+      ids.forEach(function (id, i) {
+        var d = H.potions[id], y = 244 + i * 72, on = i === g.cursor, can = W.Herbs.canBrew(p, id);
+        text(ctx, (on ? "›  " : "") + d.name + (p.kitSel === id ? "  ◆" : ""), 330, y, "600 22px " + SERIF, on ? "#ffd98a" : can ? "#c8b89a" : "#6e6450");
+        text(ctx, d.desc + "    " + costText(d), 330, y + 26, "400 15px " + SANS, "#8a7c64");
+        text(ctx, "持有 " + (p.kit[id] || 0) + " / " + H.carry, 950, y, "400 16px " + SANS, "#a89878", "right");
+      });
+      var b = g.cursor === ids.length;
+      text(ctx, (b ? "›  " : "") + "返回", 640, 544, "600 20px " + SERIF, b ? "#ffd98a" : "#9a8c74", "center");
+      text(ctx, K.key("interact") + " 炼一瓶    " + K.key("skill") + " 设为快捷药（◆）    战斗中按 " + K.key("item") + " 使用", 640, 578, "400 14px " + SANS, "#6e6450", "center");
+    }
+  };
+
+  W.Modes.jobs = {
+    update: function (g) {
+      var inp = g.input, p = g.player, list = W.Classes.list(p.id);
+      g.menu(list.length + 1, "up", "down");
+      if (inp.pausePress || (inp.interactPress && g.cursor === list.length)) { back(g, "进阶"); return; }
+      if (g.cursor >= list.length) return;
+      if (inp.interactPress) W.Classes.pick(g, list[g.cursor].id);
+      if (inp.skillPress) W.Classes.reset(g);
+    },
+    draw: function (ctx, g) {
+      var p = g.player, list = W.Classes.list(p.id), J = W.TUNE.JOBS;
+      fade(ctx, 0.62);
+      panel(ctx, 240, 110, 800, 500);
+      text(ctx, "进阶", 640, 160, "600 30px " + SERIF, "#efe2c4", "center");
+      text(ctx, p.job ? "已选定。重置要 " + J.reset + " 龙魂" : "二选一，之后可以花龙魂重置", 640, 192, "400 16px " + SANS, "#a89878", "center");
+      list.forEach(function (j, i) {
+        var y = 246 + i * 136, on = i === g.cursor, mine = p.job === j.id;
+        text(ctx, (on ? "›  " : "") + j.name + (mine ? "  ◆" : ""), 300, y, "600 24px " + SERIF, on ? "#ffd98a" : mine ? "#e3b23c" : "#c8b89a");
+        text(ctx, "被动：" + j.desc, 300, y + 32, "400 16px " + SANS, "#a89878");
+        text(ctx, "终极 · " + j.ult.name + "（" + j.ult.cost + " 余烬）：" + j.ult.desc, 300, y + 60, "400 16px " + SANS, "#a89878");
+      });
+      var b = g.cursor === list.length;
+      text(ctx, (b ? "›  " : "") + "返回", 640, 544, "600 20px " + SERIF, b ? "#ffd98a" : "#9a8c74", "center");
+      text(ctx, K.key("interact") + " 选定    " + K.key("skill") + " 重置    终极技能按 " + K.key("ult"), 640, 578, "400 14px " + SANS, "#6e6450", "center");
+    }
+  };
+})();

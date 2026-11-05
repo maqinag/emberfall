@@ -58,10 +58,12 @@
   p.number = function (x, y, n, col) { this.nums.push({ x: x, y: y, n: n, col: col, life: 0.8 }); };
   p.shoot = function (o) { this.shots.push(o); };
 
-  p.hitFoe = function (e, dmg, dir, heavy) {
+  p.hitFoe = function (e, dmg, dir, heavy, ranged) {
     if (e.chillT > 0 || e.freeze > 0) dmg *= this.player.tal("hunter");
     if (this.player.tal("streak")) this.player.streakN = (this.player.streakN || 0) + 1;
-    e.damage(dmg, dir, this, heavy);
+    e.damage(dmg, dir, this, heavy, ranged);
+    W.Runes.onHit(this, e, dmg);
+    W.Legend.fire(this, this.player, "hit", { e: e, dmg: dmg, heavy: heavy, ranged: ranged });
     this.kick = (dir || 0) * (heavy ? 10 : 5);
     if (G.Sound.ctx) {
       G.Sound.tone(heavy ? 74 : 96, 0.12, "sine", 0.55, 42);
@@ -134,6 +136,7 @@
     W.Feel.spark(this, this.player.x + this.player.flip * 26, this.player.y - 44, this.player.flip, "#fff3c4");
     this.burst(this.player.x + this.player.flip * 26, this.player.y - 44, "#fff3c4", 22);
     this.number(this.player.x, this.player.y - 96, "弹反", "#ffe08a");
+    W.Legend.fire(this, this.player, "parry");
     this.hitstop(0.1);
     this.shake(6);
     G.Sound.play("crit");
@@ -144,6 +147,9 @@
   p.onKill = function (e) {
     if (this.coop) W.Net.send({ t: "kill", key: e.key, elite: !!e.elite, souls: e.t.souls });
     this.player.souls += Math.round(e.t.souls * this.player.relicMul("souls"));
+    W.Gear.onKill(this, e);
+    W.Roster.note("foes", e.key);
+    W.Legend.fire(this, this.player, "kill", { e: e });
     var kh = this.player.tal("killHeal");
     if (kh > 0) this.player.hp = Math.min(this.player.maxHp, this.player.hp + this.player.maxHp * kh);
     this.burst(e.x, e.y - e.h / 2, "#7fe0d0", 20);
@@ -166,6 +172,7 @@
       if (drop) { this.toast = "获得武器 " + drop.name + "：" + drop.desc + "（E 切换）"; this.toastT = 6; }
     }
     this.room.rects = this.room.rects.filter(function (r) { return !r.gate; });
+    W.BossMoss.down(this);
     this.shake(16);
     this.hitstop(0.12);
     this.slowT = 1.4;
@@ -189,7 +196,7 @@
   };
 
   p.bossPhase = function (b) {
-    if (b.key === "ashlord" && !this.run) this.say("ashlord_rage");
+    if ((b.key === "ashlord" || b.key === "forestking") && !this.run) this.say(b.key + "_rage");
     this.burst(b.x, b.y - b.h / 2, "#ff8a3d", 40);
     this.shake(12);
   };

@@ -205,7 +205,7 @@
     // 柱子细而稀、半透明：只给纵深，绝不能挡住人和怪
     x.globalAlpha = 0.5;
     for (var fx = 300 + rng() * 300; fx < fw; fx += 1100 + rng() * 800) {
-      if (theme === "rampart" || theme === "rift" || theme === "lamp") continue;
+      if (theme === "rampart" || theme === "rift" || theme === "lamp" || theme === "moss") continue;
       var w = 20 + rng() * 16;
       x.fillRect(fx, -10, w, 740);
       x.fillRect(fx - 9, 96, w + 18, 10);
@@ -225,7 +225,7 @@
   }
 
   W.Bake = function (room) {
-    var T = W.T, pw = room.w * T, ph = room.h * T, theme = THEMES[room.id] || "arcade";
+    var T = W.T, pw = room.w * T, ph = room.h * T, theme = room.theme || THEMES[room.id] || "arcade";
     var rng = U.seeded(U.hash("room:" + room.id) >>> 0 || 7);
     var L = layer(pw, ph, K), x = L.x;
     var D = W.Decor;
@@ -254,7 +254,7 @@
 
     room.baked = L.c;
     room.rays = ctx.rays;
-    room.far = D.far(room, rng, !!SKY[theme], layer, K);
+    room.far = D.far(room, rng, !!(SKY[theme] || room.sky), layer, K);
     room.front = frontLayer(room, rng, theme);
   };
 })();

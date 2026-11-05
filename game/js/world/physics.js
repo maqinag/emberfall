@@ -35,6 +35,7 @@
       e.x += e.vx * dt;
       for (i = 0; i < room.rects.length; i++) {
         r = room.rects[i];
+        if (r.root && e.sinking) continue;
         if (overlap(e.x - hw, e.y - e.h, e.w, e.h, r)) {
           if (e.vx > 0) { e.x = r.x - hw; e.hitWall = 1; } else if (e.vx < 0) { e.x = r.x + r.w + hw; e.hitWall = -1; }
           e.vx = 0;
@@ -45,6 +46,7 @@
       e.onGround = false;
       for (i = 0; i < room.rects.length; i++) {
         r = room.rects[i];
+        if (r.root && e.sinking) continue;
         if (overlap(e.x - hw, e.y - e.h, e.w, e.h, r)) {
           if (e.vy > 0) { e.y = r.y; e.onGround = true; } else if (e.vy < 0) { e.y = r.y + r.h + e.h; }
           e.vy = 0;

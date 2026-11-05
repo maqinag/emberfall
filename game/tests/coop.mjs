@@ -261,7 +261,7 @@ try {
   await until(() => A.ev("G.World.Net.peer"));
   await A.ev("__game.cursor = 2; __game.input.interactPress = true; 1");
   await until(() => B.ev("!!__game.run"));
-  await A.ev("__game.player.iframe = 999; __game.mode = 'pause'; __game.cursor = 3; __game.input.interactPress = true; 1");
+  await A.ev("__game.player.iframe = 999; __game.mode = 'pause'; __game.cursor = 4; __game.input.interactPress = true; 1");
   check("放弃后回营地，龙魂保留", await until(() => A.ev("__game.room.id === 'camp' && __game.player.id === 'mage' && __game.player.souls >= window.__s0 && !__game.coop")));
   check("房主退出后队友被结算", await until(() => B.ev("__game.mode === 'runend'")));
 
@@ -272,7 +272,7 @@ try {
   await until(() => A.ev("G.World.Net.role"));
   await B.ev("G.World.Modes.netlobby.open(__game); 1");
   await until(() => A.ev("G.World.Net.peer"));
-  await A.ev("__game.cursor = 4; __game.input.interactPress = true; 1");
+  await A.ev("__game.cursor = 5; __game.input.interactPress = true; 1");
   check("房主进入决斗", await until(() => A.ev("!!__game.duel && __game.room.id === 'rift_c'")));
   check("对手同步进入", await until(() => B.ev("!!__game.duel && __game.room.id === 'rift_c'")));
   check("双方血量统一", await A.ev("Math.round(__game.player.maxHp) === G.World.TUNE.DUEL.hp") && await B.ev("Math.round(__game.player.maxHp) === G.World.TUNE.DUEL.hp"));
@@ -311,7 +311,7 @@ try {
   await until(() => A.ev("G.World.Net.role"));
   await B.ev("G.World.Modes.netlobby.open(__game); 1");
   await until(() => A.ev("G.World.Net.peer"));
-  await A.ev("__game.cursor = 4; __game.input.interactPress = true; 1");
+  await A.ev("__game.cursor = 5; __game.input.interactPress = true; 1");
   await until(() => B.ev("!!__game.duel"));
   await B.ev("G.World.Run.exit(__game); 1");
   check("对手掉线算你赢", await until(() => A.ev("__game.mode === 'runend' && __game.result.win && __game.result.duel")));

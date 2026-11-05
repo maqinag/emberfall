@@ -196,7 +196,7 @@
   add(room("camp", "末灯营地", 52, 15, 12, { T: [0, 52] }, {
     tint: "#c9804a", open: true, camUp: 46,
     glow: [[26, 5.4, 700], [12.6, 10, 240], [30.4, 10, 240], [43.4, 10, 240], [36, 10, 300]],
-    objects: [{ kind: "npc", who: "atai", x: 7, y: 12, talk: "atai_camp" }, { kind: "fire", id: "camp", x: 10, y: 12 },
+    objects: [{ kind: "rope", x: 3.5, y: 12, needs: "act1_done", to: "moss_mouth", at: [5, 17], label: "顺绳下到苔庭" }, { kind: "npc", who: "atai", x: 7, y: 12, talk: "atai_camp" }, { kind: "fire", id: "camp", x: 10, y: 12 },
       { kind: "npc", who: "refugee", v: 0, x: 14, y: 12, talk: "refugee_a" }, { kind: "shop", x: 18, y: 12 }, { kind: "board", x: 22, y: 12 },
       { kind: "npc", who: "wenqiu", x: 24, y: 12, talk: "wenqiu_camp" }, { kind: "build", x: 27.5, y: 12 }, { kind: "npc", who: "refugee", v: 1, x: 31, y: 12, talk: "refugee_b" },
       { kind: "portal", x: 36, y: 12 }, { kind: "nest", x: 39.5, y: 12 }, { kind: "npc", who: "refugee", v: 2, x: 42, y: 12, talk: "refugee_c" }, { kind: "netstone", x: 47, y: 12 }]
@@ -214,5 +214,6 @@
   G.World = G.World || {};
   G.World.T = T;
   G.World.ROOMS = ROOMS;
+  G.World.addRoom = function (id, name, w, h, floor, gaps, spec) { add(room(id, name, w, h, floor, gaps, spec)); };
   G.World.START = { room: "gate", at: [4, 12] };
 })();

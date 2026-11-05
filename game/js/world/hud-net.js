@@ -31,7 +31,9 @@
       if (N.role !== "host") return;
       var keys = Object.keys(W.TUNE.RUNS).concat("duel");
       g.menu(keys.length, "up", "down");
-      if (inp.interactPress && N.peer) N.host(g, keys[g.cursor]);
+      if (!inp.interactPress || !N.peer) return;
+      if (keys[g.cursor] === "deep" && !g.flags.act2_done) { g.toast = "先走完第二幕才能开深根"; g.toastT = 3; G.Sound.play("click"); return; }
+      N.host(g, keys[g.cursor]);
     },
 
     draw: function (ctx, g) {

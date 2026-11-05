@@ -21,7 +21,7 @@
   var p = Game.prototype;
 
   p.refreshTitle = function () {
-    this.titleItems = (this.save ? ["继续", "新的旅程"] : ["新的旅程"]).concat(["设置"]);
+    this.titleItems = (this.save ? ["继续", "选择英雄"] : ["新的旅程"]).concat(["设置"]);
   };
 
   p.openSettings = function () {
@@ -43,7 +43,7 @@
     var pl = this.player;
     this.save = {
       hero: pl.id, fire: this.fire, souls: pl.souls, level: pl.level, up: pl.up, abilities: pl.abilities,
-      relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents, bonusPts: pl.bonusPts, pets: pl.pets, pet: pl.pet, wicks: pl.wicks, build: pl.build, skills: pl.skills,
+      herbs: pl.herbs, kit: pl.kit, kitSel: pl.kitSel, job: pl.job, gear: pl.gear, bag: pl.bag, dust: pl.dust, runes: pl.runes, socket: pl.socket, relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents, bonusPts: pl.bonusPts, pets: pl.pets, pet: pl.pet, wicks: pl.wicks, build: pl.build, skills: pl.skills,
       weapons: pl.weapons, wlevels: pl.wlevels, equipped: pl.weaponId,
       flags: this.flags, visited: this.visited, stain: this.stain || null, savedAt: Date.now()
     };
@@ -64,6 +64,7 @@
     this.player = new W.Player(s.hero, s);
     this.flags = s.flags || {}; this.visited = s.visited || {}; this.stain = s.stain; this.fire = s.fire;
     this.killed = {}; this.run = null;
+    W.Rotate.refresh(this);
     this.enter(this.fire.room, this.fire.at);
     this.mode = "play";
   };
@@ -75,25 +76,31 @@
     this.room = room;
     this.player.place(at[0] * T + T / 2, at[1] * T);
     this.safe = { x: this.player.x, y: this.player.y };
+    W.Gear.sweep(this);
     this.foes = []; this.shots = []; this.rocks = []; this.boss = null; this.gate = null; this.arena = null;
     var killed = this.killed[id] || {};
     room.foes.forEach(function (f, i) {
       if (!killed[i]) {
         var e = new W.Enemy(f[0], f[1] * T, f[2] * T, false, !!f[3]);
         e.slot = i;
+        W.Affix.dress(this, e);
+        W.NewPlus.dress(this, e);
         this.foes.push(e);
       }
     }, this);
     if (room.boss && !this.flags[room.boss + "_dead"]) {
       this.boss = new W.Enemy(room.boss, room.w * T * 0.72, room.floor * T, true);
+      W.NewPlus.dress(this, this.boss);
       this.foes.push(this.boss);
     }
     room.rects = room.rects.filter(function (r) { return !r.gate; });
     W.Mechs.prepare(this, room);
+    W.Moss.prepare(this, room);
     if (id === "throne" && !this.flags.ashlord_dead) {
       room.rects.push({ x: (room.w - 2) * T, y: 9 * T, w: 2 * T, h: 4 * T, gate: true });
     }
     if (!this.visited[id]) { this.visited[id] = 1; this.areaT = 3; }
+    if (room.area === "moss") this.flags.elements = true;
     if (room.id === "belfry") this.flags.belfry_seen = this.flags.belfry_seen || false;
     this.camSnap();
   };
@@ -146,6 +153,8 @@
     }
 
     W.Mechs.update(this, dt);
+    W.Moss.update(this, dt);
+    W.Gear.tick(this, dt);
     W.Encounter.update(this, dt);
     W.Run.update(this, dt);
     W.Duel.update(this, dt);
@@ -172,7 +181,7 @@
     }
 
     var near = this.nearObject();
-    this.prompt = this.promptFor(near);
+    this.prompt = this.promptFor(near) || W.Moves.prompt(this);
     if (near && this.input.interactPress) this.interact(near);
     if (this.input.mapPress) {
       this.mode = room.id === "camp" ? "hub" : "map";
@@ -193,7 +202,9 @@
     var pl = this.player, r = this.room, pw = r.w * T, ph = r.h * T;
     var side = pl.x < 10 ? "L" : pl.x > pw - 10 ? "R" : pl.y - pl.h < 6 ? "T" : pl.y > ph + 40 ? "B" : null;
     if (!side || this.pending) return;
-    var ex = r.exits.filter(function (x) { return x.side === side; })[0];
+    // 同一面墙可以有上下两个出口，按脚下所在的行区分
+    var row = pl.y / T;
+    var ex = r.exits.filter(function (x) { return x.side === side && (!x.rows || (row > x.rows[0] && row <= x.rows[1] + 0.1)); })[0];
     if (ex) this.go(ex);
   };
 
@@ -203,6 +214,7 @@
       var s = this.shots[i];
       s.life -= dt;
       s.x += s.vx * dt; s.y += s.vy * dt;
+      W.Moss.shot(this, s);
       var box = { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }, gone = s.life <= 0;
       if (!s.ground) {
         for (var k = 0; k < this.room.rects.length && !gone; k++) {
@@ -219,7 +231,8 @@
           if (e.dead || s.hit.indexOf(e) >= 0) continue;
           if (P.overlap(e.x - e.w / 2, e.y - e.h, e.w, e.h, box)) {
             s.hit.push(e);
-            this.hitFoe(e, s.dmg, s.vx > 0 ? 1 : -1, !!s.heavy);
+            this.hitFoe(e, s.dmg, s.vx > 0 ? 1 : -1, !!s.heavy, !s.split); // 分裂出来的箭不再分裂
+            W.Status.shot(this, e, s);
             if (s.chill) this.chillFoe(e, s.chill, s.root);
             if (!s.pierce) gone = true;
           }
@@ -238,6 +251,7 @@
         if (s.kind !== "wave") gone = true;
       }
       if (gone) {
+        if (s.puff) W.Moss.puff(this, s.x, s.y);
         if (s.blast) this.hitArea(s.x - s.blast, s.y - s.blast, s.blast * 2, s.blast * 2, s.dmg * (s.blastMul || 1), 0);
         this.burst(s.x, s.y, s.owner === "hero" ? "#ffcf8a" : "#ff7a3a", s.blast ? 34 : 6);
         if (s.blast) this.shake(8);
@@ -291,7 +305,12 @@
         break;
       case "select":
         this.menu(3, "left", "right");
-        if (inp.interactPress) this.newGame(G.HEROES[this.cursor].id);
+        var heroId = G.HEROES[this.cursor].id;
+        if (inp.interactPress) { W.Slots.choose(this, heroId); this.selArm = null; }
+        else if (inp.skillPress && W.Slots.info(heroId)) {
+          // 按两次才算，防止手滑
+          if (this.selArm === heroId) { W.Slots.restart(this, heroId); this.selArm = null; } else this.selArm = heroId;
+        }
         break;
       case "intro":
         this.introT += dt;
@@ -346,11 +365,15 @@
         if (inp.mapPress || inp.pausePress) this.mode = "play";
         break;
       case "pause":
-        this.menu(4, "up", "down");
+        this.menu(5, "up", "down");
         if (inp.pausePress || (inp.interactPress && this.cursor === 0)) this.mode = "play";
         else if (inp.interactPress && this.cursor === 1) this.openSettings();
         else if (inp.interactPress && this.cursor === 2) W.Quests.open(this, false);
-        else if (inp.interactPress && this.run) W.Run.exit(this);
+        else if (inp.interactPress && this.cursor === 3) this.mode = "roster";
+        else if (inp.interactPress && this.run) {
+          // 深根没有通关一说，中途退出也按打到的层数结算
+          if (this.run.def.kind === "deep") W.Run.finish(this, false); else W.Run.exit(this);
+        }
         else if (inp.interactPress) {
           this.writeSave();
           this.mode = "title";
@@ -371,7 +394,10 @@
         break;
       case "ending":
         this.endT += dt;
-        if (this.endT > 3.5 && inp.interactPress) { this.mode = "arrival"; this.arriveT = 0; }
+        if (this.endT > 3.5 && inp.interactPress) {
+          if (this.room.area) W.Names.finish(this);
+          else { this.mode = "arrival"; this.arriveT = 0; }
+        }
         break;
       default:
         if (W.Modes[this.mode]) W.Modes[this.mode].update(this, dt);
@@ -433,6 +459,9 @@
     });
     W.Encounter.drawGates(ctx, this);
     W.Mechs.draw(ctx, this, t);
+    W.Moss.draw(ctx, this, t);
+    W.Moves.draw(ctx, this, t);
+    W.Gear.draw(ctx, this, t);
     this.foes.forEach(function (e) { G.Art.drawMonster(ctx, e, t); W.Props.foeMarks(ctx, e, g, t); });
     var pl = this.player;
     if (pl.iframe <= 0 || pl.rollT > 0 || pl.execT > 0 || Math.floor(t * 18) % 2 === 0) G.Art.drawHero(ctx, pl, t);
@@ -440,6 +469,7 @@
     W.Pets.draw(ctx, pl, t);
     W.Net.draw(ctx, this, t);
     this.shots.forEach(function (q) { W.Props.shot(ctx, q); });
+    W.Moss.drawFog(ctx, this, t);
     W.Feel.draw(ctx, this);
     this.parts.forEach(function (q) {
       ctx.globalAlpha = Math.min(1, q.life * 3);
@@ -518,6 +548,16 @@
     if (k) game.input[k] = false;
   });
   window.addEventListener("blur", function () { game.input = {}; });
+
+  // 菜单里滚轮等于上下键。攒够一格才动，触控板不会一下滑到底
+  var WHEEL_STEP = 60, wheel = 0;
+  window.addEventListener("wheel", function (ev) {
+    if (game.mode === "play") return;
+    wheel += ev.deltaY;
+    if (Math.abs(wheel) < WHEEL_STEP) return;
+    game.input[wheel > 0 ? "downPress" : "upPress"] = true;
+    wheel = 0;
+  }, { passive: true });
 
   var last = U.now();
   function frame(now) {

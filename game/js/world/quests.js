@@ -54,6 +54,26 @@
       giver: "board", title: "第一根梁", who: "委托板",
       desc: "在修缮台修好任意一处。",
       goal: { ev: "build", n: 1 }, reward: { souls: 400 }
+    },
+    moss_bugs: {
+      giver: "board", title: "灭光", who: "委托板", after: "elements",
+      desc: "击败 10 群噬光虫。",
+      goal: { ev: "kill", key: "swarm", n: 10 }, reward: { souls: 800 }
+    },
+    moss_wood: {
+      giver: "board", title: "伐木", who: "委托板", after: "elements",
+      desc: "击败 5 只苔甲树精。",
+      goal: { ev: "kill", key: "treant", n: 5 }, reward: { talent: 1 }
+    },
+    moss_names: {
+      giver: "board", title: "五个名字", who: "委托板", after: "elements",
+      desc: "在苔庭找到全部 5 条名根。怎么处置它们，由你决定。",
+      goal: { ev: "name", n: 5 }, reward: { souls: 1200 }
+    },
+    moss_king: {
+      giver: "board", title: "问问树", who: "委托板", after: "elements",
+      desc: "击败林中古王。",
+      goal: { ev: "kill", key: "forestking", n: 1 }, reward: { talent: 2 }
     }
   };
 
@@ -119,21 +139,33 @@
       }, this);
     },
 
-    board: function () {
-      return Object.keys(LIST).filter(function (id) { return LIST[id].giver === "board"; });
+    board: function (g) {
+      W.Rotate.refresh(g);
+      return Object.keys(LIST).filter(function (id) { return LIST[id].giver === "board" && (!LIST[id].after || g.flags[LIST[id].after]); });
     },
 
     journal: function (g) {
       return Object.keys(LIST).filter(function (id) { return this.state(g, id); }, this);
     },
 
-    rows: function (g) { return g.questBoard ? this.board() : this.journal(g); },
+    // 能交付的排最前，已完成的沉到最后，其余保持原顺序
+    rows: function (g) {
+      var self = this, list = g.questBoard ? this.board(g) : this.journal(g);
+      function rank(id) {
+        var s = self.state(g, id);
+        return self.ready(g, id) ? 0 : s && s.done ? 2 : 1;
+      }
+      return list.map(function (id, i) { return { id: id, i: i, r: rank(id) }; })
+        .sort(function (a, b) { return a.r - b.r || a.i - b.i; })
+        .map(function (x) { return x.id; });
+    },
 
     open: function (g, board) {
       g.questBoard = board;
       g.questBack = g.mode;
       g.mode = "quests";
       g.cursor = 0;
+      g.questTop = 0;
     }
   };
 })();

@@ -159,6 +159,7 @@
       corridor1: { kind: "tower", name: "余烬回廊 · 浅层", desc: "4 层，尽头是断誓者的残影", floors: 4, boss: "oath", scale: 1, pool: 0, reward: { souls: 800, wicks: 2 } },
       corridor2: { kind: "tower", name: "余烬回廊 · 深层", desc: "6 层，尽头是灰烬领主的残影", floors: 6, boss: "ashlord", scale: 1.5, pool: 2, reward: { souls: 2500, wicks: 4 }, needs: "run_corridor1" },
       arena: { kind: "endless", name: "燃烬竞技场", desc: "一波接一波，每 3 波选一次祝福", scale: 1.1, pool: 0 },
+      deep: { kind: "deep", name: "深根", desc: "没有尽头。每 5 层一位首领，也是一个检查点", scale: 1, needs: "act2_done", lock: "先走完第二幕" },
       rush: { kind: "rush", name: "Boss 连战", desc: "连续击败两位首领", stages: ["oath", "ashlord"], scale: 1.25, reward: { souls: 2000, wicks: 5 }, needs: "run_corridor1" }
     },
     BOONS: [

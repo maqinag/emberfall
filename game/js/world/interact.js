@@ -27,6 +27,9 @@
       if (Math.abs(o.x * T - pl.x) < 70 && Math.abs(o.y * T - pl.y) < 90) {
         if (o.needs && !this.flags[o.needs]) continue;
         if (o.kind === "altar" && pl.abilities[o.grants]) continue;
+        if (o.kind === "rope" && this.coop) continue; // 苔庭还不进联机
+        if (o.kind === "nameroot" && this.flags["name_" + o.id]) continue;
+        if (o.kind === "herb" && W.Herbs.cut(this, o)) continue;
         if (o.kind === "chest" && this.flags["chest_" + o.id]) continue;
         if (o.kind === "lever" && W.Mechs.pulled(this, o)) continue;
         best = o;
@@ -37,11 +40,14 @@
 
   p.promptFor = function (o) {
     if (!o) return "";
-    return o.kind === "fire" ? "点火歇脚" : o.kind === "stele" ? "读碑文" : o.kind === "altar" ? "拾取" : o.kind === "chest" ? "打开" : o.kind === "lever" ? "拉动" : o.kind === "shop" ? "交易" : o.kind === "board" ? "查看委托" : o.kind === "portal" ? "走进裂隙" : o.kind === "netstone" ? "触摸同火石" : o.kind === "nest" ? "看看灯灵" : o.kind === "build" ? "修缮营地" : "交谈";
+    return o.kind === "rope" ? o.label : o.kind === "herb" ? "采集" : o.kind === "nameroot" ? "把手放在根上" : o.kind === "fire" ? "点火歇脚" : o.kind === "stele" ? "读碑文" : o.kind === "altar" ? "拾取" : o.kind === "chest" ? "打开" : o.kind === "lever" ? "拉动" : o.kind === "shop" ? "交易" : o.kind === "board" ? "查看委托" : o.kind === "portal" ? "走进裂隙" : o.kind === "netstone" ? "触摸同火石" : o.kind === "nest" ? "看看灯灵" : o.kind === "build" ? "修缮营地" : "交谈";
   };
 
   p.interact = function (o) {
     if (o.kind === "fire") { this.rest(o); return; }
+    if (o.kind === "rope") { this.go({ to: o.to, at: o.at }); return; }
+    if (o.kind === "nameroot") { W.Names.open(this, o.id); return; }
+    if (o.kind === "herb") { W.Herbs.pick(this, o); return; }
     if (o.kind === "altar") {
       var ab = W.ABILITIES[o.grants];
       this.player.abilities[o.grants] = true;
@@ -76,6 +82,15 @@
   p.grant = function (gv) {
     var pl = this.player, arm = gv.weaponSlot ? W.Arms.give(pl, gv.weaponSlot) : null;
     if (arm) return "获得武器 " + arm.name + "：" + arm.desc + "（E 切换）";
+    if (gv.rune) {
+      W.Runes.give(pl, gv.rune);
+      return "获得符文 " + W.Runes.def(gv.rune).name + "：" + W.Runes.def(gv.rune).desc + "（在篝火镶嵌）";
+    }
+    if (gv.gear !== undefined) {
+      var made = W.Gear.roll(gv.gear);
+      W.Gear.take(this, made);
+      return "获得 " + made.name + "（在篝火穿戴）";
+    }
     if (gv.relic) {
       var r = W.TUNE.RELICS[gv.relic];
       pl.relics.push(gv.relic);
@@ -153,6 +168,13 @@
       { label: "技能", val: function () { return pl.skills.filter(Boolean).length + " / 2"; }, act: function () { self.mode = "skills"; self.cursor = 0; } },
       { label: "起身", act: function () { self.enter(self.room.id, self.fire.at); self.mode = "play"; self.writeSave(); } }
     ];
+    if (this.flags.elements) {
+      this.restItems.splice(8, 0, { label: "装备", val: function () { return pl.bag.length + " 件在包里"; }, act: function () { self.mode = "gear"; self.gearTab = false; self.cursor = 0; } });
+      this.restItems.splice(9, 0, { label: "炼药", val: function () { return pl.kitSel ? W.TUNE.HERBS.potions[pl.kitSel].name : "未设快捷药"; }, act: function () { self.mode = "alchemy"; self.cursor = 0; } });
+    }
+    if (W.Classes.open(this)) {
+      this.restItems.splice(10, 0, { label: "进阶", val: function () { var j = W.Classes.def(pl); return j ? j.name : "可以选择"; }, act: function () { self.mode = "jobs"; self.cursor = 0; } });
+    }
   };
   };
 })();
