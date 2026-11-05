@@ -17,7 +17,8 @@
 
     mul: function (p, key) {
       var m = 1;
-      this.sockets(p).forEach(function (id) { m *= W.Runes.def(id)[key] || 1; });
+      // 符文的 elem 是元素名，和词缀同名，只能乘数字
+      this.sockets(p).forEach(function (id) { var v = W.Runes.def(id)[key]; if (typeof v === "number") m *= v; });
       return m;
     },
 

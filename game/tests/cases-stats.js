@@ -83,6 +83,36 @@ window.__statsCases = function (k) {
   check("未知套装不崩", ST.sets(p).length === 0);
   p.gear = {};
   ["ranger", "mage"].forEach(function (h) { var q = arena(h, "ante", [8, 12]); g.foes = []; g.mode = "gear"; g.gearTab = 2; g.cursor = 0; W.Modes.gear.draw(ctx, g); check(h + " 属性页能画", ST.combat(q).length === 12); });
+  /* 所有词缀在任何符文、遗物、祝福组合下都得是数字：elem 曾和符文字段同名，把首领血量算成 NaN */
+  var q = field(), keys = Object.keys(W.TUNE.GEAR.stats), bad = [];
+  W.Runes.ids().forEach(function (a) {
+    W.Runes.ids().forEach(function (b) {
+      q.socket = {}; q.socket[q.weaponId] = [a, b];
+      keys.forEach(function (k) { if (!isFinite(q.relicMul(k))) bad.push(a + "+" + b + " " + k); });
+    });
+  });
+  q.socket = {}; q.worn = Object.keys(W.TUNE.RELICS); q.boons = W.TUNE.BOONS.slice();
+  keys.forEach(function (k) { if (!isFinite(q.relicMul(k))) bad.push("遗物祝福 " + k); });
+  q.worn = []; q.boons = [];
+  check("词缀倍率都是数字", !bad.length, bad.slice(0, 4).join());
+
+  /* 走实战：元素符文加技能打首领，血量不能变 NaN，打得死 */
+  ["ember", "venom", "rime", "volt"].forEach(function (rune) {
+    var m = arena("mage", "ante", [8, 12]); g.flags = { arena_ante: true, act1_done: true, elements: true }; g.foes = [];
+    m.socket = {}; m.socket[m.weaponId] = [rune]; m.level = 30; m.skills = ["nova", "blizzard", "chain", "inferno"];
+    var boss = new W.Enemy("sporemother", m.x + 200, m.y, true); boss.active = true; boss.cd = 99; g.foes.push(boss); g.boss = boss;
+    for (var n = 0; n < 1200 && !boss.dead; n++) {
+      m.iframe = 9; m.ember = 100;
+      g.input = n % 30 === 0 ? { skillPress: n % 60 === 0, skill4Press: n % 60 !== 0 } : {};
+      tick(1);
+    }
+    g.input = {};
+    check(rune + " 符文打首领血量正常", isFinite(boss.hp), boss.hp);
+    check(rune + " 符文首领打得死", boss.dead, boss.hp);
+    g.boss = null;
+  });
+  g.mode = "play"; g.foes = [];
+
   check("键位有默认值", W.Settings.data.keys.bag === "c");
   check("按键页放得下", W.Settings.ACTIONS.length <= 20, W.Settings.ACTIONS.length);
   g.mode = "play"; g.input = {}; g.gearFrom = null; g.gearTab = 0;

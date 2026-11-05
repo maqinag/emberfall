@@ -78,7 +78,7 @@
         ctx.fill();
       }
       var lv = p.wlevels[p.weaponId] || 0;
-      text(ctx, p.wdef.name + (lv ? " +" + lv : "") + (p.weapons.length > 1 ? "   " + key("swap") : ""), 116, 92, "600 15px " + SERIF, "#c8b89a");
+      text(ctx, p.wdef.name + (lv ? " +" + lv : "") + (p.weapons.length > 1 ? "   " + key("swap") : ""), Math.max(116, 44 + p.flaskMax * 20), 92, "600 15px " + SERIF, "#c8b89a");
       text(ctx, "龙魂 " + p.souls, 1246, 44, "600 20px " + SERIF, "#e8d6a8", "right");
       W.Skills.hud(ctx, p);
       W.Moveset.hud(ctx, p);
