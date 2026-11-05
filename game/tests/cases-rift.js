@@ -76,7 +76,7 @@ window.__riftCases = function (k) {
   check("烬渊里倒下结算", g.mode === "runend" && !g.result.win, g.mode);
   W.Modes.runend.draw(ctx, g); RN.exit(g); g.mode = "play";
 
-  check("联机大厅没有烬渊", (function () { var g2 = W.Modes.netlobby; return !!g2 && String(g2.update).indexOf("coopRuns") >= 0; })());
+  check("烬渊没有联机选项", !W.Modes.runpick.online(RN.list(g).filter(function (r) { return r.id === "rift"; })[0]));
 
   /* 精英群 */
   start(); g.foes = [];

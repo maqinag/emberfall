@@ -13,6 +13,8 @@
 
   window.addEventListener("keydown", function (ev) {
     if (typing(ev)) return;
+    // 聊天栏开着但焦点被点走了：按键还给输入框，不能操作角色
+    if (game.chatOpen) { W.ChatInput.refocus(); return; }
     var raw = (ev.key || "").toLowerCase();
     // 改键时下一次按键归它，不触发游戏动作
     if (game.listening) {

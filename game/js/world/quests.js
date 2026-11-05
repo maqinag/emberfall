@@ -47,7 +47,7 @@
     },
     first_duel: {
       giver: "board", title: "石上论高下", who: "委托板",
-      desc: "在同火石赢下一场决斗。",
+      desc: "在裂隙匹配一场决斗并赢下来。",
       goal: { ev: "duel", n: 1 }, reward: { souls: 500 }
     },
     first_build: {

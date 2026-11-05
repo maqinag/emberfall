@@ -15,7 +15,7 @@
   var N = W.Net = {
     SAVE_KEY: SAVE_KEY,
     lan: false, ips: [], port: 0,
-    ws: null, status: "off", role: null, peer: false, hero: "vanguard", peerHero: null,
+    ws: null, status: "off", role: null, peer: false, hero: "vanguard", peerHero: null, id: 0, want: null, waitT: 0, queues: {},
     sendT: 0, worldT: 0, pingT: 0, rtt: 0, clock: S.clock(), rt: 0, reviveT: 0, myBoon: false, peerBoon: false,
 
     probe: function () {
@@ -44,7 +44,38 @@
       var ws = this.ws;
       this.ws = null;
       if (ws) ws.close();
-      this.status = "off"; this.role = null; this.peer = false; this.peerHero = null;
+      this.status = "off"; this.role = null; this.peer = false; this.peerHero = null; this.id = 0; this.want = null;
+      W.Hall.clear();
+    },
+
+    // 排队只能在营地开始，真正配对由服务器决定
+    queue: function (g, run) {
+      if (!this.lan || !g.flags.act1_done || g.room.id !== "camp") return false;
+      this.hero = g.player.id;
+      this.want = run;
+      this.waitT = 0;
+      g.mode = "queue";
+      if (this.status === "on") this.sendQueue();
+      else if (!this.ws) this.connect(g);
+      return true;
+    },
+
+    sendQueue: function () { this.send({ t: "queue", run: this.want, hero: this.hero }); },
+
+    unqueue: function (g) {
+      this.send({ t: "unqueue" });
+      this.want = null;
+      g.mode = "challenge";
+      g.cursor = g.pickCursor || 0;
+    },
+
+    // 排队途中断线不能把人留在等待页
+    queueLost: function (g, msg) {
+      this.want = null;
+      if (g.mode !== "queue") return;
+      g.mode = "play";
+      g.toast = msg;
+      g.toastT = 3;
     },
 
     send: function (o) {
@@ -53,7 +84,9 @@
 
     lost: function (g) {
       this.ws = null;
-      this.status = "failed"; this.peer = false;
+      this.status = "failed"; this.peer = false; this.id = 0;
+      W.Hall.clear();
+      this.queueLost(g, "和服务器断开了");
       if (g.coop) this.peerGone(g);
     },
 
@@ -126,7 +159,8 @@
       if (!g.coop) return;
       var won = g.result && g.result.win && !g.duel;
       g.coop = false; g.netGuest = false; g.duel = null; g.ghost = null; g.netShots = []; g.netRocks = [];
-      this.close();
+      this.send({ t: "endmatch" });
+      this.role = null; this.peer = false; this.peerHero = null;
       if (won) W.Quests.event(g, "coop", null, 1);
     },
 
@@ -174,19 +208,28 @@
 
     on: {
       hello: function (g, m) {
-        this.role = m.role; this.peer = m.peer; this.status = "on";
-        this.send({ t: "hero", id: this.hero });
+        this.id = m.id; this.status = "on";
+        if (this.want) this.sendQueue();
       },
-      full: function () { this.status = "full"; },
-      peer: function (g, m) {
-        this.peer = m.on;
-        if (m.role) this.role = m.role;
-        if (m.on) this.send({ t: "hero", id: this.hero });
-        else { this.peerHero = null; if (g.coop) this.peerGone(g); }
+      full: function (g) { this.status = "full"; this.queueLost(g, "大厅满了"); },
+      queues: function (g, m) { this.queues = m.q || {}; },
+      hall: function (g, m) { W.Hall.update(m); },
+      gone: function (g, m) { W.Hall.gone(m.id); },
+      chat: function (g, m) { W.Chat.receive(g, m); },
+      // 配对成功：房主开局，队友等 start 或 duel
+      match: function (g, m) {
+        this.role = m.role; this.peer = true; this.peerHero = m.hero;
+        W.Hall.clear();
+        if (m.role === "host") { this.want = null; this.host(g, m.run); }
       },
-      hero: function (g, m) { this.peerHero = m.id; },
-      start: function (g, m) { this.peerHero = m.hero; this.begin(g, m.id); },
-      duel: function (g, m) { this.peerHero = m.hero; W.Duel.begin(g); },
+      peer: function (g) {
+        this.peer = false; this.peerHero = null;
+        if (g.coop) { this.peerGone(g); return; }
+        this.role = null;
+        this.queueLost(g, "队友离开了");
+      },
+      start: function (g, m) { this.want = null; this.peerHero = m.hero; this.begin(g, m.id); },
+      duel: function (g, m) { this.want = null; this.peerHero = m.hero; W.Duel.begin(g); },
       dhit: function (g, m) { W.Duel.struck(g, m); },
       dparry: function (g) { W.Duel.parried(g); },
       dlose: function (g) { W.Duel.score(g, true); },
@@ -328,6 +371,7 @@
     },
 
     tick: function (g, dt) {
+      W.Hall.tick(g, dt);
       if (!g.coop) return;
       var gh = g.ghost, pl = g.player;
       this.rt = S.at(this.clock, performance.now());
@@ -355,12 +399,15 @@
     },
 
     hud: function (ctx, g) {
+      W.Chat.drawBox(ctx, g);
       if (!g.coop || !this.rtt) return;
       var ms = Math.round(this.rtt), K = W.HUD.kit;
       K.text(ctx, "延迟 " + ms + " ms", 1250, 72, "400 14px " + K.SANS, ms < 60 ? "#8fc98f" : ms < 120 ? "#e3b23c" : "#d8705a", "right");
     },
 
     draw: function (ctx, g, t) {
+      W.Hall.draw(ctx, g, t);
+      W.Chat.drawBubbles(ctx, g);
       (g.netRocks || []).forEach(function (x) {
         if (W.MonsterFX) { W.MonsterFX.rockWarning(ctx, { x: x }, g.room.floor * W.T, t); return; }
         ctx.fillStyle = "rgba(255,120,60," + (0.25 + Math.sin(t * 20) * 0.1) + ")";

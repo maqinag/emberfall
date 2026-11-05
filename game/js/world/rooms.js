@@ -199,7 +199,7 @@
     objects: [{ kind: "rope", x: 3.5, y: 12, needs: "act1_done", to: "moss_mouth", at: [5, 17], label: "顺绳下到苔庭" }, { kind: "npc", who: "atai", x: 7, y: 12, talk: "atai_camp" }, { kind: "fire", id: "camp", x: 10, y: 12 }, { kind: "emberdoor", x: 16, y: 12 },
       { kind: "npc", who: "refugee", v: 0, x: 14, y: 12, talk: "refugee_a" }, { kind: "shop", x: 18, y: 12 }, { kind: "board", x: 22, y: 12 },
       { kind: "npc", who: "wenqiu", x: 24, y: 12, talk: "wenqiu_camp" }, { kind: "build", x: 27.5, y: 12 }, { kind: "npc", who: "refugee", v: 1, x: 31, y: 12, talk: "refugee_b" },
-      { kind: "wishlamp", x: 33.5, y: 12, needs: "elements" }, { kind: "portal", x: 36, y: 12 }, { kind: "nest", x: 39.5, y: 12 }, { kind: "npc", who: "refugee", v: 2, x: 42, y: 12, talk: "refugee_c" }, { kind: "netstone", x: 47, y: 12 }]
+      { kind: "wishlamp", x: 33.5, y: 12, needs: "elements" }, { kind: "portal", x: 36, y: 12 }, { kind: "nest", x: 39.5, y: 12 }, { kind: "npc", who: "refugee", v: 2, x: 42, y: 12, talk: "refugee_c" }, ]
   }));
   add(room("rift_a", "裂隙 · 囚道", 30, 15, 12, {}, {
     tint: "#5a5e7e", plats: [[7, 8, 5], [18, 8, 5]], torches: [[6, 6], [15, 5], [24, 6]]

@@ -7,12 +7,12 @@
 
   var ACTIONS = [
     ["left", "向左"], ["right", "向右"], ["up", "向上"], ["down", "向下"], ["jump", "跳跃"], ["dodge", "闪避"],
-    ["attack", "攻击"], ["special", "格挡 / 专属"], ["skill", "技能"], ["skill2", "第二技能"], ["skill3", "第三技能"], ["skill4", "第四技能"], ["portal", "烬门回城"], ["bag", "背包"], ["ult", "终极技能"], ["item", "快捷药"], ["flask", "喝药"], ["swap", "换武器"],
+    ["attack", "攻击"], ["special", "格挡 / 专属"], ["skill", "技能"], ["skill2", "第二技能"], ["skill3", "第三技能"], ["skill4", "第四技能"], ["portal", "烬门回城"], ["bag", "背包"], ["chat", "聊天"], ["ult", "终极技能"], ["item", "快捷药"], ["flask", "喝药"], ["swap", "换武器"],
     ["interact", "交互 / 确认"], ["map", "地图"]
   ];
   var DEFAULT_KEYS = {
     left: "a", right: "d", up: "w", down: "s", jump: " ", dodge: "k", attack: "j", special: "l",
-    skill: "q", skill2: "u", skill3: "o", skill4: "p", portal: "b", bag: "c", ult: "i", item: "t", flask: "r", swap: "e", interact: "f", map: "m"
+    skill: "q", skill2: "u", skill3: "o", skill4: "p", portal: "b", bag: "c", chat: "y", ult: "i", item: "t", flask: "r", swap: "e", interact: "f", map: "m"
   };
   // 固定别名：方向键、回车、Esc 永远能用，改键改坏了也能操作菜单
   var ALIAS = { arrowleft: "left", arrowright: "right", arrowup: "up", arrowdown: "down", enter: "interact", shift: "dodge", escape: "pause" };

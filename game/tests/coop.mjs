@@ -102,25 +102,127 @@ try {
   check("非 /ws 路径拒绝升级", bad);
 
   /* 入口：只有通关第一幕后在营地才能联机 */
-  const camp = (who, hero, setup = "") => who.ev("(function(){var g=__game,W=G.World;if(g.run)W.Run.exit(g);W.Net.close();g.newGame('" + hero + "');g.mode='play';g.enter('gate',[4,12]);W.Run.unlockCamp(g);" + setup + "W.Modes.netlobby.open(g);return 1})()");
+  const camp = (who, hero, setup = "") => who.ev("(function(){var g=__game,W=G.World;if(g.run)W.Run.exit(g);W.Net.close();g.newGame('" + hero + "');g.mode='play';g.enter('gate',[4,12]);W.Run.unlockCamp(g);" + setup + "return 1})()");
+  const queue = (who, run) => who.ev("G.World.Net.queue(__game, '" + run + "'); 1");
+  const unqueue = (who) => who.ev("G.World.Net.unqueue(__game); __game.mode = 'play'; 1");
+  // A 先排队，所以 A 是房主
+  const match = async (run) => {
+    await queue(A, run);
+    await until(() => A.ev("__game.mode === 'queue'"));
+    await until(() => A.ev("(G.World.Net.queues['" + run + "'] || 0) >= 1 || G.World.Net.peer"));
+    await queue(B, run);
+  };
   check("房主页面识别到局域网", await until(() => A.ev("G.World.Net.lan")));
   check("标题没有联机入口", await A.ev("__game.refreshTitle(); __game.titleItems.join().indexOf('联机') < 0"));
-  await A.ev("(function(){var g=__game,W=G.World;g.newGame('vanguard');g.mode='play';g.enter('gate',[4,12]);W.Modes.netlobby.open(g);return 1})()");
-  check("没通关打不开联机", await A.ev("__game.mode === 'play' && !G.World.Net.ws"));
-  check("主线房间没有联机石", await A.ev("Object.keys(G.World.ROOMS).filter(function(id){return G.World.ROOMS[id].objects.some(function(o){return o.kind==='netstone'})}).join() === 'camp'"));
+  await A.ev("(function(){var g=__game,W=G.World;g.newGame('vanguard');g.mode='play';g.enter('gate',[4,12]);W.Net.queue(g,'arena');return 1})()");
+  check("没通关不能匹配", await A.ev("__game.mode === 'play' && !G.World.Net.want && !G.World.Hall.joined"));
+  check("没有同火石", await A.ev("Object.keys(G.World.ROOMS).every(function(id){return G.World.ROOMS[id].objects.every(function(o){return o.kind!=='netstone'})})"));
+  /* 大厅：三个真实浏览器 */
   await camp(A, "vanguard");
-  check("先到的是房主", (await until(() => A.ev("G.World.Net.role"))) === "host");
-  await A.ev("__game.input.interactPress = true; 1");
-  await sleep(150);
-  check("没有队友不能开始", (await A.ev("__game.mode")) === "netlobby");
+  check("通关后进营地自动上线", await until(() => A.ev("G.World.Net.id > 0 && G.World.Hall.joined")));
   check("队友页面识别到局域网", await until(() => B.ev("G.World.Net.lan")));
   await camp(B, "ranger");
-  check("后到的是队友", (await until(() => B.ev("G.World.Net.role"))) === "guest");
-  check("房主看到队友的角色", await until(() => A.ev("G.World.Net.peerHero === 'ranger'")), await A.ev("G.World.Net.peerHero"));
-  await A.shot("coop-lobby.png");
+  await until(() => B.ev("G.World.Net.id > 0"));
+  const D = await browser(9345);
+  try {
+    await until(() => D.ev("G.World.Net.lan"));
+    await camp(D, "mage");
+    const sees = (who, n) => until(() => who.ev("G.World.Hall.count() === " + n), 8000);
+    check("三人互相看见 A", await sees(A, 2), await A.ev("G.World.Hall.count()"));
+    check("三人互相看见 B", await sees(B, 2));
+    check("三人互相看见 D", await sees(D, 2));
+    check("看到别人的英雄", await A.ev("Object.values(G.World.Hall.others).map(function(o){return o.id}).sort().join() === 'mage,ranger'"));
+    await D.ev("__game.player.x = 900; 1");
+    check("看到别人走动", await until(() => A.ev("Object.values(G.World.Hall.others).some(function(o){return o.id==='mage' && Math.abs(o.x-900)<60})")));
+    await A.shot("coop-hall.png");
+    await D.ev("__game.enter('moss_mouth',[5,17]); __game.mode='play'; 1");
+    check("离开营地别人看不到", await sees(A, 1));
+    await D.ev("__game.enter('camp',[22,12]); __game.mode='play'; 1");
+    check("回到营地又看到", await sees(A, 2));
+
+    /* 非法消息不能让服务器出事 */
+    await D.ev("(function(){var N=G.World.Net;G.World.Hall.sendT=99;N.ws.send('not json');N.ws.send('[1,2]');N.ws.send('null');N.send({t:'queue',run:'nope'});N.send({t:'queue'});N.send({t:'hall',name:'x'.repeat(500),hero:'evil',x:'a',y:null,ts:{}});return 1})()");
+    check("超长名字被截断", await until(() => A.ev("Object.values(G.World.Hall.others).some(function(o){return (o.netName||'').length===16})")));
+    await D.ev("G.World.Hall.sendT = 0; 1");
+    check("未知挑战不进队列", await D.ev("Object.keys(G.World.Net.queues).length === 0"));
+    check("服务器还活着", (await raw("/js/world/net.js")) === 200);
+
+    /* 聊天 */
+    const heard = (who, js) => until(() => who.ev("(function(){var l=G.World.Chat.log,e=l[l.length-1];return !!e&&(" + js + ")})()"));
+    const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+    check("聊天可用", await A.ev("G.World.Chat.ready(__game)"));
+    await A.ev("G.World.Chat.say(__game, '你好') ; 1");
+    check("大厅 B 收到文字", await heard(B, "e.text==='你好'"));
+    check("大厅 D 收到文字", await heard(D, "e.text==='你好'"));
+    check("气泡挂在说话的人身上", await B.ev("(function(){var C=G.World.Chat,k=Object.keys(C.bubbles)[0];return !!C.actor(__game,+k)})()"));
+    await B.ev("G.World.Chat.emote(__game, 8); 1");
+    check("收到表情", await heard(A, "e.emo===8"));
+    await D.ev("G.World.Chat.image(__game, '" + PNG + "'); 1");
+    check("收到图片并解码", await heard(A, "!!e.img && e.img.naturalWidth===1"));
+    const logN = () => A.ev("G.World.Chat.log.length");
+    await sleep(1100);
+    let n0 = await logN();
+    await D.ev("(function(){var N=G.World.Net;N.send({t:'chat',img:'data:image/svg+xml;base64,PHN2Zz4='});N.send({t:'chat',img:'data:image/png;base64,####'});N.send({t:'chat',img:'data:image/png;base64,'+'A'.repeat(200000)});N.send({t:'chat',emo:99});N.send({t:'chat',emo:1.5});N.send({t:'chat',text:'   '});return 1})()");
+    await sleep(500);
+    check("服务器拦住非法图片和表情", (await logN()) === n0, await logN());
+    await D.ev("G.World.Net.send({t:'chat',text:'冒充',id:999,name:'管理员'}); 1");
+    check("名字不能冒充", await heard(A, "e.text==='冒充' && e.name!=='管理员' && e.key!==999"));
+    n0 = await logN();
+    await D.ev("(function(){var N=G.World.Net;N.send({t:'chat',text:'一'});N.send({t:'chat',text:'二'});N.send({t:'chat',text:'三'});return 1})()");
+    await sleep(500);
+    check("服务器限频", (await logN()) === n0, (await logN()) - n0);
+    await sleep(1100);
+    await D.ev("G.World.Net.send({t:'chat',text:'<img src=x onerror=window.__xss=1>'}); 1");
+    check("标签只当文字", await heard(A, "e.text.indexOf('<img')===0") && await A.ev("!window.__xss && !document.querySelector('img[src=x]')"));
+    await sleep(1100);
+    await D.ev("G.World.Net.send({t:'chat',text:'字'.repeat(500)}); 1");
+    check("超长文字被截断", await heard(A, "e.text.length===120"));
+    await A.shot("coop-chat.png");
+
+    /* 匹配 */
+    await queue(A, "arena");
+    check("别人看到排队人数", await until(() => B.ev("G.World.Net.queues.arena === 1")));
+    await queue(B, "rush");
+    await sleep(500);
+    check("不同挑战不配对", await A.ev("__game.mode === 'queue' && !G.World.Net.peer") && await B.ev("__game.mode === 'queue' && !G.World.Net.peer"));
+    await A.shot("coop-queue.png");
+    await unqueue(A); await unqueue(B);
+    await queue(A, "arena");
+    await until(() => D.ev("G.World.Net.queues.arena === 1"));
+    await unqueue(A);
+    await until(() => D.ev("!G.World.Net.queues.arena"));
+    await queue(B, "arena");
+    await sleep(500);
+    check("取消后不会被配上", await B.ev("__game.mode === 'queue' && !G.World.Net.peer") && await A.ev("__game.mode === 'play' && !G.World.Net.peer"));
+    await unqueue(B);
+    await queue(A, "arena");
+    await until(() => B.ev("G.World.Net.queues.arena === 1"));
+    await A.ev("G.World.Net.close(); __game.mode = 'play'; 1");
+    await until(() => B.ev("!G.World.Net.queues.arena"));
+    await queue(B, "arena");
+    await sleep(500);
+    check("排队掉线不会被配上", await B.ev("__game.mode === 'queue' && !G.World.Net.peer"));
+    await unqueue(B);
+    check("掉线后自动重连", await until(() => A.ev("G.World.Net.id > 0 && G.World.Hall.joined"), 8000));
+
+    await match("corridor1");
+    check("先排队的是房主", (await until(() => A.ev("G.World.Net.role"))) === "host");
+    check("后排队的是队友", (await until(() => B.ev("G.World.Net.role"))) === "guest");
+    check("房主看到队友的角色", await until(() => A.ev("G.World.Net.peerHero === 'ranger'")));
+    check("第三人留在大厅", await until(() => D.ev("G.World.Hall.count() === 0 && __game.mode === 'play' && !G.World.Net.peer")));
+    await sleep(1100);
+    await until(() => A.ev("__game.coop"));
+    await until(() => B.ev("__game.coop"));
+    const dLog = await D.ev("G.World.Chat.log.length");
+    await A.ev("G.World.Chat.say(__game, '队友看得到'); 1");
+    check("对局消息发给队友", await heard(B, "e.text==='队友看得到'"));
+    await sleep(300);
+    check("第三人收不到对局消息", (await D.ev("G.World.Chat.log.length")) === dLog);
+    check("气泡挂在队友身上", await B.ev("!!G.World.Chat.actor(__game, Object.keys(G.World.Chat.bubbles).filter(function(k){return k!=='me'})[0])"));
+    check("第三人页面没有报错", D.errors.length === 0, D.errors.slice(0, 3));
+  } finally { D.stop(); } // 软件渲染的 Chrome 同时开太多会慢
 
   /* 开局 */
-  await A.ev("__game.cursor = 0; __game.input.interactPress = true; 1");
   check("房主进入副本", await until(() => A.ev("__game.run && __game.room.id === 'rift_a'")));
   check("队友同步进入", await until(() => B.ev("__game.run && __game.room.id === 'rift_a'")));
   check("队友是非权威端", await B.ev("__game.netGuest === true && __game.coop === true"));
@@ -213,11 +315,7 @@ try {
 
   /* 掉线 */
   await sleep(300);
-  await A.ev("G.World.Modes.netlobby.open(__game); 1");
-  await until(() => A.ev("G.World.Net.role"));
-  await B.ev("G.World.Modes.netlobby.open(__game); 1");
-  await until(() => A.ev("G.World.Net.peer"));
-  await A.ev("__game.cursor = 2; __game.input.interactPress = true; 1");
+  await match("arena");
   await until(() => B.ev("!!__game.run"));
   await B.ev("G.World.Net.close(); 1");
   check("队友掉线后房主继续", await until(() => A.ev("__game.ghost === null && __game.mode === 'play' && !!__game.run")));
@@ -228,12 +326,11 @@ try {
   await A.ev("__game.input.interactPress = true; 1");
   await until(() => A.ev("__game.room.id === 'camp' && __game.mode === 'play'"));
   await camp(A, "mage", "g.player.souls=777;g.player.up.atk=2;g.player.recalc();W.Quests.start(g,'together');");
-  check("营地房主连上", (await until(() => A.ev("G.World.Net.role"))) === "host");
+  await until(() => A.ev("G.World.Net.id > 0"));
   await camp(B, "ranger", "g.player.souls=100;g.writeSave();");
-  await until(() => A.ev("G.World.Net.peer"));
-  check("大厅显示存档角色", await until(() => A.ev("G.World.Net.peerHero === 'ranger' && G.World.Net.hero === 'mage'")));
-  await A.shot("coop-save-lobby.png");
-  await A.ev("__game.cursor = 0; __game.input.interactPress = true; 1");
+  await until(() => B.ev("G.World.Net.id > 0"));
+  await match("corridor1");
+  check("匹配用存档角色", await until(() => A.ev("G.World.Net.peerHero === 'ranger' && G.World.Net.hero === 'mage'")));
   check("房主用存档角色开局", await until(() => A.ev("__game.coop === true && __game.player.id === 'mage' && __game.player.up.atk === 2")));
   check("队友用存档角色开局", await until(() => B.ev("__game.coop === true && __game.player.id === 'ranger' && !!__game.run")));
   await A.ev("window.__clear = setInterval(function(){var g=__game;if(g.mode==='boon')G.World.Run.takeBoon(g,g.boonList[0]);if(g.mode==='play')g.foes.slice().forEach(function(f){if(!f.dead)f.damage(9e9,1,g)});g.player.iframe=999},100); 1");
@@ -255,11 +352,8 @@ try {
   check("队友存档写入奖励", sb.hero === "ranger" && sb.souls > 900 && sb.flags.run_corridor1, sb.souls);
 
   /* 中途放弃：角色保留，队友被结算 */
-  await A.ev("window.__s0 = __game.player.souls; G.World.Modes.netlobby.open(__game); 1");
-  await until(() => A.ev("G.World.Net.role"));
-  await B.ev("G.World.Modes.netlobby.open(__game); 1");
-  await until(() => A.ev("G.World.Net.peer"));
-  await A.ev("__game.cursor = 2; __game.input.interactPress = true; 1");
+  await A.ev("window.__s0 = __game.player.souls; 1");
+  await match("arena");
   await until(() => B.ev("!!__game.run"));
   await A.ev("__game.player.iframe = 999; __game.mode = 'pause'; __game.cursor = 4; __game.input.interactPress = true; 1");
   check("放弃后回营地，龙魂保留", await until(() => A.ev("__game.room.id === 'camp' && __game.player.id === 'mage' && __game.player.souls >= window.__s0 && !__game.coop")));
@@ -268,11 +362,8 @@ try {
   /* 决斗 */
   await B.ev("__game.input.interactPress = true; 1");
   await until(() => B.ev("__game.mode === 'play' && !__game.coop"));
-  await A.ev("(function(){var g=__game;g.player.pets={fox:1};g.player.pet='fox';window.__maxHp=g.player.maxHp;window.__s1=g.player.souls;G.World.Modes.netlobby.open(g);return 1})()");
-  await until(() => A.ev("G.World.Net.role"));
-  await B.ev("G.World.Modes.netlobby.open(__game); 1");
-  await until(() => A.ev("G.World.Net.peer"));
-  await A.ev("__game.cursor = 5; __game.input.interactPress = true; 1");
+  await A.ev("(function(){var g=__game;g.player.pets={fox:1};g.player.pet='fox';window.__maxHp=g.player.maxHp;window.__s1=g.player.souls;return 1})()");
+  await match("duel");
   check("房主进入决斗", await until(() => A.ev("!!__game.duel && __game.room.id === 'rift_c'")));
   check("对手同步进入", await until(() => B.ev("!!__game.duel && __game.room.id === 'rift_c'")));
   check("双方血量统一", await A.ev("Math.round(__game.player.maxHp) === G.World.TUNE.DUEL.hp") && await B.ev("Math.round(__game.player.maxHp) === G.World.TUNE.DUEL.hp"));
@@ -307,11 +398,7 @@ try {
   await B.ev("__game.input.interactPress = true; 1");
   check("决斗结束回营地，血量恢复", await until(() => A.ev("__game.room.id === 'camp' && !__game.duel && !__game.coop && __game.player.maxHp === window.__maxHp")));
   await until(() => B.ev("__game.room.id === 'camp'"));
-  await A.ev("G.World.Modes.netlobby.open(__game); 1");
-  await until(() => A.ev("G.World.Net.role"));
-  await B.ev("G.World.Modes.netlobby.open(__game); 1");
-  await until(() => A.ev("G.World.Net.peer"));
-  await A.ev("__game.cursor = 5; __game.input.interactPress = true; 1");
+  await match("duel");
   await until(() => B.ev("!!__game.duel"));
   await B.ev("G.World.Run.exit(__game); 1");
   check("对手掉线算你赢", await until(() => A.ev("__game.mode === 'runend' && __game.result.win && __game.result.duel")));

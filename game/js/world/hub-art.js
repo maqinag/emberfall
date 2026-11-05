@@ -1,4 +1,4 @@
-/* 末灯营地：委托板、裂隙、同火石，以及营地场景本身 */
+/* 末灯营地：委托板、裂隙，以及营地场景本身 */
 (function () {
   "use strict";
 
@@ -77,26 +77,6 @@
         ctx.closePath();
         ctx.fill();
       }
-    },
-
-    netstone: function (ctx, x, y, t) {
-      var a = 0.6 + Math.sin(t * 2) * 0.25;
-      ctx.beginPath();
-      ctx.moveTo(x - 26, y); ctx.lineTo(x - 20, y - 86); ctx.lineTo(x + 4, y - 104); ctx.lineTo(x + 24, y - 78); ctx.lineTo(x + 28, y);
-      ctx.closePath();
-      ctx.fillStyle = "#3e3a46";
-      ctx.fill();
-      ctx.strokeStyle = "#201418";
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      glow(ctx, x, y - 56, 56, "rgba(120,200,255," + a * 0.5 + ")");
-      ctx.strokeStyle = "rgba(150,220,255," + a + ")";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(x - 7, y - 56, 10, 0, 7);
-      ctx.moveTo(x + 17, y - 56);
-      ctx.arc(x + 7, y - 56, 10, 0, 7);
-      ctx.stroke();
     }
   };
 
@@ -304,7 +284,7 @@
 
   /* ---------- 末灯营地：活动的部分 ---------- */
 
-  var SIGNS = { shop: "灰商", board: "委托板", portal: "裂隙", netstone: "同火石", fire: "篝火", nest: "灯灵窝", build: "修缮台" };
+  var SIGNS = { shop: "灰商", board: "委托板", portal: "裂隙", fire: "篝火", nest: "灯灵窝", build: "修缮台" };
 
   W.HubArt.scene = function (ctx, g, t) {
     var T = W.T, fl = g.room.floor * T, cx = 26 * T, fy = LAMP_TOP - 9;

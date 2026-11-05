@@ -251,7 +251,7 @@
         key("left") + " " + key("right") + " 移动    " + key("jump") + " 跳跃（空中再按二段跳）    " + key("dodge") + " 闪避",
         key("attack") + " 攻击（按住蓄力）    空中按住 " + key("down") + " 下劈    " + key("special") + " 格挡 / 专属动作",
         key("up") + " + " + key("attack") + " 挑空    闪避后 " + key("attack") + " 突进    空中连按 " + key("attack") + " 三段    贴身闪过敌招是完美闪避",
-        [key("skill"), key("skill2"), key("skill3"), key("skill4")].join(" ") + " 技能    " + key("portal") + " 烬门    " + key("bag") + " 背包    " + key("ult") + " 终极    " + key("flask") + " 喝药    " + key("item") + " 快捷药    " + key("swap") + " 换武器    " + key("interact") + " 交互    " + key("map") + " 地图"
+        [key("skill"), key("skill2"), key("skill3"), key("skill4")].join(" ") + " 技能    " + key("portal") + " 烬门    " + key("bag") + " 背包    " + key("chat") + " 聊天    " + key("ult") + " 终极    " + key("flask") + " 喝药    " + key("item") + " 快捷药    " + key("swap") + " 换武器    " + key("interact") + " 交互    " + key("map") + " 地图"
       ].forEach(function (s, i) {
         text(ctx, s, 640, 438 + i * 28, "400 16px " + SANS, "#a89878", "center");
       });
@@ -278,7 +278,7 @@
       text(ctx, "按键设置", 640, 110, "600 28px " + SERIF, "#efe2c4", "center");
       A.forEach(function (a, i) {
         // 两列，动作再多也不压到下面的说明
-        var col = i < 10 ? 0 : 1, y = 160 + (i % 10) * 38, on = i === g.cursor, wait = on && g.listening, x = 270 + col * 390;
+        var col = i < 11 ? 0 : 1, y = 156 + (i % 11) * 36, on = i === g.cursor, wait = on && g.listening, x = 270 + col * 390;
         text(ctx, (on ? "›  " : "") + a[1], x, y, "600 19px " + SERIF, on ? "#ffd98a" : "#b8a888");
         text(ctx, wait ? "按下新按键…" : key(a[0]), x + 340, y, "400 18px " + SANS, wait ? "#ffb04a" : on ? "#e8d6a8" : "#8a7c64", "right");
       });

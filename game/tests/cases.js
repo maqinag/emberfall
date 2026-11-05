@@ -813,15 +813,12 @@
     check("总览能进 " + c[0], g.mode === c[0], g.mode);
   });
   g.mode = "hub"; g.cursor = 4; press("interact"); tick(1);
-  check("总览能进同火石", g.mode === "netlobby", g.mode);
-  press("pause"); tick(1);
-  g.mode = "hub"; g.cursor = 5; press("interact"); tick(1);
   check("总览能进灯灵窝", g.mode === "pets", g.mode);
   g.mode = "hub"; press("map"); tick(1);
   check("再按 M 关闭总览", g.mode === "play", g.mode);
   check("营地进入传送列表", W.Camp.fires(g).some(function (f) { return f.room === "camp"; }), "");
   check("死亡重生点改到营地", g.fire.room === "camp", g.fire.room);
-  ["shop", "board", "portal", "netstone", "fire"].forEach(function (k) {
+  ["shop", "board", "portal", "fire"].forEach(function (k) {
     check("营地有 " + k, g.room.objects.some(function (o) { return o.kind === k; }), k);
   });
   p.x = 36 * T; tick(1);
@@ -831,6 +828,7 @@
   check("深层默认锁定", RN.list(g)[1].locked && !RN.list(g)[0].locked, "");
   g.cursor = 1; press("interact"); tick(1);
   check("锁定的挑战进不去", g.mode === "challenge" && !g.run, g.mode);
+  g.cursor = 0; press("interact"); tick(1);
   g.cursor = 0; press("interact"); tick(2);
   check("开始副本", g.run && g.run.floor === 1 && g.room.id === "rift_a" && g.mode === "play", g.room.id);
 

@@ -114,6 +114,6 @@ window.__statsCases = function (k) {
   g.mode = "play"; g.foes = [];
 
   check("键位有默认值", W.Settings.data.keys.bag === "c");
-  check("按键页放得下", W.Settings.ACTIONS.length <= 20, W.Settings.ACTIONS.length);
+  check("按键页放得下", W.Settings.ACTIONS.length <= 22, W.Settings.ACTIONS.length);
   g.mode = "play"; g.input = {}; g.gearFrom = null; g.gearTab = 0;
 };

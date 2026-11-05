@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { createHall } from "./hall.mjs";
 import { fileURLToPath } from "node:url";
 import { createAccounts } from "./accounts.mjs";
 
@@ -76,23 +77,15 @@ function frame(text) {
   return Buffer.concat([head, body]);
 }
 
-const peers = [];
-
 function send(peer, obj) {
   if (!peer.socket.destroyed) peer.socket.write(frame(JSON.stringify(obj)));
 }
 
-function other(peer) { return peers.find((p) => p !== peer); }
+const hall = createHall(send, (peer) => { peer.socket.write(frame(JSON.stringify({ t: "full" }))); peer.socket.end(); });
 
 function drop(peer) {
-  const i = peers.indexOf(peer);
-  if (i < 0) return;
-  peers.splice(i, 1);
+  hall.drop(peer);
   peer.socket.destroy();
-  const left = peers[0];
-  if (!left) return;
-  left.role = "host";
-  send(left, { t: "peer", on: false, role: "host" });
 }
 
 // 解析客户端帧。规范要求客户端必须加掩码，没有掩码的直接断开
@@ -113,8 +106,7 @@ function pump(peer) {
     if (op === 8) { drop(peer); return; }
     if (op === 9) { peer.socket.write(Buffer.concat([Buffer.from([0x8a, len]), body])); continue; }
     if (op !== 1) continue;
-    const to = other(peer);
-    if (to && !to.socket.destroyed) to.socket.write(frame(body.toString()));
+    hall.message(peer, body.toString(), (to, text) => { if (!to.socket.destroyed) to.socket.write(frame(text)); });
   }
 }
 
@@ -130,13 +122,8 @@ function upgrade(req, socket) {
   if (path0 !== "/ws" || !key || origin !== req.headers.host || !hostAllowed(req)) { socket.destroy(); return; }
   const accept = createHash("sha1").update(key + WS_GUID).digest("base64");
   socket.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept + "\r\n\r\n");
-  const peer = { socket, buf: Buffer.alloc(0), role: peers.length ? "guest" : "host" };
-  if (peers.length >= 2) {
-    socket.write(frame(JSON.stringify({ t: "full" })));
-    socket.end();
-    return;
-  }
-  peers.push(peer);
+  const peer = { socket, buf: Buffer.alloc(0) };
+  if (!hall.join(peer)) return;
   socket.setNoDelay(true);
   socket.on("data", (d) => {
     peer.buf = Buffer.concat([peer.buf, d]);
@@ -145,9 +132,6 @@ function upgrade(req, socket) {
   });
   socket.on("close", () => drop(peer));
   socket.on("error", () => drop(peer));
-  send(peer, { t: "hello", role: peer.role, peer: peers.length === 2 });
-  const mate = other(peer);
-  if (mate) send(mate, { t: "peer", on: true });
 }
 
 const server = http.createServer((req, res) => {

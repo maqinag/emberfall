@@ -43,7 +43,7 @@
 
   // 营地总览：不用走路也能用设施，走过去也一样
   function camps(g) {
-    var Q = W.Quests, N = W.Net, runs = W.Run.list(g), done = runs.filter(function (r) { return g.flags["run_" + r.id]; }).length;
+    var Q = W.Quests, runs = W.Run.list(g), done = runs.filter(function (r) { return g.flags["run_" + r.id]; }).length;
     var ready = Q.board(g).filter(function (id) { return Q.ready(g, id); }).length;
     var fresh = Q.board(g).filter(function (id) { return !Q.state(g, id); }).length;
     var left = W.Camp.stock(g).filter(function (it) { return !W.Camp.sold(g, it); }).length;
@@ -56,8 +56,6 @@
         go: function () { W.Quests.open(g, true); } },
       { name: "裂隙", lore: "灯芯烧穿的洞", info: "通关 " + done + "/" + runs.length + (g.flags.arena_best ? " · 最高 " + g.flags.arena_best + " 波" : ""), art: W.HubArt.portal, scale: 0.72,
         go: function () { g.mode = "challenge"; g.cursor = 0; } },
-      { name: "同火石", lore: "映着别处的火", info: N.lan ? "联机 · 决斗" : "需用联机方式启动", art: W.HubArt.netstone,
-        go: function () { W.Modes.netlobby.open(g); } },
       { name: "灯灵窝", lore: "末灯余温孵出来的", info: g.player.pet ? W.Pets.def(g.player.pet).name + " 跟随中" : "还没有灯灵", art: W.HubArt.nest,
         go: function () { g.mode = "pets"; g.cursor = 0; } },
       { name: "修缮台", lore: "一点点把家搭回来", info: "残芯 " + g.player.wicks, art: W.HubArt.bench,
@@ -129,16 +127,16 @@
         g.ngArm = true;
         return;
       }
-      if (W.Run.start(g, it.id) !== false) g.mode = "play";
+      W.Modes.runpick.open(g, it);
     },
     draw: function (ctx, g) {
       var list = W.Run.list(g).concat(W.Run.extra(g)), wk = W.Rotate.week();
       fade(ctx, 0.6);
-      panel(ctx, 320, 100, 640, 520);
-      text(ctx, "灯座下的裂隙", 640, 148, "600 30px " + SERIF, HEAD, "center");
-      text(ctx, "本周深根 · " + wk.name + "：" + wk.desc + (g.flags.act2_done && W.Rotate.anomalyOpen(g) ? "    今天首次奖励翻倍" : ""), 640, 180, "400 16px " + SANS, SOFT, "center");
+      panel(ctx, 320, 50, 640, 620);
+      text(ctx, "灯座下的裂隙", 640, 96, "600 30px " + SERIF, HEAD, "center");
+      text(ctx, "本周深根 · " + wk.name + "：" + wk.desc + (g.flags.act2_done && W.Rotate.anomalyOpen(g) ? "    今天首次奖励翻倍" : ""), 640, 128, "400 16px " + SANS, SOFT, "center");
       list.forEach(function (it, i) {
-        var y = 226 + i * 50, on = i === g.cursor;
+        var y = 172 + i * 56, on = i === g.cursor;
         text(ctx, (on ? "›  " : "") + it.def.name, 370, y, "600 22px " + SERIF, it.locked ? "#6e6450" : on ? LIT : "#c8b89a");
         text(ctx, it.locked ? it.def.lock || "先通关余烬回廊浅层" : g.ngArm && it.id === "ng" ? "再按一次确认：主线和名根重置，养成保留" : it.def.desc, 370, y + 24, "400 15px " + SANS, "#8a7c64");
         if (it.def.kind === "rift" && !it.locked) { W.Rift.grant(g); text(ctx, W.Rift.level(g) + " 层    烬钥 " + W.Rift.keys(g), 910, y, "400 16px " + SANS, SOFT, "right"); }
@@ -146,7 +144,7 @@
         else if (it.def.kind === "endless" && g.flags.arena_best) text(ctx, "最高 " + g.flags.arena_best + " 波", 910, y, "400 16px " + SANS, SOFT, "right");
         else if (g.flags["run_" + it.id]) text(ctx, "已通关", 910, y, "400 16px " + SANS, SOFT, "right");
       });
-      backRow(ctx, g, 594, "离开", list.length);
+      backRow(ctx, g, 642, "离开", list.length);
     }
   };
 

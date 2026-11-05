@@ -38,7 +38,10 @@
 
     // 不走挑战流程的入口，列在同一张表里
     extra: function (g) {
-      return [{ id: "ng", def: { kind: "ng", name: "再燃", desc: "保留养成，从城门重走主线，敌人更强", lock: "先走完第二幕" }, locked: !g.flags.act2_done }];
+      return [
+        { id: "ng", def: { kind: "ng", name: "再燃", desc: "保留养成，从城门重走主线，敌人更强", lock: "先走完第二幕" }, locked: !g.flags.act2_done },
+        { id: "duel", def: { kind: "duel", name: "决斗", desc: "和匹配到的玩家三局两胜" }, locked: false }
+      ];
     },
 
     bossFor: function (r) {
