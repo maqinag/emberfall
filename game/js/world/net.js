@@ -156,8 +156,8 @@
       else if (g.player.downed) W.Run.finish(g, false);
     },
 
-    fx: function (g, id, x, y, dir) {
-      if (g.coop) this.send({ t: "fx", k: id, x: Math.round(x), y: Math.round(y), d: dir });
+    fx: function (g, id, x, y, dir, look) {
+      if (g.coop) this.send({ t: "fx", k: id, x: Math.round(x), y: Math.round(y), d: dir, v: look });
     },
 
     /* ---- 收消息 ---- */
@@ -217,7 +217,7 @@
         if (wid && wid !== gh.weaponId) gh.equip(wid);
       },
       w: function (g, m) { this.applyWorld(g, m); },
-      fx: function (g, m) { W.Skills.show(g, m.k, m.x, m.y, m.d); },
+      fx: function (g, m) { W.Skills.show(g, m.k, m.x, m.y, m.d, m.v, g.ghost); },
       st: function (g, m) {
         var e = g.foes.filter(function (f) { return f.netId === m.id; })[0];
         if (e) W.Status.add(g, e, m.k, m.p);
@@ -363,12 +363,12 @@
         ctx.fillStyle = "rgba(255,120,60," + (0.25 + Math.sin(t * 20) * 0.1) + ")";
         ctx.fillRect(x - 26, 0, 52, g.room.floor * W.T);
       });
-      (g.netShots || []).forEach(function (q) { W.Props.shot(ctx, { x: q[0], y: q[1], vx: q[2], vy: q[3], r: q[4], kind: q[5], owner: "foe" }); });
+      (g.netShots || []).forEach(function (q) { W.Props.shot(ctx, { x: q[0], y: q[1], vx: q[2], vy: q[3], r: q[4], kind: q[5], owner: "foe" }, t); });
       var gh = g.ghost;
       if (!gh) return;
       G.Art.drawHero(ctx, gh, t);
       W.Pets.draw(ctx, gh, t);
-      gh.shots.forEach(function (q) { W.Props.shot(ctx, { x: q[0], y: q[1], vx: q[2], vy: q[3], r: q[4], kind: q[5], owner: "hero" }); });
+      gh.shots.forEach(function (q) { W.Props.shot(ctx, { x: q[0], y: q[1], vx: q[2], vy: q[3], r: q[4], kind: q[5], owner: "hero" }, t); });
       var top = gh.y - gh.h - 18;
       ctx.fillStyle = "rgba(6,4,10,0.7)";
       ctx.fillRect(gh.x - 26, top, 52, 6);

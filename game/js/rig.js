@@ -57,7 +57,7 @@
       { ready: [17, 2.2, 0.62], wind: [15, -0.35, -1.25], hit: [22, 2.15, 2.1], lean: [0.03, -0.1, 0.2], hip: [0, -2.4, 6] },
       { ready: [17, 2.2, 0.62], wind: [16, 2.95, 3.5], hit: [21, 0.75, 0.55], lean: [0.03, 0.08, 0.14], hip: [0, 1.4, 5] }
     ],
-    slam: [{ ready: [15, 2.15, -0.75], wind: [15, -0.15, -1.5], hit: [21, 2.3, 2.35], lean: [0.02, -0.16, 0.3], hip: [0, -3, 7] }],
+    slam: [{ ready: [15, 2.15, 0.45], wind: [15, -0.15, -1.5], hit: [21, 2.3, 2.35], lean: [0.02, -0.16, 0.3], hip: [0, -3, 7] }],
     pierce: [{ ready: [14, 2, 1.32], wind: [7, 1.9, 1.42], hit: [24, 1.62, 1.52], lean: [0.05, -0.12, 0.24], hip: [0, -4, 9] }],
     flurry: [
       { ready: [15, 2.1, 1.15], wind: [9, 1.8, 1.3], hit: [23, 1.62, 1.55], lean: [0.08, -0.04, 0.2], hip: [0, -1.4, 6] },
@@ -275,12 +275,17 @@
     return e;
   }
 
-  function drawCape(ctx, P, look) {
+  function drawCape(ctx, P, look, art) {
     var st = P.st;
     var ax = P.shF[0] + 3, ay = P.shF[1] - 2;
-    if (!st.cape) st.cape = makeChain(6, ax, ay, look.capeLen);
+    var capeLen = art.quality === "poster-v2" && art.parts.cape ? art.parts.cape.h / 5 : look.capeLen;
+    if (!st.cape) st.cape = makeChain(6, ax, ay, capeLen);
     var sway = Math.sin(P.st.t * 1.3) * 90;
-    stepChain(st.cape, ax, ay, look.capeLen, Math.max(P.dt, 0.001), P.wdx * 0.07, P.wdy * 0.1, 2400, sway - P.run * 520, -1.2);
+    stepChain(st.cape, ax, ay, capeLen, Math.max(P.dt, 0.001), P.wdx * 0.07, P.wdy * 0.1, 2400, sway - P.run * 520, -1.2);
+    if (art.quality === "poster-v2" && art.parts.cape) {
+      G.RigCloth.texturedRibbon(ctx, st.cape, art.parts.cape);
+      return;
+    }
     var g = ctx.createLinearGradient(0, ay, 0, 0);
     g.addColorStop(0, look.cape[0]);
     g.addColorStop(0.6, look.cape[1]);
@@ -298,7 +303,7 @@
     }
   }
 
-  function drawPlume(ctx, P) {
+  function drawPlume(ctx, P, art) {
     var st = P.st;
     // 头盔顶在头部骨骼里的位置，随头摆动
     var c = Math.cos(P.bodyRot + P.headRot), s = Math.sin(P.bodyRot + P.headRot);
@@ -309,13 +314,18 @@
       for (var i = 0; i < 5; i++) { st.plume[i].x = ax - i * 4.2; st.plume[i].y = ay - 2 + i * 0.6; st.plume[i].px = st.plume[i].x; st.plume[i].py = st.plume[i].y; }
     }
     stepChain(st.plume, ax, ay, 5.4, Math.max(P.dt, 0.001), P.wdx * 0.1, P.wdy * 0.2, 760, -520 - P.run * 420, 0);
+    if (art.quality === "poster-v2" && art.parts.plume) {
+      var end = st.plume[st.plume.length - 1];
+      put(ctx, art, "plume", ax, ay, Math.max(-0.3, Math.min(0.3, (end.y - ay) / 35)));
+      return;
+    }
     var g = ctx.createLinearGradient(ax, ay, ax - 18, ay);
     g.addColorStop(0, "#c5333a");
     g.addColorStop(1, "#7e1a22");
     ribbon(ctx, st.plume, 3.4, 0.6, g, "#3a2418", null);
   }
 
-  function drawRobe(ctx, P, look) {
+  function drawRobe(ctx, P, look, art) {
     var c = Math.cos(P.bodyRot), s = Math.sin(P.bodyRot);
     var wx = P.waistX + 2 * s, wy = P.waistY + 3;
     var hemX = (P.fN.x + P.fF.x) * 0.32 - P.st.lean * 12;
@@ -323,6 +333,12 @@
     var hemY = -2.6 + Math.sin(P.stepA * 2) * 0.5 * P.run;
     var trail = -P.run * 5;
     var lx = hemX - half + trail, rx = hemX + half * 0.92;
+    if (art.quality === "poster-v2" && art.parts.robe) {
+      // 图集自带梯形剪影；上沿固定腰部，下沿随脚步和身体前倾错动。
+      var robe = art.parts.robe;
+      G.RigCloth.quad(ctx, robe.canvas, [[wx - 22, wy], [wx + 22, wy], [rx + 2, hemY + 1], [lx - 2, hemY + 1]]);
+      return;
+    }
     ctx.beginPath();
     ctx.moveTo(wx - 9 * c, wy);
     ctx.quadraticCurveTo(lerp(wx, lx, 0.4) - 7, lerp(wy, hemY, 0.55), lx, hemY);
@@ -365,6 +381,7 @@
     else if (P.style === "flurry") W.dagger(ctx);
     else if (P.style === "staff") W.staff(ctx, base, t, P.ph.w * (1 - P.ph.s));
     else if (P.style === "bow") W.bow(ctx, P.pull, 22);
+    if (W.finish) W.finish(ctx, base, t, P.upgrade || 0);
     ctx.restore();
     if (P.style === "flurry") {
       ctx.save();
@@ -380,10 +397,13 @@
     return [P.hand[0] + Math.sin(P.ang) * reach, P.hand[1] - Math.cos(P.ang) * reach];
   }
 
-  function drawTrail(ctx, P, tip) {
+  function drawTrail(ctx, P, tip, hero, base) {
     var tr = P.st.trail;
+    if (P.st.trailStyle !== P.style || P.st.trailDir !== P.dir) tr.length = 0;
+    P.st.trailStyle = P.style; P.st.trailDir = P.dir;
+    while (tr.length && P.st.t - tr[0][2] > 0.085) tr.shift();
     if (P.ph.striking && P.style !== "bow") {
-      tr.push([tip[0], tip[1]]);
+      if (!tr.length || tr[tr.length - 1][2] !== P.st.t) tr.push([tip[0], tip[1], P.st.t]);
       if (tr.length > 8) tr.shift();
     } else if (tr.length) {
       tr.shift();
@@ -392,9 +412,11 @@
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     ctx.lineCap = "round";
+    var art = G.World && G.World.CombatArt;
+    var col = art ? art.palette(base === "frost_wand" ? "ice" : hero).body : "#e7c98e";
     for (var i = 1; i < tr.length; i++) {
-      ctx.strokeStyle = "rgba(200,225,255," + (0.5 * i / tr.length).toFixed(3) + ")";
-      ctx.lineWidth = 0.8 + 3.4 * i / tr.length;
+      ctx.strokeStyle = U.rgba(col, 0.48 * i / tr.length);
+      ctx.lineWidth = 0.6 + 2.4 * i / tr.length;
       ctx.beginPath();
       ctx.moveTo(tr[i - 1][0], tr[i - 1][1]);
       ctx.lineTo(tr[i][0], tr[i][1]);
@@ -405,8 +427,8 @@
 
   function drawBody(ctx, art, P, look, base, t, d) {
     var shieldOn = P.style === "slash";
-    if (look.cape) drawCape(ctx, P, look);
-    if (look.plume) drawPlume(ctx, P);
+    if (look.cape) drawCape(ctx, P, look, art);
+    if (look.plume) drawPlume(ctx, P, art);
 
     // 远侧手臂在身体后面；双手武器和拉弓时才绕到身前
     var offFront = P.twoHand || P.style === "bow" && P.pull > 0 || P.style === "flurry";
@@ -415,15 +437,15 @@
     if (look.robe) {
       put(ctx, art, "foot", P.fF.x, P.fF.y - ANKLE, P.fF.rot, true);
       put(ctx, art, "foot", P.fN.x, P.fN.y - ANKLE, P.fN.rot, false);
-      drawRobe(ctx, P, look);
+      drawRobe(ctx, P, look, art);
     } else {
       drawLeg(ctx, art, P, "f", true);
       drawLeg(ctx, art, P, "n", false);
     }
     put(ctx, art, "back", P.waistX, P.waistY, P.bodyRot);
-    put(ctx, art, "pelvis", P.hipX, P.hipY, P.hipTilt);
     put(ctx, art, "pauld", P.shF[0], P.shF[1], P.bodyRot - 0.1, true);
     put(ctx, art, "torso", P.waistX, P.waistY, P.bodyRot);
+    put(ctx, art, "pelvis", P.hipX, P.hipY, P.hipTilt);
     put(ctx, art, "head", P.neck[0], P.neck[1], P.bodyRot + P.headRot);
 
     if (offFront) drawArm(ctx, art, P.shF, P.off, true, P.style === "bow" ? 1.4 : P.ang + Math.PI);
@@ -503,10 +525,13 @@
       if (!art) return;
       var base = G.Rig.baseOf(h);
       var P = solve(h, t, base, s);
+      P.upgrade = h.wlevels && h.wlevels[base] || 0;
       var look = LOOK[d.id] || LOOK.vanguard;
+      var combatArt = G.World && G.World.CombatArt;
 
       ctx.save();
       ctx.translate(h.x, h.y);
+      if (combatArt) combatArt.echoes(ctx, h, t);
       ctx.save();
       if (h.downed) {
         // 倒地：绕脚底侧翻，头朝身后
@@ -516,10 +541,11 @@
       }
       ctx.scale(P.dir * s, s);
       if (h.hitFlash > 0.05) ctx.filter = "brightness(2.2) saturate(0.6)";
-      drawBody(ctx, art, P, look, base, t, d);
+      if (combatArt) combatArt.actor(ctx, h, t, s, P.dir, function (target) { drawBody(target, art, P, look, base, t, d); });
+      else drawBody(ctx, art, P, look, base, t, d);
       ctx.filter = "none";
       var tip = tipOf(P);
-      drawTrail(ctx, P, tip);
+      drawTrail(ctx, P, tip, d.id, base);
       ctx.restore();
 
       ctx.save();
@@ -562,6 +588,7 @@
       put(ctx, art, "back", 0, 24, 0);
       put(ctx, art, "torso", 0, 24, 0);
       put(ctx, art, "pauld", 7.2, 4, 0);
+      if (art.quality === "poster-v2") put(ctx, art, "plume", 0, -25, 0);
       put(ctx, art, "head", 1, 0, 0);
       ctx.restore();
     }

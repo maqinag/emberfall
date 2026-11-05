@@ -61,6 +61,8 @@
     this.wdef = W.Arms.def(id);
     this.weapon = { base: id };
     this.atkAnim = 0;
+    this._combatEcho = null;
+    if (this._rig) this._rig.trail = [];
     if (this.maxHp) this.recalcKeepRatio(); // 符文跟着武器走，换武器属性会变
   };
 
@@ -107,6 +109,8 @@
   Player.prototype.place = function (x, y) {
     this.x = x; this.y = y; this.vx = 0; this.vy = 0;
     this.rollT = 0; this.atkAnim = 0; this.hook = null; this.sinking = false;
+    this._combatEcho = null;
+    if (this._rig) this._rig.trail = [];
   };
 
   Player.prototype.refill = function () {
@@ -224,7 +228,7 @@
       if (this.dodgeBuf > 0 && this.stam > 0) {
         this.dodgeBuf = 0;
         this.spend(N.dodgeCost * this.relicMul("dodge") * this.tal("dodge"));
-        W.Feel.dust(g, this.x, this.y, 6, -this.rollDirX);
+        W.Feel.dust(g, this.x, this.y, 6, -(dirIn || this.flip));
         this.rollT = this.rollMax = N.dodgeTime;
         this.rollDirX = dirIn || this.flip;
         this.flip = this.rollDirX;
@@ -380,8 +384,9 @@
     if (this.charged) { mul = w.atk * C.chargeMul * this.tal("chargeDmg"); reach *= C.chargeReach; }
     if (!this.onGround) this.vx += dir * 60;
     else this.vx = dir * (w.step || 200);
-    if (w.style === "pierce" || w.style === "flurry") W.Feel.thrust(g, this.x + dir * 30, this.y - 40, dir, reach);
-    else W.Feel.slash(g, this.x + dir * 26, this.y - 40, dir, w.heavy || this.charged ? 2 : this.combo);
+    var look = { style: w.style, hero: this.id, reach: Math.max(20, reach - 26) };
+    if (w.style === "pierce" || w.style === "flurry") W.Feel.thrust(g, this.x + dir * 30, this.y - 40, dir, Math.max(20, reach - 30), look);
+    else W.Feel.slash(g, this.x + dir * 26, this.y - 40, dir, w.heavy || this.charged ? 2 : this.combo, look);
     var tall = w.tall, top = this.y - 44 - tall / 2;
     if (tall >= 76) top = this.y - tall;
     g.hitArea(dir > 0 ? this.x - 8 : this.x - reach, top, reach + 8, tall, this.power() * mul, dir, !!w.heavy || this.charged || this.combo === 2 || this.riposteT > 0);

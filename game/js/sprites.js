@@ -97,7 +97,14 @@
     return d;
   }
 
-  function loadArt(id, entry) {
+  function loadArt(id, entry, legacy) {
+    if (!legacy && G.HeroArt && G.HeroArt.load(id, function (art) {
+      entry.art = art;
+      entry.waiters.splice(0).forEach(function (fn) { fn(); });
+    }, function (err) {
+      if (window.console) console.warn("[heroes] 新素材加载失败，使用原骨骼素材", err);
+      loadArt(id, entry, true);
+    })) return;
     var names = ART[id];
     if (!names) return;
     var parts = {};
@@ -206,6 +213,9 @@
   function init() {
     var ids = [];
     var k;
+    if (G.HERO_ART && G.HERO_ART.heroes.weapons) {
+      loadArt("hero_weapons", (store.hero_weapons = { base: null, art: null, frames: {}, waiters: [] }));
+    }
     if (G.MONSTERS) for (k in G.MONSTERS) ids.push(G.MONSTERS[k].id);
     if (G.BOSSES) for (k in G.BOSSES) ids.push(G.BOSSES[k].id);
     if (G.HEROES) {

@@ -38,6 +38,7 @@
     pl.ember = Math.min(100, pl.ember + C.execEmber + pl.tal("execEmber"));
     this.number(e.x, e.y - e.h - 34, "处决", "#ff9a52");
     W.Feel.spark(this, e.x, e.y - e.h * 0.5, pl.flip, "#ffb04a");
+    W.Feel.execute(this, e.x, e.y - e.h * 0.5, pl.flip);
     this.burst(e.x, e.y - e.h * 0.5, "#ff7a3a", 34);
     this.flashA = 0.22;
     this.slowT = Math.max(this.slowT, 0.45);
@@ -48,6 +49,7 @@
   /* ------------------------------ 战斗接口 ------------------------------ */
 
   p.burst = function (x, y, col, n) {
+    if (this.parts.length + n > 320) this.parts.splice(0, this.parts.length + n - 320);
     for (var i = 0; i < n; i++) {
       var a = U.rand(0, 6.28), v = U.rand(50, 240);
       this.parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: U.rand(0.25, 0.6), col: col, r: U.rand(1.2, 3) });
@@ -134,6 +136,7 @@
       else this.parryFoe(src, this.player.atk, this.player.flip);
     }
     W.Feel.spark(this, this.player.x + this.player.flip * 26, this.player.y - 44, this.player.flip, "#fff3c4");
+    W.Feel.parry(this, this.player.x + this.player.flip * 26, this.player.y - 44, this.player.flip);
     this.burst(this.player.x + this.player.flip * 26, this.player.y - 44, "#fff3c4", 22);
     this.number(this.player.x, this.player.y - 96, "弹反", "#ffe08a");
     W.Legend.fire(this, this.player, "parry");
