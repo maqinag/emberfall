@@ -5,6 +5,14 @@
   var G = (window.G = window.G || {});
   var OUT = "#3a2418";
 
+  function asset(ctx, hero, name) {
+    var art = G.Sprites && (G.Sprites.artOf("hero_weapons") || G.Sprites.artOf("hero_" + hero));
+    var p = art && art.quality === "poster-v2" && art.parts[name];
+    if (!p) return false;
+    ctx.drawImage(p.canvas, p.x, p.y, p.w, p.h);
+    return true;
+  }
+
   function line(ctx, w, color) {
     ctx.lineWidth = w;
     ctx.strokeStyle = color || OUT;
@@ -59,21 +67,25 @@
   }
 
   function sword(ctx) {
+    if (asset(ctx, "vanguard", "sword")) return;
     blade(ctx, 40, 2.5);
     hilt(ctx, 5.6, 4);
   }
 
   function greatsword(ctx) {
+    if (asset(ctx, "vanguard", "greatsword")) return;
     blade(ctx, 58, 3.5);
     hilt(ctx, 8, 11);
   }
 
   function dagger(ctx) {
+    if (asset(ctx, "ranger", "dagger")) return;
     blade(ctx, 21, 1.8);
     hilt(ctx, 3.4, 3);
   }
 
   function spear(ctx) {
+    if (asset(ctx, "vanguard", "spear")) return;
     ctx.fillStyle = grad(ctx, -1, 0, 1, 0, [[0, "#5a3a22"], [0.5, "#a9713f"], [1, "#6a4023"]]);
     ctx.fillRect(-1, -58, 2, 84);
     line(ctx, 0.4);
@@ -88,6 +100,19 @@
 
   function staff(ctx, base, t, charge) {
     var frost = base === "frost_wand";
+    if (asset(ctx, "mage", frost ? "frost_wand" : "staff")) {
+      if (charge > 0.05) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        var glow = ctx.createRadialGradient(0, -54, 1, 0, -54, 9 + charge * 6);
+        glow.addColorStop(0, frost ? "rgba(170,235,255,0.6)" : "rgba(255,190,80,0.6)");
+        glow.addColorStop(1, "rgba(255,210,120,0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(-18, -72, 36, 36);
+        ctx.restore();
+      }
+      return;
+    }
     var col = frost ? "#bff2ff" : "#c79bff";
     var top = -46;
     ctx.fillStyle = grad(ctx, -1, 0, 1, 0, [[0, "#4a2c18"], [0.5, "#8a5a30"], [1, "#5a3a22"]]);
@@ -136,6 +161,8 @@
   // 弓身沿 y 轴，握点在原点；pull 为 0..1 的弦拉距离，弦向 -x 方向拉
   function bow(ctx, pull, drawLen) {
     var R = 26;
+    var hasArt = asset(ctx, "ranger", "bow");
+    if (!hasArt) {
     ctx.beginPath();
     ctx.moveTo(-3, -R);
     ctx.quadraticCurveTo(7 - pull * 2, -R * 0.45, 2, 0);
@@ -145,18 +172,21 @@
     ctx.lineWidth = 2;
     ctx.strokeStyle = "#a9713f";
     ctx.stroke();
+    }
     ctx.strokeStyle = "rgba(240,235,220,0.85)";
     ctx.lineWidth = 0.5;
     ctx.beginPath();
-    ctx.moveTo(-3, -R);
-    ctx.lineTo(-pull * drawLen, 0);
-    ctx.lineTo(-3, R);
+    var tipX = hasArt && G.Sprites.artOf("hero_weapons") ? -12 : -3;
+    var stringX = tipX - pull * drawLen;
+    ctx.moveTo(tipX, -R);
+    ctx.lineTo(stringX, 0);
+    ctx.lineTo(tipX, R);
     ctx.stroke();
     if (pull > 0.08) {
       ctx.strokeStyle = "#d9c9a8";
       ctx.lineWidth = 0.8;
       ctx.beginPath();
-      ctx.moveTo(-pull * drawLen, 0);
+      ctx.moveTo(stringX, 0);
       ctx.lineTo(12, 0);
       ctx.stroke();
       ctx.fillStyle = "#e8ecf1";
@@ -170,6 +200,7 @@
   }
 
   function shield(ctx) {
+    if (asset(ctx, "vanguard", "shield")) return;
     ctx.beginPath();
     ctx.moveTo(-10, -14);
     ctx.quadraticCurveTo(0, -18, 10, -14);
@@ -200,6 +231,20 @@
   G.RigWeapons = {
     sword: sword, greatsword: greatsword, dagger: dagger, spear: spear,
     staff: staff, bow: bow, shield: shield,
+    // 强化仅增加细铭纹和刃口微光，保留手绘材质本身。
+    finish: function (ctx, base, t, level) {
+      if (!level) return;
+      ctx.save();
+      var frost = base === "frost_wand", col = frost ? "#b5ebff" : base === "bow" || base === "twin_daggers" ? "#d7e9b3" : "#f1cd83";
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.36 + Math.sin(t * 2.4) * 0.08;
+      ctx.strokeStyle = col; ctx.lineWidth = 0.55;
+      for (var i = 0; i < Math.min(3, level); i++) {
+        var y = -11 - i * 5;
+        ctx.beginPath(); ctx.moveTo(0,y-2);ctx.lineTo(1.2,y);ctx.lineTo(0,y+2);ctx.lineTo(-1.2,y);ctx.closePath();ctx.stroke();
+      }
+      ctx.restore();
+    },
     // 刃尖到握点的距离：拖尾和法术落点用
     reach: { slash: 40, slam: 58, flurry: 21, pierce: 72, staff: 54, bow: 0 }
   };

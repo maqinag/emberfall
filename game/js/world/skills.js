@@ -48,7 +48,7 @@
     },
     whirl: function (p, g, pw, dir, d) {
       var r = d.area * p.tal("skillArea");
-      function spin() { g.hitArea(p.x - r, p.y - 90, r * 2, 100, pw * d.mul, 0, true); W.Feel.ring(g, p.x, p.y - 40, r, "#ffd98a"); }
+      function spin() { g.hitArea(p.x - r, p.y - 90, r * 2, 100, pw * d.mul, 0, true); }
       spin();
       W.Skills.later(p, d.gap, spin);
       G.Sound.play("heavy");
@@ -82,12 +82,12 @@
       G.Sound.play("meteor");
     },
     blink: function (p, g, pw, dir, d) {
-      var from = p.x;
       p.atkAnim = 0;
+      p._combatEcho = null;
+      if (p._rig) p._rig.trail = [];
       p.x = blinkTo(p, g, d.reach, dir);
       p.vx = 0;
       p.iframe = Math.max(p.iframe, d.iframe);
-      g.burst(from, p.y - 40, "#c79bff", 20);
       G.Sound.play("wind");
     },
     nova: function (p, g, pw, dir, d) {
@@ -95,26 +95,22 @@
       g.hitArea(p.x - d.area, p.y - 110, d.area * 2, 120, pw * d.mul, 0);
       G.Sound.play("ice");
     },
-    chain: function (p, g, pw, dir, d) {
+    chain: function (p, g, pw, dir, d, look) {
       var x = p.x, y = p.y - 40, list = nearFoes(g, p.x, p.y, d.range).slice(0, d.count + p.tal("chainPlus"));
+      look.links = [];
       list.forEach(function (e) {
         var ey = e.y - e.h / 2;
-        W.Feel.bolt(g, x, y, e.x, ey);
+        look.links.push([x, y, e.x, ey]);
         g.hitFoe(e, pw * d.mul, e.x > p.x ? 1 : -1, false);
         x = e.x; y = ey;
       });
       var gh = g.duel && g.ghost;
       if (gh && Math.abs(gh.x - p.x) < d.range) {
-        W.Feel.bolt(g, x, y, gh.x, gh.y - 40);
+        look.links.push([x, y, gh.x, gh.y - 40]);
         g.hitArea(gh.x - 20, gh.y - 60, 40, 60, pw * d.mul, dir);
       }
       G.Sound.play("fire");
     }
-  };
-
-  var LOOK = {
-    quake: ["#ffb04a", 170], bash: ["#e8ecf1", 0], cry: ["#ff7a3a", 120], whirl: ["#ffd98a", 0], pierce: ["#fff4dc", 0], smoke: ["#a8a0b0", 80],
-    snare: ["#d8e8c8", 0], rain: ["#fff4dc", 0], meteor: ["#c79bff", 0], blink: ["#c79bff", 60], nova: ["#bff2ff", 170], chain: ["#c79bff", 0]
   };
 
   var S = W.Skills = {
@@ -157,17 +153,23 @@
       var pw = p.power() * p.tal("skill");
       p.riposteT = 0;
       p.streakOn = false;
-      CAST[d.id](p, g, pw, dir, d);
-      this.show(g, d.id, p.x, p.y, dir);
-      W.Net.fx(g, d.id, p.x, p.y, dir);
+      var look = { fromX: p.x, fromY: p.y, reach: d.reach, gap: d.gap };
+      if (d.area) look.area = d.area * (d.id === "meteor" ? p.tal("meteorArea") : d.id === "quake" || d.id === "whirl" ? p.tal("skillArea") : 1);
+      CAST[d.id](p, g, pw, dir, d, look);
+      this.show(g, d.id, p.x, p.y, dir, look, p);
+      W.Net.fx(g, d.id, p.x, p.y, dir, look);
     },
 
     // 只有画面没有判定，对方的技能也走这里
-    show: function (g, id, x, y) {
-      var look = LOOK[id];
-      if (!look) return;
-      g.burst(x, y - 40, look[0], 18);
-      if (look[1]) W.Feel.ring(g, x, y - 40, look[1], look[0]);
+    show: function (g, id, x, y, dir, look, actor) {
+      var d = null;
+      Object.keys(W.TUNE.SKILLS).some(function (hero) { d = W.TUNE.SKILLS[hero].filter(function (s) { return s.id === id; })[0]; return !!d; });
+      if (!d) return;
+      if (id === "blink" && actor) {
+        actor._combatEcho = null;
+        if (actor._rig) actor._rig.trail = [];
+      }
+      W.Feel.skill(g, id, x, y, dir || 1, look || d, actor);
     },
 
     // 决斗按倍率结算，战吼要乘回去才算数

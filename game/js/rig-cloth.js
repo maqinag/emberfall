@@ -79,5 +79,37 @@
     return { L: L, R: R };
   }
 
-  G.RigCloth = { makeChain: makeChain, stepChain: stepChain, ribbon: ribbon };
+  // 将透明布料贴到四边形上。两片仿射三角形保留画好的褶皱和金边，顶点由布料骨骼驱动。
+  function quad(ctx, image, q, sy, sh) {
+    var w = image.width, h = sh || image.height;
+    function tri(i0, i1, i2, a, b, c, d, e, f) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(q[i0][0], q[i0][1]); ctx.lineTo(q[i1][0], q[i1][1]); ctx.lineTo(q[i2][0], q[i2][1]);
+      ctx.closePath(); ctx.clip();
+      ctx.transform(a, b, c, d, e, f);
+      ctx.drawImage(image, 0, sy || 0, w, h, 0, 0, w, h);
+      ctx.restore();
+    }
+    tri(0, 1, 2, (q[1][0] - q[0][0]) / w, (q[1][1] - q[0][1]) / w,
+      (q[2][0] - q[1][0]) / h, (q[2][1] - q[1][1]) / h, q[0][0], q[0][1]);
+    tri(0, 2, 3, (q[2][0] - q[3][0]) / w, (q[2][1] - q[3][1]) / w,
+      (q[3][0] - q[0][0]) / h, (q[3][1] - q[0][1]) / h, q[0][0], q[0][1]);
+  }
+
+  function texturedRibbon(ctx, c, part) {
+    var edges = c.map(function (p, i) {
+      var a = c[Math.max(0, i - 1)], b = c[Math.min(c.length - 1, i + 1)];
+      var dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var half = part.w / 2;
+      return [[p.x - dy / len * half, p.y + dx / len * half], [p.x + dy / len * half, p.y - dx / len * half]];
+    });
+    var image = part.canvas;
+    for (var i = 0; i < c.length - 1; i++) {
+      var y0 = image.height * i / (c.length - 1), y1 = image.height * (i + 1) / (c.length - 1);
+      quad(ctx, image, [edges[i][0], edges[i][1], edges[i + 1][1], edges[i + 1][0]], y0, y1 - y0);
+    }
+  }
+
+  G.RigCloth = { makeChain: makeChain, stepChain: stepChain, ribbon: ribbon, quad: quad, texturedRibbon: texturedRibbon };
 })();

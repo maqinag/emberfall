@@ -75,7 +75,8 @@
     this.room = room;
     this.player.place(at[0] * T + T / 2, at[1] * T);
     this.safe = { x: this.player.x, y: this.player.y };
-    this.foes = []; this.shots = []; this.rocks = []; this.boss = null; this.gate = null; this.arena = null;
+    this.foes = []; this.shots = []; this.rocks = []; this.fx = []; this.parts = []; this.boss = null; this.gate = null; this.arena = null;
+    if (this.ghost) { this.ghost._combatEcho = null; if (this.ghost._rig) this.ghost._rig.trail = []; }
     var killed = this.killed[id] || {};
     room.foes.forEach(function (f, i) {
       if (!killed[i]) {
@@ -241,6 +242,7 @@
         if (s.blast) this.hitArea(s.x - s.blast, s.y - s.blast, s.blast * 2, s.blast * 2, s.dmg * (s.blastMul || 1), 0);
         this.burst(s.x, s.y, s.owner === "hero" ? "#ffcf8a" : "#ff7a3a", s.blast ? 34 : 6);
         if (s.blast) this.shake(8);
+        W.Feel.impact(this, s);
         this.shots.splice(i, 1);
       }
     }
@@ -439,7 +441,7 @@
     W.Props.charge(ctx, pl, t);
     W.Pets.draw(ctx, pl, t);
     W.Net.draw(ctx, this, t);
-    this.shots.forEach(function (q) { W.Props.shot(ctx, q); });
+    this.shots.forEach(function (q) { W.Props.shot(ctx, q, t); });
     W.Feel.draw(ctx, this);
     this.parts.forEach(function (q) {
       ctx.globalAlpha = Math.min(1, q.life * 3);
