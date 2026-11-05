@@ -169,6 +169,7 @@
       (this.killed[this.room.id] = this.killed[this.room.id] || {})[e.slot] = 1;
       return;
     }
+    if (!this.flags[e.key + "_oil"]) { this.flags[e.key + "_oil"] = true; W.Wish.give(this, W.TUNE.WISH.oil.boss); }
     this.flags[e.key + "_dead"] = true;
     if (e.key === "oath") {
       var drop = W.Arms.give(this.player, 1);

@@ -273,6 +273,7 @@
     ropeSign = o.to === "moss_mouth" ? "往下 · 苔庭" : "";
     if (o.kind === "rope") rope(ctx, x, y, t);
     else if (o.kind === "nameroot") W.Names.art(ctx, g, o, t);
+    else if (o.kind === "wishlamp") W.Wish.art(ctx, x, y, t);
     else if (o.kind === "herb") W.Herbs.art(ctx, g, o, t);
     else if (o.kind === "fire") bonfire(ctx, x, y, t);
     else if (o.kind === "chest") chest(ctx, x, y, g.flags["chest_" + o.id]);

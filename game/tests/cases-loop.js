@@ -181,6 +181,24 @@ window.__loopCases = function (k) {
   check("坏存档不崩", SL.info("ranger") === null);
   clean();
 
+  /* 篝火 Esc */
+  p = fresh(); g.rest({ kind: "fire", id: "x", x: 8, y: 12 }); g.cursor = 3;
+  check("篝火最后一项是起身", g.restItems[g.restItems.length - 1].label === "起身");
+  g.input = { pausePress: true }; tick(1); g.input = {};
+  check("篝火 Esc 退出", g.mode === "play", g.mode);
+  g.input = { pausePress: true }; tick(1); g.input = {};
+  check("退出后再按 Esc 才是暂停", g.mode === "pause", g.mode);
+  g.mode = "play";
+
+  /* 账号入口：没连服务器也要看得见 */
+  g.save = null; g.refreshTitle();
+  check("没服务器也有账号项", g.titleItems.indexOf("账号") >= 0, g.titleItems.join());
+  g.mode = "title"; W.Account.open(g);
+  check("没服务器时给出说明", /启动脚本/.test(document.body.innerText) && !document.querySelector("input"));
+  g.render();
+  W.Account.close(); g.mode = "play";
+  check("标题打开账号框不崩", g.accountBack === "title");
+
   /* 名册和目标 */
   check("名册新增记录", RO.note("foes", "wolf") === true && RO.note("foes", "wolf") === false);
   check("名册计数", RO.counts().foes === 1 && RO.counts().legendsAll === 15);

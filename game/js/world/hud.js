@@ -141,6 +141,7 @@
         text(ctx, (i === g.cursor ? "›  " : "") + s, 640, 400 + i * 50, "600 26px " + SERIF, i === g.cursor ? "#ffd98a" : "#9a8c74", "center");
       });
       text(ctx, nav("up", "down"), 640, 660, "400 14px " + SANS, "#6e6450", "center");
+      text(ctx, W.Cloud.label(), 1250, 690, "400 14px " + SANS, "#8a7c64", "right");
     },
 
     select: function (ctx, g) {
@@ -185,7 +186,7 @@
         text(ctx, (on ? "›  " : "") + it.label, 470, y, "600 22px " + SERIF, on ? "#ffd98a" : "#b8a888");
         if (it.val) text(ctx, it.val(), 810, y, "400 18px " + SANS, "#a89878", "right");
       });
-      text(ctx, nav("up", "down"), 640, 604, "400 14px " + SANS, "#6e6450", "center");
+      text(ctx, nav("up", "down") + "    Esc 起身", 640, 604, "400 14px " + SANS, "#6e6450", "center");
     },
 
     travel: function (ctx, g) {
@@ -289,6 +290,7 @@
         text(ctx, s, 640, 438 + i * 28, "400 16px " + SANS, "#a89878", "center");
       });
       if (g.player) W.Goals.draw(ctx, g, 548);
+      text(ctx, W.Cloud.label(), 1250, 690, "400 14px " + SANS, "#8a7c64", "right");
     },
 
     settings: function (ctx, g) {

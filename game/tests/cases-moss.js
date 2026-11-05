@@ -124,4 +124,5 @@ window.__mossCases = function (k) {
   window.__gearCases(k);
   window.__jobCases(k);
   window.__loopCases(k);
+  window.__wishCases(k);
 };

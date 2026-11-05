@@ -30,7 +30,11 @@
         var incoming = pack.save ? JSON.parse(pack.save) : null;
         var own = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
         var valid = incoming && G.HEROES.some(function (h) { return h.id === incoming.hero; });
-        if (valid && (!own || (incoming.savedAt || 0) > (own.savedAt || 0))) localStorage.setItem(SAVE_KEY, pack.save);
+        // 任何网页都能跳到这个地址带上假存档，所以已有存档时必须玩家确认，并留底
+        var newer = valid && (!own || (incoming.savedAt || 0) > (own.savedAt || 0));
+        if (newer && own && !window.confirm("要用另一个页面带来的存档替换这里的存档吗？不确定就选取消。")) return;
+        if (newer && own) localStorage.setItem("emberfall.import.bak", localStorage.getItem(SAVE_KEY));
+        if (newer) localStorage.setItem(SAVE_KEY, pack.save);
         // 这里还在脚本加载阶段，W.Slots 没定义，直接按键名写
         Object.keys(pack.slots || {}).forEach(function (h) {
           var key = SAVE_KEY + "." + h, mine = JSON.parse(localStorage.getItem(key) || "null"), theirs = JSON.parse(pack.slots[h]);

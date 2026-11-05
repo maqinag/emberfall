@@ -1,14 +1,19 @@
 // 局域网联机：托管游戏文件，并在两名玩家之间转发消息。零依赖，房主电脑上 node lan.mjs
-// 服务器不跑游戏逻辑，只认 2 个连接。没有账号和鉴权，所以只该在信任的局域网里开
+// 服务器不跑游戏逻辑，只认 2 个连接。账号在 accounts.mjs；局域网是明文 HTTP，只该在信任的网络里开
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { createAccounts } from "./accounts.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = Number(process.env.PORT) || 5181;
+// 账号数据放在游戏目录外面，静态文件接口怎么绕都读不到，也不会进 git
+const DATA = process.env.EMBERFALL_DATA || path.join(os.homedir(), ".emberfall", "accounts");
+const accounts = createAccounts({ dir: DATA });
+const PUBLIC = new Set(["index.html", "js", "assets", "css"]);
 const MAX_FRAME = 256 * 1024;
 const WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const MIME = {
@@ -24,6 +29,12 @@ function lanIps() {
   return out;
 }
 
+// 防 DNS 重绑定：恶意域名解析到本机时 Host 还是那个域名，这里直接拒
+function hostAllowed(req) {
+  const host = (req.headers.host || "").replace(/:\d+$/, "").toLowerCase();
+  return host === "localhost" || host === "127.0.0.1" || host === "[::1]" || lanIps().includes(host);
+}
+
 async function serve(req, res) {
   const url = new URL(req.url, "http://x");
   if (url.pathname === "/net/info") {
@@ -33,10 +44,17 @@ async function serve(req, res) {
     res.end(JSON.stringify({ lan: true, port: PORT, ips: lanIps() }));
     return;
   }
-  const rel = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
+  if (url.pathname.startsWith("/api/")) {
+    if (!hostAllowed(req)) { res.writeHead(403).end(); return; }
+    await accounts.handle(req, res, url);
+    return;
+  }
+  let rel;
+  try { rel = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname); } catch { res.writeHead(400).end(); return; }
   const file = path.resolve(ROOT, "." + rel);
-  // 只给游戏目录里的文件，服务器脚本和上层目录都不外露
-  if (!file.startsWith(ROOT + path.sep) || file.startsWith(path.join(ROOT, "server") + path.sep)) {
+  // 白名单：Windows 有大小写、末尾点和空格、冒号数据流这些别名，黑名单挡不全
+  const top = path.relative(ROOT, file).split(path.sep)[0];
+  if (!file.startsWith(ROOT + path.sep) || rel.includes(":") || !PUBLIC.has(top)) {
     res.writeHead(403).end();
     return;
   }
@@ -102,9 +120,14 @@ function pump(peer) {
 
 function upgrade(req, socket) {
   const key = req.headers["sec-websocket-key"];
-  const origin = req.headers.origin ? new URL(req.headers.origin).host : "";
+  let origin = "", path0 = "";
+  // 请求头是外部输入，解析失败不能把进程带崩
+  try {
+    origin = req.headers.origin ? new URL(req.headers.origin).host : "";
+    path0 = new URL(req.url, "http://x").pathname;
+  } catch { socket.destroy(); return; }
   // 别的网站不能借玩家浏览器连进来
-  if (new URL(req.url, "http://x").pathname !== "/ws" || !key || origin !== req.headers.host) { socket.destroy(); return; }
+  if (path0 !== "/ws" || !key || origin !== req.headers.host || !hostAllowed(req)) { socket.destroy(); return; }
   const accept = createHash("sha1").update(key + WS_GUID).digest("base64");
   socket.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept + "\r\n\r\n");
   const peer = { socket, buf: Buffer.alloc(0), role: peers.length ? "guest" : "host" };
@@ -115,7 +138,11 @@ function upgrade(req, socket) {
   }
   peers.push(peer);
   socket.setNoDelay(true);
-  socket.on("data", (d) => { peer.buf = Buffer.concat([peer.buf, d]); pump(peer); });
+  socket.on("data", (d) => {
+    peer.buf = Buffer.concat([peer.buf, d]);
+    if (peer.buf.length > MAX_FRAME * 2) { drop(peer); return; }
+    pump(peer);
+  });
   socket.on("close", () => drop(peer));
   socket.on("error", () => drop(peer));
   send(peer, { t: "hello", role: peer.role, peer: peers.length === 2 });
@@ -127,6 +154,7 @@ const server = http.createServer((req, res) => {
   serve(req, res).catch((err) => { console.error("[lan]", err); res.destroy(); });
 });
 server.on("upgrade", upgrade);
+server.on("clientError", (err, socket) => socket.destroy());
 server.on("error", (err) => {
   console.error(err.code === "EADDRINUSE" ? "Port " + PORT + " is in use. Is another server running?" : err);
   process.exit(1);

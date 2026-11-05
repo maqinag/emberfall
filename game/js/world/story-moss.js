@@ -80,6 +80,7 @@
 
     // 第二幕走完：回营地
     finish: function (g) {
+      if (!g.flags.act2_oil) { g.flags.act2_oil = true; g.player.oil += W.TUNE.WISH.oil.act2; }
       g.flags.act2_done = true;
       g.player.refill();
       g.killed = {};

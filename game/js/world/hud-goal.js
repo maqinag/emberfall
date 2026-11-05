@@ -38,7 +38,7 @@
   };
 
   /* 二周目：保留养成，主线重走，敌人变强，名根可以重选 */
-  var KEEP = /^(act1_done|act2_done|elements|fire_camp|deep_best|arena_best|anomaly_day|daily_day|jobs_told|ng|run_|q_|chest_|talk_|duel_|build|read_|crack_|lever_)/;
+  var KEEP = /^(act2_oil|.*_oil$|act1_done|act2_done|elements|fire_camp|deep_best|arena_best|anomaly_day|daily_day|jobs_told|ng|run_|q_|chest_|talk_|duel_|build|read_|crack_|lever_)/;
 
   W.NewPlus = {
     start: function (g) {

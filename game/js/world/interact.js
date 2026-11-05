@@ -40,13 +40,14 @@
 
   p.promptFor = function (o) {
     if (!o) return "";
-    return o.kind === "rope" ? o.label : o.kind === "herb" ? "采集" : o.kind === "nameroot" ? "把手放在根上" : o.kind === "fire" ? "点火歇脚" : o.kind === "stele" ? "读碑文" : o.kind === "altar" ? "拾取" : o.kind === "chest" ? "打开" : o.kind === "lever" ? "拉动" : o.kind === "shop" ? "交易" : o.kind === "board" ? "查看委托" : o.kind === "portal" ? "走进裂隙" : o.kind === "netstone" ? "触摸同火石" : o.kind === "nest" ? "看看灯灵" : o.kind === "build" ? "修缮营地" : "交谈";
+    return o.kind === "rope" ? o.label : o.kind === "wishlamp" ? "祈火" : o.kind === "herb" ? "采集" : o.kind === "nameroot" ? "把手放在根上" : o.kind === "fire" ? "点火歇脚" : o.kind === "stele" ? "读碑文" : o.kind === "altar" ? "拾取" : o.kind === "chest" ? "打开" : o.kind === "lever" ? "拉动" : o.kind === "shop" ? "交易" : o.kind === "board" ? "查看委托" : o.kind === "portal" ? "走进裂隙" : o.kind === "netstone" ? "触摸同火石" : o.kind === "nest" ? "看看灯灵" : o.kind === "build" ? "修缮营地" : "交谈";
   };
 
   p.interact = function (o) {
     if (o.kind === "fire") { this.rest(o); return; }
     if (o.kind === "rope") { this.go({ to: o.to, at: o.at }); return; }
     if (o.kind === "nameroot") { W.Names.open(this, o.id); return; }
+    if (o.kind === "wishlamp") { this.mode = "wish"; this.cursor = 0; this.wishOut = null; return; }
     if (o.kind === "herb") { W.Herbs.pick(this, o); return; }
     if (o.kind === "altar") {
       var ab = W.ABILITIES[o.grants];
@@ -80,6 +81,7 @@
 
   // 宝箱和商店共用的发放逻辑，返回提示文字
   p.grant = function (gv) {
+    if (gv.oil) W.Wish.give(this, gv.oil);
     var pl = this.player, arm = gv.weaponSlot ? W.Arms.give(pl, gv.weaponSlot) : null;
     if (arm) return "获得武器 " + arm.name + "：" + arm.desc + "（E 切换）";
     if (gv.rune) {
@@ -138,6 +140,7 @@
     this.fire = { room: this.room.id, at: [o.x, o.y] };
     this.flags["fire_" + o.id] = true;
     this.killed = {};
+    W.Cloud.flush();
     this.mode = "rest"; this.cursor = 0;
     G.Sound.play("heal");
     function up(key, label, val) {

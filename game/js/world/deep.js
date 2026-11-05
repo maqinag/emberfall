@@ -64,6 +64,7 @@
       var souls = Math.round(cleared * D().souls * k * W.Build.soulMul(g.player));
       var wicks = Math.floor(cleared / D().wickEvery) * (first ? 2 : 1);
       g.flags.deep_best = Math.max(this.best(g), cleared);
+      g.player.oil += Math.floor(cleared / D().check) * W.TUNE.WISH.oil.deep;
       W.Roster.deep(g.player.id, cleared);
       W.Quests.event(g, "deep", null, cleared);
       return { souls: souls, wicks: wicks, anomaly: first };

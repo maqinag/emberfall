@@ -21,7 +21,7 @@
   var p = Game.prototype;
 
   p.refreshTitle = function () {
-    this.titleItems = (this.save ? ["继续", "选择英雄"] : ["新的旅程"]).concat(["设置"]);
+    this.titleItems = (this.save ? ["继续", "选择英雄"] : ["新的旅程"]).concat(["账号", "设置"]);
   };
 
   p.openSettings = function () {
@@ -43,13 +43,14 @@
     var pl = this.player;
     this.save = {
       hero: pl.id, fire: this.fire, souls: pl.souls, level: pl.level, up: pl.up, abilities: pl.abilities,
-      herbs: pl.herbs, kit: pl.kit, kitSel: pl.kitSel, job: pl.job, gear: pl.gear, bag: pl.bag, dust: pl.dust, runes: pl.runes, socket: pl.socket, relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents, bonusPts: pl.bonusPts, pets: pl.pets, pet: pl.pet, wicks: pl.wicks, build: pl.build, skills: pl.skills,
+      oil: pl.oil, wishN: pl.wishN, looks: pl.looks, petLook: pl.petLook, decor: pl.decor, herbs: pl.herbs, kit: pl.kit, kitSel: pl.kitSel, job: pl.job, gear: pl.gear, bag: pl.bag, dust: pl.dust, runes: pl.runes, socket: pl.socket, relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents, bonusPts: pl.bonusPts, pets: pl.pets, pet: pl.pet, wicks: pl.wicks, build: pl.build, skills: pl.skills,
       weapons: pl.weapons, wlevels: pl.wlevels, equipped: pl.weaponId,
       flags: this.flags, visited: this.visited, stain: this.stain || null, savedAt: Date.now()
     };
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.save)); } catch (e) {
       if (window.console) console.warn("[save] 写入失败", e);
     }
+    W.Cloud.note();
   };
 
   p.newGame = function (heroId) {
@@ -286,6 +287,7 @@
     W.Feel.update(this, dt);
     W.Music.tick(this, dt);
     W.Net.tick(this, dt);
+    W.Cloud.tick(this, dt);
 
     if (this.fadeA > 0) {
       this.fadeA += dt * 5;
@@ -300,8 +302,10 @@
         this.menu(this.titleItems.length, "up", "down");
         if (inp.interactPress) {
           G.Sound.unlock();
-          if (this.cursor === this.titleItems.length - 1) this.openSettings();
-          else if (this.save && this.cursor === 0) this.loadGame();
+          var item = this.titleItems[this.cursor];
+          if (item === "设置") this.openSettings();
+          else if (item === "账号") W.Account.open(this);
+          else if (item === "继续") this.loadGame();
           else { this.mode = "select"; this.cursor = 0; this.drawPortraits(); }
         }
         break;
@@ -342,7 +346,9 @@
         break;
       case "rest":
         this.menu(this.restItems.length, "up", "down");
-        if (inp.interactPress) this.restItems[this.cursor].act();
+        // Esc 等于选“起身”，房间和存档走同一条路
+        if (inp.pausePress) this.restItems[this.restItems.length - 1].act();
+        else if (inp.interactPress) this.restItems[this.cursor].act();
         break;
       case "talents":
         W.Talents.menu(this);
@@ -378,6 +384,7 @@
         }
         else if (inp.interactPress) {
           this.writeSave();
+          W.Cloud.flush();
           this.mode = "title";
           this.refreshTitle();
           this.cursor = 0;
@@ -433,7 +440,7 @@
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, 1280, 720);
     var HUD = W.HUD;
-    if (this.mode === "title") { HUD.title(ctx, this); return; }
+    if (this.mode === "title" || (this.mode === "account" && this.accountBack === "title")) { HUD.title(ctx, this); return; }
     if ((this.mode === "settings" || this.mode === "keys") && this.settingsBack === "title") {
       HUD[this.mode](ctx, this);
       return;
@@ -447,7 +454,7 @@
     ctx.save();
     ctx.scale(W.Stage.Z, W.Stage.Z);
     ctx.translate(-cam.x, -cam.y);
-    if (this.room.id === "camp") W.HubArt.scene(ctx, this, t);
+    if (this.room.id === "camp") { W.HubArt.scene(ctx, this, t); W.Wish.scene(ctx, this, t); }
     this.room.objects.forEach(function (o) { W.Props.object(ctx, g, o, t); });
     if (this.stain && this.stain.room === this.room.id) {
       ctx.fillStyle = "rgba(127,224,208," + (0.55 + Math.sin(t * 4) * 0.25) + ")";
@@ -523,51 +530,5 @@
     }
   };
 
-  SET.load();
-  var game = new Game();
-  window.__game = game;
-
-  window.addEventListener("keydown", function (ev) {
-    var raw = (ev.key || "").toLowerCase();
-    // 改键时下一次按键归它，不触发游戏动作
-    if (game.listening) {
-      ev.preventDefault();
-      if (raw !== "escape") SET.bind(game.listening, raw);
-      game.listening = null;
-      return;
-    }
-    var k = SET.action(raw);
-    if (!k) return;
-    ev.preventDefault();
-    if (ev.repeat) return;
-    game.input[k] = true;
-    game.input[k + "Press"] = true;
-    G.Sound.unlock();
-    SET.apply();
-  });
-  window.addEventListener("keyup", function (ev) {
-    var k = SET.action((ev.key || "").toLowerCase());
-    if (k) game.input[k] = false;
-  });
-  window.addEventListener("blur", function () { game.input = {}; });
-
-  // 菜单里滚轮等于上下键。攒够一格才动，触控板不会一下滑到底
-  var WHEEL_STEP = 60, wheel = 0;
-  window.addEventListener("wheel", function (ev) {
-    if (game.mode === "play") return;
-    wheel += ev.deltaY;
-    if (Math.abs(wheel) < WHEEL_STEP) return;
-    game.input[wheel > 0 ? "downPress" : "upPress"] = true;
-    wheel = 0;
-  }, { passive: true });
-
-  var last = U.now();
-  function frame(now) {
-    var dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
-    last = now;
-    game.update(dt);
-    game.render();
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
+  W.Game = Game;
 })();

@@ -32,6 +32,7 @@
     W.Skills.load(this, save);
     W.Gear.load(this, save);
     W.Herbs.load(this, save);
+    W.Wish.load(this, save);
     this.job = (save && save.job) || null;
     this.relics = (save && save.relics) || [];
     this.worn = (save && save.worn) || [];

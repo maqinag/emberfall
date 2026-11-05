@@ -32,7 +32,7 @@
     refresh: function (g) {
       var day = this.day(), Q = W.Quests.LIST;
       pickFrom(C().daily, SLOTS, day * 2654435761).forEach(function (d, i) {
-        Object.assign(Q["daily_" + i], { title: "今日 · " + d.title, desc: d.desc, goal: d.goal, reward: d.reward });
+        Object.assign(Q["daily_" + i], { title: "今日 · " + d.title, desc: d.desc, goal: d.goal, reward: Object.assign({ oil: W.TUNE.WISH.oil.daily }, d.reward) });
       });
       if (g.flags.daily_day === day) return;
       g.flags.daily_day = day;

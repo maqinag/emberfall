@@ -113,7 +113,9 @@
       ctx.save();
       ctx.translate(s.x, s.y);
       ctx.scale(s.dir, 1);
+      W.Wish.tint(ctx, owner);
       ART[owner.pet](ctx, t, s.bite > 0);
+      ctx.filter = "none";
       ctx.restore();
     }
   };

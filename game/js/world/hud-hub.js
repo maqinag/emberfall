@@ -68,6 +68,10 @@
       list.push({ name: "苔庭", lore: "主线往下走", info: g.flags.act2_done ? "第二幕已完成" : "第二幕", hot: !g.flags.act2_done, art: W.Props.rope,
         go: function () { g.mode = "play"; g.go({ to: "moss_mouth", at: [5, 17] }); } });
     }
+    if (W.Wish.open(g)) {
+      list.push({ name: "祈火", lore: "向灯许一个愿", info: "灯油 " + g.player.oil, hot: g.player.oil >= W.TUNE.WISH.cost, art: W.Wish.art,
+        go: function () { g.mode = "wish"; g.cursor = 0; g.wishOut = null; } });
+    }
     return list;
   }
 
