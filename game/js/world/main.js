@@ -463,6 +463,7 @@
       ctx.fill();
     }
     this.rocks.forEach(function (r) {
+      if (W.MonsterFX) { W.MonsterFX.rockWarning(ctx, r, g.room.floor * T, t); return; }
       ctx.fillStyle = "rgba(255,120,60," + (0.25 + Math.sin(t * 20) * 0.1) + ")";
       ctx.fillRect(r.x - 26, 0, 52, g.room.floor * T);
     });

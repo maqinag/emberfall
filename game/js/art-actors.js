@@ -55,6 +55,7 @@
 
   // 用户放的 PNG 没有骨骼，步态靠整体起伏 + 轻微伸缩补；蓄力/前扑/受击/倒地由外层变换负责
   function drawMonsterSprite(ctx, m, t, pose, sprite) {
+    if (sprite.monsterArt && G.MonsterArt) { G.MonsterArt.draw(ctx, m, t, pose, sprite); return; }
     if (sprite.frame) {
       G.Puppet.draw(ctx, m, t, pose, sprite, G.Sprites.artScale(m.def.id));
       return;
@@ -240,6 +241,7 @@
       var bw = 34 * scale;
       // 手绘立绘的高矮各不相同，血条贴着头顶走；未裁边（file://）时量不出高度，用原值
       var barTop = 58;
+      if (sprite && sprite.monsterArt && m.h) barTop = m.h / scale + 5;
       if (sprite && sprite.frame && sprite.top > sprite.frame[1]) {
         barTop = -sprite.top * G.Sprites.artScale(def.id) + 5;
       }

@@ -360,6 +360,7 @@
 
     draw: function (ctx, g, t) {
       (g.netRocks || []).forEach(function (x) {
+        if (W.MonsterFX) { W.MonsterFX.rockWarning(ctx, { x: x }, g.room.floor * W.T, t); return; }
         ctx.fillStyle = "rgba(255,120,60," + (0.25 + Math.sin(t * 20) * 0.1) + ")";
         ctx.fillRect(x - 26, 0, 52, g.room.floor * W.T);
       });

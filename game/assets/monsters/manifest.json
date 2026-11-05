@@ -1,0 +1,181 @@
+{
+  "version": "20261105monsters1",
+  "sprites": {
+    "slime": {
+      "width": 435,
+      "height": 214,
+      "theme": "ash",
+      "attackWidth": 479,
+      "attackHeight": 249
+    },
+    "rat": {
+      "width": 462,
+      "height": 191,
+      "theme": "ash",
+      "attackWidth": 467,
+      "attackHeight": 189
+    },
+    "wolf": {
+      "width": 509,
+      "height": 263,
+      "theme": "ash",
+      "attackWidth": 509,
+      "attackHeight": 247
+    },
+    "cinderhound": {
+      "width": 502,
+      "height": 294,
+      "theme": "ash",
+      "attackWidth": 507,
+      "attackHeight": 299
+    },
+    "ashlord": {
+      "width": 474,
+      "height": 444,
+      "theme": "ash",
+      "attackWidth": 502,
+      "attackHeight": 502
+    },
+    "spider": {
+      "width": 493,
+      "height": 301,
+      "theme": "forest",
+      "attackWidth": 489,
+      "attackHeight": 310
+    },
+    "treant": {
+      "width": 469,
+      "height": 407,
+      "theme": "forest",
+      "attackWidth": 483,
+      "attackHeight": 447
+    },
+    "swarm": {
+      "width": 470,
+      "height": 316,
+      "theme": "forest",
+      "attackWidth": 493,
+      "attackHeight": 330
+    },
+    "sporeling": {
+      "width": 461,
+      "height": 373,
+      "theme": "forest",
+      "attackWidth": 466,
+      "attackHeight": 374
+    },
+    "forestking": {
+      "width": 488,
+      "height": 480,
+      "theme": "forest",
+      "attackWidth": 494,
+      "attackHeight": 530
+    },
+    "imp": {
+      "width": 440,
+      "height": 322,
+      "theme": "magma",
+      "attackWidth": 476,
+      "attackHeight": 333
+    },
+    "golem": {
+      "width": 445,
+      "height": 428,
+      "theme": "magma",
+      "attackWidth": 871,
+      "attackHeight": 1025,
+      "attackScale": 0.4801951219512195
+    },
+    "salamander": {
+      "width": 497,
+      "height": 227,
+      "theme": "magma",
+      "attackWidth": 489,
+      "attackHeight": 247
+    },
+    "lavahound": {
+      "width": 456,
+      "height": 236,
+      "theme": "magma",
+      "attackWidth": 497,
+      "attackHeight": 266
+    },
+    "magma": {
+      "width": 507,
+      "height": 350,
+      "theme": "magma",
+      "attackWidth": 492,
+      "attackHeight": 401
+    },
+    "wraith": {
+      "width": 439,
+      "height": 486,
+      "theme": "frost",
+      "attackWidth": 494,
+      "attackHeight": 385
+    },
+    "yeti": {
+      "width": 531,
+      "height": 464,
+      "theme": "frost",
+      "attackWidth": 454,
+      "attackHeight": 463
+    },
+    "frostspider": {
+      "width": 486,
+      "height": 301,
+      "theme": "frost",
+      "attackWidth": 503,
+      "attackHeight": 276
+    },
+    "frostwisp": {
+      "width": 366,
+      "height": 393,
+      "theme": "frost",
+      "attackWidth": 436,
+      "attackHeight": 389
+    },
+    "frostqueen": {
+      "width": 525,
+      "height": 505,
+      "theme": "frost",
+      "attackWidth": 520,
+      "attackHeight": 547
+    },
+    "dragonspawn": {
+      "width": 488,
+      "height": 428,
+      "theme": "nest",
+      "attackWidth": 513,
+      "attackHeight": 324
+    },
+    "whelp": {
+      "width": 473,
+      "height": 288,
+      "theme": "nest",
+      "attackWidth": 472,
+      "attackHeight": 353
+    },
+    "priest": {
+      "width": 425,
+      "height": 452,
+      "theme": "nest",
+      "attackWidth": 449,
+      "attackHeight": 434
+    },
+    "scaleguard": {
+      "width": 456,
+      "height": 370,
+      "theme": "nest",
+      "attackWidth": 486,
+      "attackHeight": 423
+    },
+    "abyssdragon": {
+      "width": 529,
+      "height": 425,
+      "theme": "nest",
+      "attackWidth": 555,
+      "attackHeight": 357
+    }
+  }
+}

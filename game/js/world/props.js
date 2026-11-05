@@ -33,6 +33,7 @@
   }
 
   function shot(ctx, s, t) {
+    if (W.MonsterFX && W.MonsterFX.projectile(ctx, s, t || 0)) return;
     if (W.CombatArt && W.CombatArt.projectile(ctx, s, t || 0)) return;
     if (s.kind === "trap") { trap(ctx, s); return; }
     var col = s.owner === "hero" ? (s.kind === "ice" ? "#bff2ff" : s.kind === "orb" || s.kind === "meteor" ? "#c79bff" : "#fff4dc") : s.kind === "rock" ? "#8a6a58" : s.kind === "web" ? "#d8e8c8" : s.kind === "spore" ? "#b8e070" : s.kind === "spark" ? "#ffe36e" : "#ff7a3a";
@@ -323,6 +324,7 @@
     if (e.dead) return;
     W.Status.marks(ctx, e, t);
     W.Affix.marks(ctx, e);
+    if (W.MonsterFX) W.MonsterFX.actor(ctx, e, t);
     var top = e.y - e.h - 14, C = W.TUNE.COMBAT;
     if (e.unblock && e.state === "wind") {
       ctx.save();

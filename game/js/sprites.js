@@ -200,6 +200,7 @@
   function register(id) {
     if (!id || store[id]) return;
     var entry = (store[id] = { base: null, art: null, frames: {}, waiters: [] });
+    if (G.MonsterArt) G.MonsterArt.load(id, function (sp) { if (!entry.base) entry.base = sp; }, function (err) { console.warn('[monster-art]', id, err.message); });
     loadArt(id, entry);
     load(id, function (sp) {
       entry.base = sp;
