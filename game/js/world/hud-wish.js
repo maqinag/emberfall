@@ -68,7 +68,7 @@
       var previewLegend=W.Legend.ids(p.id)[0], previewName=previewLegend?W.Legend.LIST[previewLegend].name:'装备';
       [previewLegend||'head','body','head','charm'].forEach(function(key,i){U.icon(ctx,key,695+i*125,245,88);});
       [previewName,'皮甲','兜帽','护符'].forEach(function(n,i){U.title(ctx,n,695+i*125,319,15,'#d5bd92','center');});
-      rows(g).forEach(function(r,i){var y=344+i*57,on=i===g.cursor;U.box(ctx,648,y,484,48,on);U.title(ctx,(on?'›  ':'')+r.label,675,y+31,20,on?'#f1d298':'#cbb994');U.text(ctx,r.info,1110,y+30,13,U.muted,'right');});
+      rows(g).forEach(function(r,i){var y=344+i*57,on=i===g.cursor;W.Mouse.row(i,648,y,484,48);U.box(ctx,648,y,484,48,on);U.title(ctx,(on?'›  ':'')+r.label,675,y+31,20,on?'#f1d298':'#cbb994');U.text(ctx,r.info,1110,y+30,13,U.muted,'right');});
       U.text(ctx,c.tiers.map(function(t){return t.name+' '+t.rate*100+'%';}).join('    '),640,606,13,U.muted,'center');
       U.text(ctx,'灯油来自今日委托、深根和首领。重复的大奖换成残料。不用真钱',640,630,12,U.muted,'center');
       U.text(ctx,K.nav('up','down')+'    Esc 离开',640,660,12,U.muted,'center');return;

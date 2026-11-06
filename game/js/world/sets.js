@@ -117,6 +117,7 @@
       text(ctx, "等级 " + p.para.lv + "    经验 " + Math.floor(p.para.xp) + " / " + A.need(p) + "    可用 " + A.free(p) + " 点", 640, 234, "400 16px " + SANS, "#a89878", "center");
       keys.forEach(function (k, i) {
         var d = P().stats[k], y = 290 + i * 48, on = i === g.cursor;
+        W.Mouse.row(i, 380, y - 28, 520, 44);
         text(ctx, (on ? "›  " : "") + d.name, 400, y, "600 21px " + SERIF, on ? "#ffd98a" : "#c8b89a");
         text(ctx, "+" + (Math.round(p.para.pts[k] * d.per * 1000) / 10) + "%", 880, y, "400 18px " + SANS, "#a89878", "right");
       });

@@ -54,7 +54,7 @@
         var it = p.gear && p.gear[s];
         if (it && it.stats[key]) m *= it.stats[key];
       });
-      return m * W.Sets.mul(p, key);
+      return m * W.Sets.mul(p, key) * W.Gems.mul(p, key);
     },
 
     lines: function (it) {
@@ -76,6 +76,7 @@
 
     onKill: function (g, e) {
       if (!g.flags.elements) return;
+      W.Gems.onKill(g, e);
       var src = { boss: e.isBoss, elite: e.elite }, n = e.isBoss ? C().drop.bossCount + W.Tier.bossCount(g) : 1;
       if (e.summoned) return;
       for (var i = 0; i < n; i++) {

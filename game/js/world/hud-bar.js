@@ -59,7 +59,12 @@
       var frame = W.ArtPack.img("xp_bar");
       if (frame) ctx.drawImage(frame, LEFT - 4, 646, WIDE + 8, 9);
       var list = this.cells(g), span = list.length * SIZE + (list.length - 1) * GAP, x0 = 640 - span / 2;
-      list.forEach(function (c, i) { cell(ctx, x0 + i * (SIZE + GAP), c); });
+      var names = ["skill", "skill2", "skill3", "skill4", "ult", "flask", "item"];
+      list.forEach(function (c, i) {
+        // 游戏中也能点：技能、终极、药瓶、快捷药
+        W.Mouse.zone(x0 + i * (SIZE + GAP), TOP, SIZE, SIZE, { play: true, click: function (gg) { gg.input[names[i] + "Press"] = true; } });
+        cell(ctx, x0 + i * (SIZE + GAP), c);
+      });
       k.text(ctx, "Lv." + p.level + (p.pts ? "   可加 " + p.pts + " 点（" + k.key("bag") + "）" : ""), LEFT + WIDE + 14, 624, "600 15px " + k.SANS, p.pts ? "#ffd98a" : "#c8b89a");
       k.text(ctx, p.wdef.name + (lv ? " +" + lv : "") + (p.weapons.length > 1 ? "   " + k.key("swap") : ""), LEFT + WIDE + 14, 648, "600 15px " + k.SERIF, "#c8b89a");
     }

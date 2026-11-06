@@ -90,7 +90,7 @@ window.__expCases = function (k) {
 
   /* 界面 */
   p = field(); p.pts = 2; p.level = 5;
-  g.mode = "gear"; g.gearFrom = "play"; g.gearTab = 2; g.cursor = 1;
+  g.mode = "gear"; g.gearFrom = "play"; g.gearTab = 3; g.cursor = 1;
   W.Modes.gear.draw(ctx, g);
   press("interact");
   check("属性页加点", p.pts === 1 && p.up.atk === 1, p.pts);

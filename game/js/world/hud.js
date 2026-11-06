@@ -14,6 +14,7 @@
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = color;
     ctx.fillText(s, x, y);
+    if (W.Mouse && W.Mouse.isBack(s)) W.Mouse.back(ctx, s, x, y);
   }
 
   function bar(ctx, x, y, w, h, v, max, col, ghost) {
@@ -130,32 +131,11 @@
       text(ctx, "EMBERFALL RIDGE", 640, 268, "400 16px " + SANS, "#a89878", "center");
       var items = g.titleItems;
       items.forEach(function (s, i) {
+        W.Mouse.row(i, 440, 400 + i * 50 - 30, 400, 44);
         text(ctx, (i === g.cursor ? "›  " : "") + s, 640, 400 + i * 50, "600 26px " + SERIF, i === g.cursor ? "#ffd98a" : "#9a8c74", "center");
       });
       text(ctx, nav("up", "down"), 640, 660, "400 14px " + SANS, "#6e6450", "center");
       text(ctx, W.Cloud.label(), 1250, 690, "400 14px " + SANS, "#8a7c64", "right");
-    },
-
-    select: function (ctx, g) {
-      fade(ctx, 1);
-      text(ctx, "谁走进这座城？", 640, 100, "600 36px " + SERIF, "#efe2c4", "center");
-      G.HEROES.forEach(function (h, i) {
-        var x = 110 + i * 370, on = i === g.cursor;
-        panel(ctx, x, 150, 320, 430);
-        if (on) { ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2; ctx.strokeRect(x, 150, 320, 430); }
-        if (g.portraits[h.id]) ctx.drawImage(g.portraits[h.id], x + 64, 174, 192, 192);
-        text(ctx, h.name + " · " + h.cls, x + 160, 408, "600 26px " + SERIF, "#efe2c4", "center");
-        ctx.font = "400 16px " + SERIF;
-        ctx.fillStyle = "#b8a888";
-        ctx.textAlign = "left";
-        wrap(ctx, h.blurb, x + 28, 444, 264, 26);
-        var slot = W.Slots.info(h.id);
-        text(ctx, slot ? "Lv." + (slot.level || 1) + "  继续这份存档" : "新的旅程", x + 160, 376, "600 16px " + SANS, slot ? "#e3b23c" : "#a89878", "center");
-        if (on && slot) text(ctx, g.selArm === h.id ? "再按一次 " + key("skill") + " 重新开始（旧档留备份）" : key("skill") + " 重新开始", x + 160, 610, "400 15px " + SANS, g.selArm === h.id ? "#d8705a" : "#8a7c64", "center");
-        var c = W.CLASS[h.id];
-        text(ctx, "生命 " + c.hp + "   攻击 " + c.atk + "   耐力 " + c.stam, x + 160, 556, "400 15px " + SANS, "#a89878", "center");
-      });
-      text(ctx, nav("left", "right"), 640, 640, "400 15px " + SANS, "#6e6450", "center");
     },
 
     intro: function (ctx, g) {
@@ -167,35 +147,7 @@
       ctx.globalAlpha = 1;
     },
 
-    rest: function (ctx, g) {
-      var p = g.player;
-      fade(ctx, 0.55);
-      panel(ctx, 400, 96, 480, 530);
-      text(ctx, "在火边歇脚", 640, 146, "600 30px " + SERIF, "#efe2c4", "center");
-      text(ctx, "等级 " + p.level + "    经验 " + Math.floor(p.xp) + " / " + W.Exp.need(p.level) + "    属性点 " + p.pts + "    龙魂 " + p.souls, 640, 180, "400 16px " + SANS, "#a89878", "center");
-      g.restItems.forEach(function (it, i) {
-        var y = 228 + i * Math.min(40, 360 / g.restItems.length), on = i === g.cursor;
-        text(ctx, (on ? "›  " : "") + it.label, 470, y, "600 22px " + SERIF, on ? "#ffd98a" : "#b8a888");
-        if (it.val) text(ctx, it.val(), 810, y, "400 18px " + SANS, "#a89878", "right");
-      });
-      text(ctx, nav("up", "down") + "    Esc 起身", 640, 604, "400 14px " + SANS, "#6e6450", "center");
-    },
-
-    shop: function (ctx, g) {
-      var list = W.Camp.stock(g), souls = g.player.souls;
-      fade(ctx, 0.6);
-      panel(ctx, 340, 150, 600, 420);
-      text(ctx, "灰商", 640, 200, "600 30px " + SERIF, "#efe2c4", "center");
-      text(ctx, "“别问货从哪来。死人不收账。”    现有 " + souls + " 龙魂", 640, 232, "400 16px " + SANS, "#a89878", "center");
-      list.forEach(function (it, i) {
-        var y = 284 + i * 56, on = i === g.cursor, sold = W.Camp.sold(g, it), poor = !sold && souls < it.cost;
-        text(ctx, (on ? "›  " : "") + it.name, 390, y, "600 21px " + SERIF, sold ? "#6e6450" : on ? "#ffd98a" : "#c8b89a");
-        text(ctx, it.desc, 390, y + 22, "400 15px " + SANS, "#8a7c64");
-        text(ctx, sold ? "已售" : it.cost + " 龙魂", 890, y, "600 18px " + SANS, sold ? "#6e6450" : poor ? "#a8584a" : "#e3b23c", "right");
-      });
-      var back = g.cursor === list.length;
-      text(ctx, (back ? "›  " : "") + "离开", 640, 546, "600 20px " + SERIF, back ? "#ffd98a" : "#9a8c74", "center");
-    },
+    shop: function (ctx, g) { W.ShopUI.draw(ctx, g); },
 
     weapons: function (ctx, g) {
       var p = g.player, A = W.Arms;
@@ -204,7 +156,7 @@
       text(ctx, "武器", 640, 180, "600 30px " + SERIF, "#efe2c4", "center");
       text(ctx, "现有 " + p.souls + " 龙魂", 640, 210, "400 16px " + SANS, "#a89878", "center");
       p.weapons.forEach(function (id, i) {
-        var d = A.def(id), y = 262 + i * 76, on = i === g.cursor, lv = p.wlevels[id] || 0, cost = A.upgradeCost(p, id);
+        var d = A.def(id), y = 262 + i * 76, on = i === g.cursor, zr = W.Mouse.row(i, 300, y - 32, 680, 72), lv = p.wlevels[id] || 0, cost = A.upgradeCost(p, id);
         text(ctx, (id === p.weaponId ? "◆ " : "◇ ") + d.name + (lv ? " +" + lv : ""), 350, y, "600 22px " + SERIF, on ? "#ffd98a" : "#d8ccb0");
         text(ctx, d.desc, 350, y + 26, "400 15px " + SANS, on ? "#c8b89a" : "#8a7c64");
         text(ctx, cost ? "强化 " + cost : "已满级", 930, y, "400 16px " + SANS, cost && p.souls >= cost ? "#e8d6a8" : "#6e6450", "right");
@@ -222,43 +174,12 @@
       text(ctx, "可佩戴 " + W.TUNE.RELIC_SLOTS + " 件    已佩戴 " + p.worn.length, 640, 232, "400 16px " + SANS, "#a89878", "center");
       if (!p.relics.length) text(ctx, "还没有找到遗物。去探索吧。", 640, 300, "400 20px " + SERIF, "#a89878", "center");
       p.relics.forEach(function (id, i) {
-        var y = 272 + i * 36, on = i === g.cursor, worn = p.worn.indexOf(id) >= 0;
+        var y = 272 + i * 36, on = i === g.cursor, zr = W.Mouse.row(i, 320, y - 24, 640, 34), worn = p.worn.indexOf(id) >= 0;
         text(ctx, (worn ? "◆ " : "◇ ") + R[id].name, 390, y, "600 21px " + SERIF, on ? "#ffd98a" : worn ? "#e8d6a8" : "#a89878");
         text(ctx, R[id].desc, 890, y, "400 16px " + SANS, on ? "#e8d6a8" : "#8a7c64", "right");
       });
       var back = g.cursor === p.relics.length;
       text(ctx, (back ? "›  " : "") + "返回", 640, 544, "600 20px " + SERIF, back ? "#ffd98a" : "#9a8c74", "center");
-    },
-
-    pause: function (ctx, g) {
-      fade(ctx, 0.6);
-      text(ctx, "暂停", 640, 170, "600 40px " + SERIF, "#efe2c4", "center");
-      ["继续", "设置", "任务日志", "名册", g.run ? "放弃挑战" : "回到标题"].forEach(function (it, i) {
-        var on = i === g.cursor;
-        text(ctx, (on ? "›  " : "") + it, 640, 226 + i * 40, "600 24px " + SERIF, on ? "#ffd98a" : "#9a8c74", "center");
-      });
-      [
-        key("left") + " " + key("right") + " 移动    " + key("jump") + " 跳跃（空中再按二段跳）    " + key("dodge") + " 闪避",
-        key("attack") + " 攻击（按住蓄力）    空中按住 " + key("down") + " 下劈    " + key("special") + " 格挡 / 专属动作",
-        key("up") + " + " + key("attack") + " 挑空    闪避后 " + key("attack") + " 突进    空中连按 " + key("attack") + " 三段    贴身闪过敌招是完美闪避",
-        [key("skill"), key("skill2"), key("skill3"), key("skill4")].join(" ") + " 技能    " + key("portal") + " 烬门    " + key("bag") + " 背包    " + key("chat") + " 聊天    " + key("ult") + " 终极    " + key("flask") + " 喝药    " + key("item") + " 快捷药    " + key("swap") + " 换武器    " + key("interact") + " 交互    " + key("map") + " 地图"
-      ].forEach(function (s, i) {
-        text(ctx, s, 640, 438 + i * 28, "400 16px " + SANS, "#a89878", "center");
-      });
-      if (g.player) W.Goals.draw(ctx, g, 548);
-      text(ctx, W.Cloud.label(), 1250, 690, "400 14px " + SANS, "#8a7c64", "right");
-    },
-
-    settings: function (ctx, g) {
-      fade(ctx, 0.78);
-      panel(ctx, 340, 90, 600, 540);
-      text(ctx, "设置", 640, 140, "600 30px " + SERIF, "#efe2c4", "center");
-      W.Settings.rows().forEach(function (r, i) {
-        var y = 196 + i * 48, on = i === g.cursor;
-        text(ctx, (on ? "›  " : "") + r.label, 400, y, "600 21px " + SERIF, on ? "#ffd98a" : "#b8a888");
-        if (r.val) text(ctx, (on ? "‹  " : "") + r.val + (on ? "  ›" : ""), 880, y, "400 18px " + SANS, on ? "#e8d6a8" : "#8a7c64", "right");
-      });
-      text(ctx, key("left") + " " + key("right") + " 调整    " + nav("up", "down") + "    Esc 返回", 640, 606, "400 14px " + SANS, "#6e6450", "center");
     },
 
     keys: function (ctx, g) {
@@ -269,6 +190,7 @@
       A.forEach(function (a, i) {
         // 两列，动作再多也不压到下面的说明
         var col = i < 11 ? 0 : 1, y = 156 + (i % 11) * 36, on = i === g.cursor, wait = on && g.listening, x = 270 + col * 390;
+        W.Mouse.row(i, x - 12, y - 24, 380, 34);
         text(ctx, (on ? "›  " : "") + a[1], x, y, "600 19px " + SERIF, on ? "#ffd98a" : "#b8a888");
         text(ctx, wait ? "按下新按键…" : key(a[0]), x + 340, y, "400 18px " + SANS, wait ? "#ffb04a" : on ? "#e8d6a8" : "#8a7c64", "right");
       });
@@ -297,5 +219,5 @@
     }
   };
 
-  W.HUD.kit = { text: text, panel: panel, fade: fade, key: key, nav: nav, bar: bar, SERIF: SERIF, SANS: SANS };
+  W.HUD.kit = { zone: function () { W.Mouse.zone.apply(W.Mouse, arguments); }, row: function () { W.Mouse.row.apply(W.Mouse, arguments); }, text: text, panel: panel, fade: fade, key: key, nav: nav, bar: bar, SERIF: SERIF, SANS: SANS };
 })();

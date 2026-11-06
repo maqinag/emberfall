@@ -61,7 +61,8 @@
   p.shoot = function (o) { this.shots.push(o); };
 
   p.hitFoe = function (e, dmg, dir, heavy, ranged) {
-    if (e.chillT > 0 || e.freeze > 0) dmg *= this.player.tal("hunter");
+    // 任何异常状态都算：减速、冰冻、元素附着、眩晕，三位英雄都有办法触发
+    if (e.chillT > 0 || e.freeze > 0 || e.stun > 0 || (e.st && Object.keys(e.st).some(function (k) { return e.st[k]; }))) dmg *= this.player.tal("hunter");
     dmg = W.Loot.crit(this, dmg, e);
     if (this.player.tal("streak")) this.player.streakN = (this.player.streakN || 0) + 1;
     e.damage(dmg, dir, this, heavy, ranged);

@@ -82,7 +82,29 @@
 
   // 宝箱和商店共用的发放逻辑，返回提示文字
   p.grant = function (gv) {
-    if (gv.oil) W.Wish.give(this, gv.oil);
+    if (gv.oil) { W.Wish.give(this, gv.oil); return "灯油 +" + gv.oil; }
+    if (gv.flaskFull) { this.player.flasks = this.player.flaskMax; return "药瓶补满了"; }
+    if (gv.dust) { this.player.dust += gv.dust; return "残料 +" + gv.dust; }
+    if (gv.xpPct) {
+      var gain = Math.max(1, Math.round(W.Exp.need(this.player.level) * gv.xpPct));
+      W.Exp.add(this, gain);
+      return "经验 +" + gain;
+    }
+    if (gv.gearBox) {
+      var box = W.Gear.roll(gv.gearBox);
+      W.Gear.take(this, box);
+      return "开出 " + box.name + "（在篝火穿戴）";
+    }
+    if (gv.gemPack) {
+      var gid = W.Gems.roll(null, 1, W.TUNE.GEMS.drop.up);
+      W.Gems.give(this.player, gid, 1);
+      return "获得宝石 " + W.Gems.name(gid) + "：" + W.Gems.desc(gid);
+    }
+    if (gv.runePack) {
+      var ids = Object.keys(W.TUNE.RUNES.list), rid = ids[Math.floor(Math.random() * ids.length)];
+      W.Runes.give(this.player, rid);
+      return "获得符文 " + W.Runes.def(rid).name + "（在篝火镶嵌）";
+    }
     var pl = this.player, arm = gv.weaponSlot ? W.Arms.give(pl, gv.weaponSlot) : null;
     if (arm) return "获得武器 " + arm.name + "：" + arm.desc + "（E 切换）";
     if (gv.rune) {
@@ -154,7 +176,7 @@
       up("stam", "锤炼耐力", function () { return Math.round(pl.maxStam); }),
       {
         label: "天赋", val: function () { var n = W.Talents.points(pl); return n > 0 ? n + " 点可用" : "无可用点数"; },
-        act: function () { self.mode = "talents"; self.tcur = { col: 0, row: 0 }; }
+        act: function () { self.mode = "talents"; self.tnode = null; self.tcam = null; self.tconfirm = false; }
       },
       { label: "武器", val: function () { return pl.wdef.name; }, act: function () { self.mode = "weapons"; self.cursor = 0; } },
       { label: "遗物", val: function () { return pl.worn.length + " / " + W.TUNE.RELIC_SLOTS; }, act: function () { self.mode = "relics"; self.cursor = 0; } },

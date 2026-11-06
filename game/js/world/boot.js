@@ -44,11 +44,23 @@
   var WHEEL_STEP = 60, wheel = 0;
   window.addEventListener("wheel", function (ev) {
     if (game.mode === "play") return;
+    if (W.Mouse.wheel(game, ev.deltaY)) return;
     wheel += ev.deltaY;
     if (Math.abs(wheel) < WHEEL_STEP) return;
     game.input[wheel > 0 ? "downPress" : "upPress"] = true;
     wheel = 0;
   }, { passive: true });
+
+  // 鼠标只认画布上的操作，聊天栏这类真实网页控件自己处理
+  var cvs = document.getElementById("game");
+  window.addEventListener("mousemove", function (ev) { W.Mouse.move(ev.clientX, ev.clientY); });
+  window.addEventListener("mousedown", function (ev) {
+    if (ev.target !== cvs) return;
+    G.Sound.unlock();
+    W.Mouse.press(ev.button, ev.clientX, ev.clientY);
+  });
+  window.addEventListener("mouseup", function () { W.Mouse.release(); });
+  window.addEventListener("contextmenu", function (ev) { if (ev.target === cvs) ev.preventDefault(); });
 
   var last = U.now();
   function frame(now) {

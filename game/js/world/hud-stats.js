@@ -74,6 +74,7 @@
       text(ctx, "属性点 " + p.pts, 200, 462, "600 17px " + SERIF, p.pts ? "#ffd98a" : "#8a7c64");
       keys.forEach(function (k, i) {
         var on = g.cursor === i, x = 200 + i * 118;
+        W.Mouse.row(i, x - 8, 470, 112, 30);
         text(ctx, (on ? "› " : "") + "+" + W.Exp.NAMES[k], x, 492, "600 18px " + SERIF, on ? "#ffd98a" : p.pts ? "#c8b89a" : "#6e6450");
       });
       text(ctx, "焚度 " + W.Tier.now(g) + "    " + (sets.length ? "套装：" + sets.join("  ") : "没有穿套装"), 200, 528, "400 15px " + SANS, "#7ed08a");

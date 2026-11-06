@@ -23,7 +23,12 @@
     this.up = (save && save.up) || { hp: 0, atk: 0, stam: 0 };
     this.souls = (save && save.souls) || 0;
     this.abilities = (save && save.abilities) || {};
+    // 旧版是列表树，换成蛛网后一次性免费重置，点数按等级算所以原样退回
+    this.talentV = save ? (save.talentV || 0) : 2;
     this.talents = (save && save.talents) || [];
+    if (this.talentV < 2) { this.talentRefund = this.talents.length; this.talents = []; this.talentV = 2; }
+    var web = W.TalentWeb.get(heroId).byId;
+    this.talents = this.talents.filter(function (id, i, a) { return a.indexOf(id) === i && !!web[id]; });
     this.bonusPts = (save && save.bonusPts) || 0;
     this.pets = (save && save.pets) || {};
     this.pet = (save && save.pet) || null;
@@ -31,10 +36,12 @@
     this.build = (save && save.build) || {};
     W.Skills.load(this, save);
     W.Gear.load(this, save);
+    W.Gems.load(this, save);
     W.Herbs.load(this, save);
     W.Wish.load(this, save);
     W.Para.load(this, save);
     W.Exp.load(this, save);
+    W.Refine.load(this, save);
     this.job = (save && save.job) || null;
     this.perks = (save && save.perks) || [];
     this.relics = (save && save.relics) || [];
@@ -108,7 +115,7 @@
     for (var i = 0; i < (this.worn || []).length; i++) m *= W.TUNE.RELICS[this.worn[i]][key] || 1;
     // 挑战里的祝福和遗物同一套字段
     for (var k = 0; k < (this.boons || []).length; k++) m *= this.boons[k][key] || 1;
-    return m * W.Gear.mul(this, key) * W.Runes.mul(this, key) * W.Para.mul(this, key);
+    return m * W.Gear.mul(this, key) * W.Runes.mul(this, key) * W.Para.mul(this, key) * (W.Talents.WEBKEYS[key] ? this.tal(key) : 1) * W.Refine.mul(this, key);
   };
 
   Player.prototype.place = function (x, y) {

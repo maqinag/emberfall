@@ -1,4 +1,4 @@
-/* 天赋：每级 1 点，三条分支各 6 层，从上往下解锁，后两层二选一。MULT 里的键相乘，其余相加 */
+/* 天赋：每级 1 点，在蛛网上向外生长。这个文件放旧版的三条分支数据和学习规则，网的结构在 talent-web.js。MULT 里的键相乘，其余相加 */
 (function () {
   "use strict";
 
@@ -75,50 +75,67 @@
     execDmg: 1, taken: 1, emberArmor: 1, drink: 1, guardCost: 1, skillArea: 1, hunter: 1, overload: 1, meteorArea: 1
   };
 
-  function rowOf(n, i) { return n.row === undefined ? i : n.row; }
+  var WEBKEYS = { crit: 1, critDmg: 1, speed: 1, skillDmg: 1, elem: 1, leech: 1 };
+  Object.keys(WEBKEYS).forEach(function (k) { MULT[k] = 1; });
 
   W.Talents = {
     RESET_COST: 100,
-    ROWS: 6,
+    // 旧版的三条分支数据，蛛网用它们当主节点，id 不变
+    LEGACY: { shared: SHARED, spec: SPEC },
+    // 这些属性只来自天赋，会汇入 relicMul，其余的由各自的地方直接读 tal
+    WEBKEYS: WEBKEYS,
 
-    row: function (b, r) { return b.nodes.filter(function (n, i) { return rowOf(n, i) === r; }); },
+    web: function (heroId) { return W.TalentWeb.get(heroId); },
 
-    rowDone: function (p, b, r) {
-      return this.row(b, r).some(function (n) { return p.talents.indexOf(n.id) >= 0; });
+    node: function (heroId, id) { var n = this.web(heroId).byId[id]; return n ? { node: n } : null; },
+
+    has: function (p, id) { return p.talents.indexOf(id) >= 0; },
+
+    // 起点永远算已到达
+    reached: function (p, id) { return id === "start" || this.has(p, id); },
+
+    keystones: function (p) {
+      var web = this.web(p.id);
+      return p.talents.filter(function (t) { return web.byId[t] && web.byId[t].kind === "keystone"; }).length;
     },
 
-    // 同层另一项已经学了
-    taken: function (p, id) {
-      var f = this.node(p.id, id);
-      if (!f || p.talents.indexOf(id) >= 0) return false;
-      return this.rowDone(p, f.branch, f.tier);
+    points: function (p) { return p.level - 1 + p.bonusPts - p.talents.length - (p.perks ? p.perks.length : 0) - (W.Refine ? W.Refine.spent(p) : 0); },
+
+    // 不能学的原因，界面和提示用。能学返回空
+    why: function (p, id) {
+      var n = this.web(p.id).byId[id];
+      if (!n) return "没有这个天赋";
+      if (n.kind === "start") return "这是起点";
+      if (this.has(p, id)) return "已学会";
+      if (this.points(p) <= 0) return "点数不足";
+      if (n.kind === "keystone" && this.keystones(p) >= W.TUNE.WEB.maxKeystones) return "基石最多学 " + W.TUNE.WEB.maxKeystones + " 个，先撤销一个";
+      var self = this;
+      return n.links.some(function (l) { return self.reached(p, l); }) ? "" : "要先学相邻的节点";
     },
 
-    branches: function (heroId) { return SHARED.concat([SPEC[heroId]]); },
-
-    node: function (heroId, id) {
-      var list = this.branches(heroId);
-      for (var b = 0; b < list.length; b++) {
-        for (var n = 0; n < list[b].nodes.length; n++) {
-          if (list[b].nodes[n].id === id) return { branch: list[b], tier: rowOf(list[b].nodes[n], n), node: list[b].nodes[n] };
-        }
-      }
-      return null;
-    },
-
-    points: function (p) { return p.level - 1 + p.bonusPts - p.talents.length - (p.perks ? p.perks.length : 0); },
-
-    // 能学：有点数、没学过、上一层已学、同层没选另一项
-    can: function (p, id) {
-      var f = this.node(p.id, id);
-      if (!f || p.talents.indexOf(id) >= 0 || this.points(p) <= 0) return false;
-      if (this.rowDone(p, f.branch, f.tier)) return false;
-      return f.tier === 0 || this.rowDone(p, f.branch, f.tier - 1);
-    },
+    can: function (p, id) { return !this.why(p, id); },
 
     learn: function (p, id) {
       if (!this.can(p, id)) return false;
       p.talents.push(id);
+      p.recalcKeepRatio();
+      return true;
+    },
+
+    // 撤销之后其余已学节点还得和起点连着，否则网会断
+    safe: function (p, id) {
+      if (!this.has(p, id)) return false;
+      var web = this.web(p.id), left = p.talents.filter(function (t) { return t !== id; });
+      var seen = { start: true }, stack = ["start"];
+      while (stack.length) {
+        web.byId[stack.pop()].links.forEach(function (l) { if (!seen[l] && left.indexOf(l) >= 0) { seen[l] = true; stack.push(l); } });
+      }
+      return left.every(function (t) { return seen[t]; });
+    },
+
+    unlearn: function (p, id) {
+      if (!this.safe(p, id)) return false;
+      p.talents.splice(p.talents.indexOf(id), 1);
       p.recalcKeepRatio();
       return true;
     },
@@ -132,48 +149,86 @@
       return true;
     },
 
-    // 合并已学天赋的效果，乘法项连乘，其余相加
+    // 合并已学天赋的效果，乘法项连乘，其余相加。同一批天赋的结果缓存起来，战斗里每帧会读很多次
     value: function (p, key) {
-      var v = MULT[key] ? 1 : 0;
-      for (var i = 0; i < p.talents.length; i++) {
-        var f = this.node(p.id, p.talents[i]), m = f && f.node.mods[key];
+      var t = p.talents, c = p._tal;
+      if (!c || c.arr !== t || c.n !== t.length || c.last !== t[t.length - 1] || c.id !== p.id) c = p._tal = { arr: t, n: t.length, last: t[t.length - 1], id: p.id, v: {} };
+      if (c.v[key] !== undefined) return c.v[key];
+      var byId = this.web(p.id).byId, v = MULT[key] ? 1 : 0;
+      for (var i = 0; i < t.length; i++) {
+        var n = byId[t[i]], m = n && n.mods[key];
         if (m === undefined) continue;
         if (MULT[key]) v *= m; else v += m;
       }
-      return v;
+      return (c.v[key] = v);
     },
 
-    // 菜单：列是分支，行是层；最后一行放重置和返回
+    // 键盘：在相邻节点里挑方向最接近的。没有相邻的就找附近同方向最近的
+    step: function (web, id, dir) {
+      var from = web.byId[id], best = null, score = 0.3;
+      function pick(list, minDot) {
+        list.forEach(function (n) {
+          var dx = n.x - from.x, dy = n.y - from.y, d = Math.hypot(dx, dy) || 1, dot = (dx * dir[0] + dy * dir[1]) / d;
+          if (dot > minDot && dot - d / 5000 > score) { score = dot - d / 5000; best = n.id; }
+        });
+      }
+      pick(from.links.map(function (l) { return web.byId[l]; }), 0.3);
+      if (!best) { score = 0.7; pick(web.nodes.filter(function (n) { return n !== from && Math.hypot(n.x - from.x, n.y - from.y) < 200; }), 0.7); }
+      return best;
+    },
+
+    follow: function (g, id) {
+      var n = this.web(g.player.id).byId[id], c = g.tcam;
+      if (c && n) { c.fx = n.x; c.fy = n.y; }
+    },
+
+    // 键盘操作：方向键移动，确认学习，Q 撤销，U 重置（点两次），M 回到起点
     menu: function (g) {
-      var inp = g.input, p = g.player, c = g.tcur, last = this.ROWS, list = this.branches(p.id);
-      var pair = function () { return c.row < last && this.row(list[c.col], c.row).length > 1; }.bind(this);
-      // 二选一的行里，左右键先在一对之间走，走到头才换列
-      if (inp.leftPress) {
-        if (pair() && c.side) c.side = 0;
-        else { c.col = (c.col + 2) % 3; c.side = pair() ? 1 : 0; }
+      var inp = g.input, p = g.player, web = this.web(p.id);
+      g.tcam = g.tcam || { x: 0, y: 0, z: 0.36, fx: null, fy: null };
+      g.tnode = g.tnode && web.byId[g.tnode] ? g.tnode : "start";
+      var dir = inp.leftPress ? [-1, 0] : inp.rightPress ? [1, 0] : inp.upPress ? [0, -1] : inp.downPress ? [0, 1] : null;
+      if (dir) {
+        var next = this.step(web, g.tnode, dir);
+        if (next) { g.tnode = next; this.follow(g, next); }
+        G.Sound.play("click");
       }
-      if (inp.rightPress) {
-        if (pair() && !c.side) c.side = 1;
-        else { c.col = (c.col + 1) % 3; c.side = 0; }
+      if (inp.interactPress) this.pick(g, g.tnode);
+      if (inp.skillPress) this.refund(g, g.tnode);
+      if (inp.skill2Press) this.wipe(g);
+      if (inp.skill3Press && W.Refine.open(p)) { g.mode = "refine"; g.cursor = 0; }
+      if (inp.mapPress) { g.tnode = "start"; this.follow(g, "start"); }
+      if (inp.pausePress) { g.tconfirm = false; g.mode = "rest"; g.cursor = 3; }
+      var c = g.tcam;
+      if (c.fx !== null) {
+        c.x += (c.fx - c.x) * 0.2; c.y += (c.fy - c.y) * 0.2;
+        if (Math.abs(c.fx - c.x) < 1 && Math.abs(c.fy - c.y) < 1) c.fx = c.fy = null;
       }
-      if (inp.upPress) c.row = (c.row + last) % (last + 1);
-      if (inp.downPress) c.row = (c.row + 1) % (last + 1);
-      if (!pair()) c.side = 0;
-      if (inp.leftPress || inp.rightPress || inp.upPress || inp.downPress) G.Sound.play("click");
-      var back = false;
-      if (inp.pausePress) back = true;
-      if (inp.interactPress) {
-        if (c.row === last) {
-          if (c.col === 1) back = true;
-          else if (this.reset(p)) { G.Sound.play("level"); g.writeSave(); } else G.Sound.play("click");
-        } else if (this.learn(p, this.row(list[c.col], c.row)[c.side || 0].id)) {
-          G.Sound.play("level");
-          g.writeSave();
-        } else {
-          G.Sound.play("click");
-        }
-      }
-      if (back) { g.mode = "rest"; g.cursor = 3; }
+    },
+
+    // 以下三个键盘和鼠标共用
+    pick: function (g, id) {
+      g.tconfirm = false;
+      g.tnode = id;
+      if (this.learn(g.player, id)) { G.Sound.play("level"); g.writeSave(); return true; }
+      G.Sound.play("click");
+      return false;
+    },
+
+    refund: function (g, id) {
+      g.tconfirm = false;
+      if (this.unlearn(g.player, id)) { G.Sound.play("click"); g.writeSave(); return true; }
+      G.Sound.play("click");
+      return false;
+    },
+
+    // 整树重置要花龙魂，所以点两次才执行
+    wipe: function (g) {
+      if (!g.tconfirm) { g.tconfirm = true; G.Sound.play("click"); return false; }
+      g.tconfirm = false;
+      if (this.reset(g.player)) { G.Sound.play("level"); g.writeSave(); return true; }
+      G.Sound.play("click");
+      return false;
     }
   };
 })();

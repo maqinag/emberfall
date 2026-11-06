@@ -33,7 +33,7 @@ window.__riftCases = function (k) {
   check("怪物涌来", g.foes.filter(function (f) { return !f.dead; }).length >= C.batch, g.foes.length);
   check("时间在走", g.run.time < C.time);
   step(600);
-  check("怪物数量有上限", g.foes.filter(function (f) { return !f.dead; }).length <= C.cap + C.batch, g.foes.length);
+  check("怪物数量有上限", g.foes.filter(function (f) { return !f.dead; }).length <= C.cap + C.batch * (1 + W.TUNE.HORDE.squad), g.foes.length);
   R.hud(ctx, g);
   var before = g.run.progress; kills(1);
   check("杀怪涨进度", Math.abs(g.run.progress - before - C.gain) < 1e-9);

@@ -139,4 +139,9 @@ window.__mossCases = function (k) {
   window.__expCases(k);
   window.__barCases(k);
   window.__artCases(k);
+  window.__mouseCases(k);
+  window.__webCases(k);
+  window.__refineCases(k);
+  window.__shopCases(k);
+  window.__gemCases(k);
 };

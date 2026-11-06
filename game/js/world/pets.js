@@ -235,6 +235,7 @@
       V.text(ctx,'现有 '+pl.souls+' 龙魂',1115,149,15,'#d6b16c','right');
       ids.forEach(function (id, i) {
         var d = P.def(id), y = 182 + i * 132, on = i === g.cursor, lv = P.level(pl, id), c = P.cost(pl, id);
+        W.Mouse.row(i, 550, y, 570, 116);
         V.box(ctx,550,y,570,116,on);
         ctx.save();
         ctx.translate(615, y + 77);

@@ -33,6 +33,7 @@
       text(ctx, Object.keys(H.list).map(function (k) { return H.list[k].name + " " + (p.herbs[k] || 0); }).join("    "), 640, 192, "400 16px " + SANS, "#a89878", "center");
       ids.forEach(function (id, i) {
         var d = H.potions[id], y = 244 + i * 72, on = i === g.cursor, can = W.Herbs.canBrew(p, id);
+        W.Mouse.row(i, 300, y - 30, 680, 66);
         text(ctx, (on ? "›  " : "") + d.name + (p.kitSel === id ? "  ◆" : ""), 330, y, "600 22px " + SERIF, on ? "#ffd98a" : can ? "#c8b89a" : "#6e6450");
         text(ctx, d.desc + "    " + costText(d), 330, y + 26, "400 15px " + SANS, "#8a7c64");
         text(ctx, "持有 " + (p.kit[id] || 0) + " / " + H.carry, 950, y, "400 16px " + SANS, "#a89878", "right");
@@ -61,12 +62,14 @@
       text(ctx, p.job ? "已选定。重置要 " + J.reset + " 龙魂" : "二选一，之后可以花龙魂重置", 640, 192, "400 16px " + SANS, "#a89878", "center");
       list.forEach(function (j, i) {
         var y = 232 + i * 92, on = i === g.cursor, mine = p.job === j.id;
+        W.Mouse.row(i, 280, y - 30, 720, 88);
         text(ctx, (on ? "›  " : "") + j.name + (mine ? "  ◆" : ""), 300, y, "600 24px " + SERIF, on ? "#ffd98a" : mine ? "#e3b23c" : "#c8b89a");
         text(ctx, "被动：" + j.desc, 300, y + 26, "400 16px " + SANS, "#a89878");
         text(ctx, "终极 · " + j.ult.name + "（" + j.ult.cost + " 余烬）：" + j.ult.desc, 300, y + 50, "400 16px " + SANS, "#a89878");
       });
       perks.forEach(function (k, i) {
         var y = 420 + i * 32, on = list.length + i === g.cursor, has = W.Classes.perk(p, k.id);
+        W.Mouse.row(list.length + i, 280, y - 22, 720, 30);
         text(ctx, (on ? "›  " : "") + k.name, 300, y, "600 19px " + SERIF, on ? "#ffd98a" : has ? "#e3b23c" : "#c8b89a");
         text(ctx, k.desc, 420, y, "400 15px " + SANS, "#a89878");
         text(ctx, has ? "已学会" : "1 天赋点", 980, y, "400 15px " + SANS, has ? "#e3b23c" : "#8a7c64", "right");

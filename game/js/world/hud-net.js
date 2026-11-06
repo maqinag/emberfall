@@ -47,6 +47,7 @@
       text(ctx, g.pick.def.name, 640, 240, "600 30px " + SERIF, HEAD, "center");
       rows.forEach(function (r, i) {
         var y = 312 + i * 58, on = i === g.cursor;
+        W.Mouse.row(i, 480, y - 32, 320, 46);
         text(ctx, (on ? "›  " : "") + r.name, 640, y, "600 23px " + SERIF, r.off ? "#6e6450" : on ? LIT : "#c8b89a", "center");
         if (r.off) text(ctx, "需要用联机方式启动", 640, y + 22, "400 14px " + SANS, "#8a7c64", "center");
       });

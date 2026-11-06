@@ -90,6 +90,7 @@
       text(ctx, G.HEROES.filter(function (h) { return h.id === p.id; })[0].name + "  Lv." + p.level + "    龙魂 " + p.souls, 640, 172, "400 16px " + SANS, "#8a7c64", "center");
       list.forEach(function (c, i) {
         var step = Math.min(172, Math.floor(1216 / list.length)), x = 640 - (list.length * step) / 2 + i * step + 4, y = 208, w = step - 8, h = 372, on = i === g.cursor;
+        W.Mouse.row(i, x, y, w, h);
         panel(ctx, x, y, w, h);
         if (on) {
           ctx.strokeStyle = LIT;
@@ -137,6 +138,7 @@
       text(ctx, "本周深根 · " + wk.name + "：" + wk.desc + (g.flags.act2_done && W.Rotate.anomalyOpen(g) ? "    今天首次奖励翻倍" : ""), 640, 128, "400 16px " + SANS, SOFT, "center");
       list.forEach(function (it, i) {
         var y = 172 + i * 56, on = i === g.cursor;
+        W.Mouse.row(i, 350, y - 28, 600, 54);
         text(ctx, (on ? "›  " : "") + it.def.name, 370, y, "600 22px " + SERIF, it.locked ? "#6e6450" : on ? LIT : "#c8b89a");
         text(ctx, it.locked ? it.def.lock || "先通关余烬回廊浅层" : g.ngArm && it.id === "ng" ? "再按一次确认：主线和名根重置，养成保留" : it.def.desc, 370, y + 24, "400 15px " + SANS, "#8a7c64");
         if (it.def.kind === "rift" && !it.locked) { W.Rift.grant(g); text(ctx, W.Rift.level(g) + " 层    烬钥 " + W.Rift.keys(g), 910, y, "400 16px " + SANS, SOFT, "right"); var rk = W.ArtPack.img("rift_key"); if (rk) ctx.drawImage(rk, 776, y - 20, 26, 26); }
@@ -158,6 +160,7 @@
       text(ctx, "选一份祝福", 640, 170, "600 34px " + SERIF, HEAD, "center");
       g.boonList.forEach(function (b, i) {
         var x = 200 + i * 300, on = i === g.cursor;
+        W.Mouse.row(i, x, 230, 280, 240);
         panel(ctx, x, 230, 280, 240);
         if (on) {
           ctx.strokeStyle = LIT;
@@ -228,6 +231,7 @@
       var top = questView(g, rows.length);
       rows.slice(top, top + QUEST_PAGE).forEach(function (id, n) {
         var i = top + n, q = Q.LIST[id], s = Q.state(g, id), y = QUEST_TOP + n * QUEST_ROW, on = i === g.cursor;
+        W.Mouse.row(i, 320, y - 28, 640, QUEST_ROW - 2);
         var tag = !s ? "可接取" : s.done ? "已完成" : Q.ready(g, id) ? (q.giver === "board" ? "可交付" : "回去找" + q.who) : s.n + " / " + q.goal.n;
         text(ctx, (on ? "›  " : "") + q.title, 340, y, "600 21px " + SERIF, s && s.done ? "#6e6450" : on ? LIT : "#c8b89a");
         text(ctx, q.desc, 340, y + 22, "400 15px " + SANS, "#8a7c64");

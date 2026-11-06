@@ -85,6 +85,11 @@
   function drawRoom(ctx, g, id, v, sel, t) {
     var r = W.ROOMS[id], m = box(id), here = id === g.room.id;
     var x = v.ox + m[0] * v.s + GAP, y = v.oy + m[1] * v.s + GAP, w = m[2] * v.s - GAP * 2, h = m[3] * v.s - GAP * 2;
+    // 传送时点篝火所在的房间：第一次选中，再点一次传送
+    if (g.mode === "travel") {
+      var fi = W.Camp.fires(g).map(function (f) { return f.room; }).indexOf(id);
+      if (fi >= 0) W.Mouse.zone(x, y, w, h, { hover: function (gg) { gg.cursor = fi; }, click: function (gg) { if (gg.cursor === fi) gg.input.interactPress = true; else gg.cursor = fi; } });
+    }
     ctx.fillStyle = "#2e2a30";
     ctx.fillRect(x, y, w, h);
     ctx.globalAlpha = here ? 0.9 : 0.42;
@@ -165,6 +170,9 @@
       var area = W.WorldMap.view(g), many = W.WorldMap.areas(g).length > 1;
       fade(ctx, 0.9);
       text(ctx, (many ? "‹  " : "") + W.AREAS[area] + (many ? "  ›" : ""), 640, 90, "600 32px " + SERIF, "#efe2c4", "center");
+      // 标题两边的箭头切换区域
+      W.Mouse.zone(420, 56, 200, 50, { click: function (gg) { gg.input.leftPress = true; }, hover: function () {} });
+      W.Mouse.zone(660, 56, 200, 50, { click: function (gg) { gg.input.rightPress = true; }, hover: function () {} });
       drawArea(ctx, g, area, null);
       text(ctx, "当前  " + g.room.name, 640, 124, "400 17px " + SERIF, "#c8b89a", "center");
       text(ctx, (many ? K.key("left") + " " + K.key("right") + " 切换区域    " : "") + K.key("map") + " 关闭", 640, 628, "400 15px " + SANS, "#6e6450", "center");

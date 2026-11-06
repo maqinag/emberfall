@@ -243,6 +243,7 @@
       var pl = g.player;
       g.run = null;
       g.boss = null;
+      W.Camp.resetRun(g);
       if (W.Net) W.Net.leaveRun(g);
       pl.boons = [];
       pl.recalc();

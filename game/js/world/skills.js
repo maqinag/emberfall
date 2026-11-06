@@ -33,7 +33,7 @@
 
   var CAST = {
     quake: function (p, g, pw, dir, d) {
-      g.quake(p.x + dir * 90, p.y, d.area * p.tal("skillArea"), pw * d.mul);
+      g.quake(p.x + dir * 90, p.y, d.area, pw * d.mul);
       G.Sound.play("heavy");
     },
     bash: function (p, g, pw, dir, d) {
@@ -47,7 +47,7 @@
       G.Sound.play("level");
     },
     whirl: function (p, g, pw, dir, d) {
-      var r = d.area * p.tal("skillArea");
+      var r = d.area;
       function spin() { g.hitArea(p.x - r, p.y - 90, r * 2, 100, pw * d.mul, 0, true); }
       spin();
       W.Skills.later(p, d.gap, spin);
@@ -155,17 +155,20 @@
     },
 
     cast: function (p, g, slot) {
+      // 技能范围天赋对所有范围技能生效，陨石有自己的范围键
       var d = this.def(p.id, p.skills[slot]), dir = p.flip;
+      if (d.area && d.id !== "meteor") d = Object.assign({}, d, { area: d.area * p.tal("skillArea") });
       p.ember -= this.cost(p, slot);
       p.atkAnim = p.atkAnimMax = CAST_TIME;
       p.atkHit = true;
-      var pw = p.power() * p.tal("skill") * W.Loot.m(g, p, "skillDmg");
+      // 元素伤害对技能也折半生效，没有元素来源的英雄也用得上
+      var pw = p.power() * p.tal("skill") * W.Loot.m(g, p, "skillDmg") * (1 + (W.Loot.m(g, p, "elem") - 1) * 0.5);
       p.riposteT = 0;
       p.streakOn = false;
       var look = { fromX: p.x, fromY: p.y, reach: d.reach, gap: d.gap };
       if (d.id === "ripple") { look.step = d.step; look.count = d.count; }
       if (d.id === "blizzard") { look.count = d.count; look.gap = d.gap; }
-      if (d.area) look.area = d.area * (d.id === "meteor" ? p.tal("meteorArea") : d.id === "quake" || d.id === "whirl" ? p.tal("skillArea") : 1);
+      if (d.area) look.area = d.area * (d.id === "meteor" ? p.tal("meteorArea") : 1);
       var run = CAST[d.id] || W.SkillsAoe.CAST[d.id];
       run(p, g, pw, dir, d, look);
       W.Legend.fire(g, p, "skill", { id: d.id, again: function () { run(p, g, pw, dir, d, look); } });
@@ -209,7 +212,7 @@
     update: function (g) {
       var list = S.list(g.player.id), inp = g.input;
       g.menu(list.length + 1, "up", "down");
-      if (inp.pausePress || (inp.interactPress && g.cursor === list.length)) { g.mode = "rest"; g.cursor = 7; return; }
+      if (inp.pausePress || (inp.interactPress && g.cursor === list.length)) { g.skillHold = null; g.mode = "rest"; g.cursor = 7; return; }
       var d = list[g.cursor];
       if (!d) return;
       if (inp.interactPress) S.equip(g, d.id, 0);
@@ -223,15 +226,39 @@
       panel(ctx, 280, 110, 720, 500);
       text(ctx, "技能", 640, 160, "600 30px " + SERIF, "#efe2c4", "center");
       text(ctx, "四个槽，消耗余烬。等级到了才能学会", 640, 192, "400 16px " + SANS, "#a89878", "center");
+      var cancel = function (gg) { if (gg.skillHold) gg.skillHold = null; else gg.input.pausePress = true; };
       list.forEach(function (d, i) {
-        var y = 232 + i * 50, on = i === g.cursor, open = S.open(p, d), slot = p.skills.indexOf(d.id);
-        text(ctx, (on ? "›  " : "") + d.name, 330, y, "600 22px " + SERIF, !open ? "#6e6450" : on ? "#ffd98a" : "#c8b89a");
+        var y = 232 + i * 50, on = i === g.cursor, open = S.open(p, d), slot = p.skills.indexOf(d.id), held = g.skillHold === d.id;
+        // 点技能拿起，再点下面的槽放下
+        W.Mouse.zone(300, y - 26, 680, 48, {
+          hover: function (gg) { gg.cursor = i; },
+          click: function (gg) { gg.cursor = i; if (!open) { G.Sound.play("click"); return; } gg.skillHold = held ? null : d.id; G.Sound.play("click"); },
+          right: cancel
+        });
+        text(ctx, (on ? "›  " : "") + (held ? "◆ " : "") + d.name, 330, y, "600 22px " + SERIF, !open ? "#6e6450" : on ? "#ffd98a" : "#c8b89a");
         text(ctx, d.desc, 330, y + 20, "400 14px " + SANS, "#8a7c64");
         text(ctx, !open ? d.lv + " 级解锁" : slot >= 0 ? "已装备 " + K.key(SLOT_KEYS[slot]) : d.cost + " 余烬", 950, y, "400 16px " + SANS, slot >= 0 ? "#e3b23c" : "#a89878", "right");
       });
+      // 四个技能槽
+      for (var j = 0; j < 4; j++) {
+        var sid = p.skills[j], sd = sid && S.def(p.id, sid), bx = 322 + j * 166;
+        (function (j) {
+          W.Mouse.zone(bx, 506, 156, 44, {
+            click: function (gg) {
+              if (gg.skillHold) { S.equip(gg, gg.skillHold, j); gg.skillHold = null; } else if (p.skills[j]) { gg.skillHold = p.skills[j]; G.Sound.play("click"); }
+            },
+            right: cancel
+          });
+        })(j);
+        ctx.fillStyle = g.skillHold ? "rgba(255,176,74,0.16)" : "rgba(12,9,14,0.6)";
+        ctx.fillRect(bx, 506, 156, 44);
+        ctx.strokeStyle = g.skillHold ? "#ffb04a" : "#5a4e44";
+        ctx.strokeRect(bx, 506, 156, 44);
+        text(ctx, K.key(SLOT_KEYS[j]) + "  " + (sd ? sd.name : g.skillHold ? "放这里" : "空"), bx + 78, 534, "600 17px " + SERIF, sd ? "#efe2c4" : "#8a7c64", "center");
+      }
       var back = g.cursor === list.length;
-      text(ctx, (back ? "›  " : "") + "返回", 640, 544, "600 20px " + SERIF, back ? "#ffd98a" : "#9a8c74", "center");
-      text(ctx, "装到第一到第四槽：" + [K.key("interact"), K.key("skill"), K.key("skill2"), K.key("skill3")].join(" ") + "    Esc 返回", 640, 578, "400 14px " + SANS, "#6e6450", "center");
+      text(ctx, (back ? "›  " : "") + "返回", 640, 582, "600 20px " + SERIF, back ? "#ffd98a" : "#9a8c74", "center");
+      text(ctx, "鼠标：点技能拿起，再点槽放下。键盘：" + [K.key("interact"), K.key("skill"), K.key("skill2"), K.key("skill3")].join(" ") + " 装到第一到第四槽", 640, 604, "400 14px " + SANS, "#6e6450", "center");
     }
   };
 })();

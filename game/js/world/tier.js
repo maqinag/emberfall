@@ -67,6 +67,8 @@
       fade(ctx, 0.62);
       panel(ctx, 340, 150, 600, 420);
       text(ctx, "焚度", 640, 200, "600 30px " + SERIF, "#efe2c4", "center");
+      // 左右各一块，点哪边调哪边
+      W.Mouse.zone(520, 224, 240, 60, { hover: function () {}, click: function (gg, mx) { gg.input[mx < 640 ? "leftPress" : "rightPress"] = true; } });
       text(ctx, "‹  " + n + "  ›", 640, 268, "600 44px " + SERIF, "#ffd98a", "center");
       text(ctx, "已解锁到 " + W.Tier.max(g) + " / " + c.max + "    打倒最高档的首领解锁下一档", 640, 306, "400 15px " + SANS, "#a89878", "center");
       [

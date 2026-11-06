@@ -25,12 +25,14 @@ window.__statsCases = function (k) {
   check("右键到符文", g.gearTab === 1);
   W.Modes.gear.draw(ctx, g);
   press("right");
-  check("再右到属性", g.gearTab === 2);
+  check("再右到宝石", g.gearTab === 2);
+  W.Modes.gear.draw(ctx, g); press("right");
+  check("再右到属性", g.gearTab === 3);
   W.Modes.gear.draw(ctx, g);
   press("right");
   check("循环回装备", g.gearTab === 0);
   press("left");
-  check("左键到属性", g.gearTab === 2);
+  check("左键到属性", g.gearTab === 3);
   g.cursor = W.Exp.KEYS.length; press("interact");
   check("属性页确定是返回", g.mode === "play", g.mode);
 
@@ -82,7 +84,7 @@ window.__statsCases = function (k) {
   p.gear = { head: { slot: "head", rarity: 3, name: "x", set: "nope", stats: {} } };
   check("未知套装不崩", ST.sets(p).length === 0);
   p.gear = {};
-  ["ranger", "mage"].forEach(function (h) { var q = arena(h, "ante", [8, 12]); g.foes = []; g.mode = "gear"; g.gearTab = 2; g.cursor = 0; W.Modes.gear.draw(ctx, g); check(h + " 属性页能画", ST.combat(q).length === 12); });
+  ["ranger", "mage"].forEach(function (h) { var q = arena(h, "ante", [8, 12]); g.foes = []; g.mode = "gear"; g.gearTab = 3; g.cursor = 0; W.Modes.gear.draw(ctx, g); check(h + " 属性页能画", ST.combat(q).length === 12); });
   /* 所有词缀在任何符文、遗物、祝福组合下都得是数字：elem 曾和符文字段同名，把首领血量算成 NaN */
   var q = field(), keys = Object.keys(W.TUNE.GEAR.stats), bad = [];
   W.Runes.ids().forEach(function (a) {

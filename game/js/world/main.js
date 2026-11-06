@@ -42,8 +42,8 @@
   p.writeSave = function () {
     var pl = this.player;
     this.save = {
-      hero: pl.id, para: pl.para, xp: pl.xp, pts: pl.pts, upV: 2, fire: this.fire, souls: pl.souls, level: pl.level, up: pl.up, abilities: pl.abilities,
-      oil: pl.oil, wishN: pl.wishN, looks: pl.looks, petLook: pl.petLook, decor: pl.decor, herbs: pl.herbs, kit: pl.kit, kitSel: pl.kitSel, job: pl.job, perks: pl.perks, gear: pl.gear, bag: pl.bag, dust: pl.dust, runes: pl.runes, socket: pl.socket, relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents, bonusPts: pl.bonusPts, pets: pl.pets, pet: pl.pet, wicks: pl.wicks, build: pl.build, skills: pl.skills,
+      hero: pl.id, para: pl.para, xp: pl.xp, pts: pl.pts, upV: 2, talentV: 2, refine: pl.refine, fire: this.fire, souls: pl.souls, level: pl.level, up: pl.up, abilities: pl.abilities,
+      oil: pl.oil, wishN: pl.wishN, looks: pl.looks, petLook: pl.petLook, decor: pl.decor, herbs: pl.herbs, kit: pl.kit, kitSel: pl.kitSel, job: pl.job, perks: pl.perks, gear: pl.gear, bag: pl.bag, dust: pl.dust, gems: pl.gems, runes: pl.runes, socket: pl.socket, relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents, bonusPts: pl.bonusPts, pets: pl.pets, pet: pl.pet, wicks: pl.wicks, build: pl.build, skills: pl.skills,
       weapons: pl.weapons, wlevels: pl.wlevels, equipped: pl.weaponId,
       flags: this.flags, visited: this.visited, stain: this.stain || null, savedAt: Date.now()
     };
@@ -63,6 +63,7 @@
   p.loadGame = function () {
     var s = this.save;
     this.player = new W.Player(s.hero, s);
+    if (this.player.talentRefund) { this.toast = "天赋改成了蛛网，旧天赋已免费重置，" + this.player.talentRefund + " 点已退回，去篝火重新学"; this.toastT = 9; this.player.talentRefund = 0; }
     this.flags = s.flags || {}; this.visited = s.visited || {}; this.stain = s.stain; this.fire = s.fire;
     this.killed = {}; this.run = null;
     W.Rotate.refresh(this);
@@ -298,9 +299,11 @@
       this.fadeA += dt * 5;
       if (this.fadeA >= 1 && this.pending) { this.pending(); this.pending = null; }
       if (this.fadeA >= 2) this.fadeA = 0;
+      W.Mouse.flush();
       this.clearPress();
       return;
     }
+    W.Mouse.update(this);
 
     switch (this.mode) {
       case "title":
@@ -439,6 +442,7 @@
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, 1280, 720);
     var HUD = W.HUD;
+    W.Mouse.begin();
     if (this.mode === "title" || (this.mode === "account" && this.accountBack === "title")) { HUD.title(ctx, this); return; }
     if ((this.mode === "settings" || this.mode === "keys") && this.settingsBack === "title") {
       HUD[this.mode](ctx, this);

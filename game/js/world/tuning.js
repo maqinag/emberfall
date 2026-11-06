@@ -185,12 +185,6 @@
       { name: "轻身", desc: "闪避耐力消耗 -30%", dodge: 0.7 },
       { name: "拾灰", desc: "获得的龙魂 +40%", souls: 1.4 },
       { name: "续杯", desc: "立刻补充 1 瓶药", flask: 1 }
-    ],
-    SHOP: [
-      { id: "shard", name: "药瓶碎片", desc: "药瓶上限 +1", cost: 450, gives: { flask: 1 } },
-      { id: "bell", name: "回响铃", desc: "遗物：处决回复的生命翻倍", cost: 700, gives: { relic: "echo_bell" } },
-      { id: "page", name: "天赋残页", desc: "获得 1 点天赋", cost: 900, needs: "oath_dead", gives: { talent: 1 } },
-      { id: "shard2", name: "药瓶碎片", desc: "药瓶上限 +1", cost: 1200, needs: "oath_dead", gives: { flask: 1 } }
     ]
   };
 })();

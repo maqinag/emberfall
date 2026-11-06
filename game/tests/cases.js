@@ -274,26 +274,34 @@
 
   /* ---------- 天赋 ---------- */
   var TL = W.Talents;
+  // 蛛网要相邻才能学，测试里要学远处的节点就顺着最短路一路学过去
+  function learnTo(q, id) {
+    var web = TL.web(q.id), from = {}, queue = ["start"].concat(q.talents), i, k, path = [];
+    queue.forEach(function (n) { from[n] = null; });
+    for (i = 0; i < queue.length; i++) web.byId[queue[i]].links.forEach(function (l) { if (!(l in from)) { from[l] = queue[i]; queue.push(l); } });
+    for (k = id; from[k] !== null && from[k] !== undefined; k = from[k]) path.unshift(k);
+    return path.every(function (n) { return TL.learn(q, n); });
+  }
   p = arena("vanguard"); p.level = 4; p.souls = 300;
   check("每级 1 点天赋", TL.points(p) === 3, TL.points(p));
-  check("不能跳层学习", !TL.learn(p, "m2"), p.talents);
+  check("不相邻不能学", !TL.learn(p, "m2"), p.talents);
   var a0 = p.atk;
   check("学第一层并生效", TL.learn(p, "m1") && p.atk > a0, p.atk);
   check("学过不能重复", !TL.learn(p, "m1"), p.talents.length);
-  TL.learn(p, "m2"); TL.learn(p, "g1");
-  check("点数用完不能再学", TL.points(p) === 0 && !TL.learn(p, "g2"), TL.points(p));
+  TL.learn(p, "w0_20"); TL.learn(p, "g1");
+  check("点数用完不能再学", TL.points(p) === 0 && !TL.learn(p, "w1_20"), TL.points(p));
   check("重置返还点数并扣龙魂", TL.reset(p) && TL.points(p) === 3 && p.souls === 200 && p.atk === a0, p.souls);
   p.souls = 0; TL.learn(p, "m1");
   check("龙魂不够不能重置", !TL.reset(p) && p.talents.length === 1, p.talents.length);
 
-  p = arena("vanguard"); p.level = 5; ["g1", "g2", "g3"].forEach(function (id) { TL.learn(p, id); });
+  p = arena("vanguard"); p.level = 5; learnTo(p, "g3");
   check("余药增加药瓶上限", p.flaskMax === 4, p.flaskMax);
   g.writeSave();
   sv = JSON.parse(localStorage.getItem("emberfall.rpg.v1"));
   re = new W.Player(sv.hero, sv);
   check("天赋能存读档", re.talents.length === 3 && re.flaskMax === 4 && re.maxHp === p.maxHp, re.talents);
 
-  p = arena("vanguard"); p.level = 5; p.flip = 1; ["v1", "v2", "v3"].forEach(function (id) { TL.learn(p, id); });
+  p = arena("vanguard"); p.level = 5; p.flip = 1; learnTo(p, "v1"); learnTo(p, "v3"); learnTo(p, "v2");
   e = foeAt("scaleguard", 70);
   g.input.special = true; press("special"); tick(2);
   p.hp = 100; p.takeHit(40, e.x, g, e);
@@ -305,22 +313,22 @@
   tick(20); press("attack"); tick(14);
   check("反击打中后消耗", p.riposteT === 0 && hp1 - e.hp >= atkNow * 2, (hp1 - e.hp) + "/" + p.riposteT);
 
-  p = arena("vanguard"); p.level = 4; TL.learn(p, "m1"); TL.learn(p, "m2"); TL.learn(p, "m3");
+  p = arena("vanguard"); p.level = 4; learnTo(p, "m3");
   a0 = p.power(); p.hp = p.maxHp * 0.2;
   check("残血之怒生效", p.power() > a0, p.power());
 
-  p = arena("ranger"); p.level = 4; p.flip = 1; ["r1", "r2", "r3"].forEach(function (id) { TL.learn(p, id); });
+  p = arena("ranger"); p.level = 4; p.flip = 1; learnTo(p, "r3");
   e1 = foeAt("scaleguard", 150); e2 = foeAt("scaleguard", 280);
   press("attack"); tick(40);
   check("穿云：普通箭贯穿", e1.hp < e1.maxHp && e2.hp < e2.maxHp, e1.hp + "/" + e2.hp);
 
-  p = arena("ranger"); p.level = 5; p.abilities.djump = true; ["r1", "r2", "r3", "r4"].forEach(function (id) { TL.learn(p, id); });
+  p = arena("ranger"); p.level = 7; p.abilities.djump = true; learnTo(p, "r4");
   tick(2);
   check("风跃：两次空中跳", p.maxAir() === 2 && p.airJumps === 2, p.airJumps);
-  p = arena("ranger"); p.level = 5; ["r1", "r2", "r3", "r4"].forEach(function (id) { TL.learn(p, id); });
+  p = arena("ranger"); p.level = 7; learnTo(p, "r4");
   check("风跃不能绕过能力门", p.maxAir() === 0, p.maxAir());
 
-  p = arena("mage"); p.level = 3; p.flip = 1; TL.learn(p, "s1"); TL.learn(p, "s2");
+  p = arena("mage"); p.level = 4; p.flip = 1; learnTo(p, "s1"); learnTo(p, "s2");
   e1 = foeAt("scaleguard", 200); e2 = foeAt("scaleguard", 250);
   check("余烬之心降低消耗", p.skillCost() < 35, p.skillCost());
   press("attack"); tick(50);
@@ -334,6 +342,7 @@
   check("升级后有点数可用", TL.points(p) === 1, TL.points(p));
   g.cursor = 3; press("interact"); tick(1);
   check("进入天赋界面", g.mode === "talents", g.mode);
+  g.tnode = "m1";
   press("interact"); tick(1);
   check("菜单里按确认能学天赋", p.talents.indexOf("m1") >= 0, p.talents);
   press("pause"); tick(1);
@@ -767,13 +776,13 @@
   check("买碎片扣钱加上限", CP.buy(g, shard) && p.souls === 5 && p.flaskMax === fm + 1, p.flaskMax);
   p.souls = 99999;
   check("同一件不能买两次", !CP.buy(g, shard) && p.souls === 99999, p.souls);
-  check("后期货要打败断誓者才上架", CP.stock(g).length === 2, CP.stock(g).length);
+  check("后期货要打败断誓者才上架", CP.stock(g, 2).length === 3, CP.stock(g, 2).length);
   g.flags.oath_dead = true;
-  check("打败断誓者后上新", CP.stock(g).length === 4, CP.stock(g).length);
+  check("打败断誓者后上新", CP.stock(g, 2).length === 6, CP.stock(g, 2).length);
   var ptsBefore = W.Talents.points(p);
   CP.buy(g, W.TUNE.SHOP[2]);
   check("天赋残页加点", W.Talents.points(p) === ptsBefore + 1, W.Talents.points(p));
-  g.mode = "shop"; g.cursor = CP.stock(g).length; press("interact"); tick(2);
+  g.mode = "shop"; g.shopPage = 2; g.cursor = CP.stock(g, 2).length; press("interact"); tick(2);
   check("离开商店回到游戏", g.mode === "play", g.mode);
 
   p = arena("vanguard"); p.relics.push("breaker"); p.worn = ["breaker"]; e = foeAt("scaleguard", 70);
@@ -1213,44 +1222,9 @@
   p = learned("vanguard", 9, ["cry", null]); p.cryT = 3;
   check("战吼算进决斗倍率", SK.duelMul(p) === 1.25, SK.duelMul(p));
 
-  /* ---------- 天赋二选一 ---------- */
-  function full(hero, ids) { var q = arena(hero); q.level = 30; ids.forEach(function (id) { TL.learn(q, id); }); return q; }
-  check("每位英雄 24 个节点", ["vanguard", "ranger", "mage"].every(function (h) {
-    return TL.branches(h).reduce(function (n, b) { return n + b.nodes.length; }, 0) === 24;
-  }), "");
-  check("新节点的效果都有描述和数值", ["vanguard", "ranger", "mage"].every(function (h) {
-    return TL.branches(h).every(function (b) { return b.nodes.every(function (n) { return n.desc && Object.keys(n.mods).length; }); });
-  }), "");
+  /* ---------- 天赋效果（直接给节点，蛛网的规则在 cases-web.js） ---------- */
+  function full(hero, ids) { var q = arena(hero); q.level = 30; q.talents = ids.slice(); q.recalcKeepRatio(); return q; }
   var M4 = ["m1", "m2", "m3", "m4"], G4 = ["g1", "g2", "g3", "g4"];
-  p = full("vanguard", ["m1", "m2", "m3"]);
-  check("第 4 层没学不能选第 5 层", !TL.learn(p, "m5a"), p.talents.length);
-  p = full("vanguard", M4);
-  check("学完第 4 层能选第 5 层", TL.learn(p, "m5a"), p.talents.length);
-  check("同层另一项不能再学", !TL.learn(p, "m5b") && TL.taken(p, "m5b"), p.talents.length);
-  check("选了任一项都能进第 6 层", TL.learn(p, "m6b"), p.talents.length);
-  check("二选一后第 6 层也互斥", !TL.learn(p, "m6a"), p.talents.length);
-  p.souls = 500;
-  check("重置后能换另一项", TL.reset(p) && M4.every(function (id) { return TL.learn(p, id); }) && TL.learn(p, "m5b"), p.talents.length);
-  check("旧存档的天赋照常读", new W.Player("vanguard", { level: 5, talents: ["m1", "g1"] }).tal("atk") === 1.1, "");
-  var maxPts = TL.branches("mage").reduce(function (n, b) { return n + TL.ROWS; }, 0);
-  check("点满 18 点", maxPts === 18, maxPts);
-
-  // 菜单
-  p = full("vanguard", M4); g.mode = "talents"; g.tcur = { col: 0, row: 4, side: 0 };
-  press("right"); tick(1);
-  check("二选一行右键先到右项", g.tcur.col === 0 && g.tcur.side === 1, JSON.stringify(g.tcur));
-  press("interact"); tick(1);
-  check("菜单学到右项", p.talents.indexOf("m5b") >= 0, p.talents);
-  press("right"); tick(1);
-  check("再按右键换列", g.tcur.col === 1 && g.tcur.side === 0, JSON.stringify(g.tcur));
-  press("left"); tick(1);
-  check("左键回来落在右项", g.tcur.col === 0 && g.tcur.side === 1, JSON.stringify(g.tcur));
-  g.tcur = { col: 1, row: 5, side: 1 }; press("down"); tick(1);
-  check("移到底行后不留左右状态", g.tcur.row === 6 && !g.tcur.side, JSON.stringify(g.tcur));
-  W.HUD.talents(document.createElement("canvas").getContext("2d"), g);
-  press("interact"); tick(1);
-  check("底行返回", g.mode === "rest", g.mode);
-  g.mode = "play";
 
   // 效果
   p = full("vanguard", M4.concat("m5a")); e = foeAt("scaleguard", 70);

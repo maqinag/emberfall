@@ -195,6 +195,7 @@
       text(ctx, "残芯从裂隙里带回来    现有 " + pl.wicks + " 残芯  " + pl.souls + " 龙魂", 640, 204, "400 16px " + SANS, SOFT, "center");
       ids.forEach(function (id, i) {
         var d = B.def(id), y = 262 + i * 88, on = i === g.cursor, lv = B.level(pl, id), c = B.next(pl, id);
+        W.Mouse.row(i, 320, y - 30, 640, 84);
         var can = c && pl.souls >= c.souls && pl.wicks >= c.wicks;
         text(ctx, (on ? "›  " : "") + d.name + "  " + lv + " / " + d.tiers.length + " 级", 340, y, "600 22px " + SERIF, on ? LIT : "#c8b89a");
         text(ctx, d.desc, 340, y + 26, "400 15px " + SANS, "#8a7c64");
