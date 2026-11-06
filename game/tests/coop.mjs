@@ -113,6 +113,7 @@ try {
     await queue(B, run);
   };
   check("房主页面识别到局域网", await until(() => A.ev("G.World.Net.lan")));
+  check("服务器方式下素材全部加载", await until(() => A.ev("(function(){var s=G.World.ArtPack.stats();return s.waiting===0&&s.failed===0&&s.loaded===s.total})()"), 20000), JSON.stringify(await A.ev("G.World.ArtPack.stats()")));
   check("标题没有联机入口", await A.ev("__game.refreshTitle(); __game.titleItems.join().indexOf('联机') < 0"));
   await A.ev("(function(){var g=__game,W=G.World;g.newGame('vanguard');g.mode='play';g.enter('gate',[4,12]);W.Net.queue(g,'arena');return 1})()");
   check("没通关不能匹配", await A.ev("__game.mode === 'play' && !G.World.Net.want && !G.World.Hall.joined"));

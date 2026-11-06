@@ -304,6 +304,7 @@
       // 击杀在房主那边结算，队友的龙魂和任务进度靠这条
       kill: function (g, m) {
         var pl = g.player;
+        W.Exp.add(g, m.souls || 0);
         pl.souls += Math.round(m.souls * pl.relicMul("souls"));
         W.Pets.onKill(g);
         W.Quests.event(g, "kill", m.key, 1);

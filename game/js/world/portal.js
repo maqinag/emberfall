@@ -58,6 +58,8 @@
     },
 
     art: function (ctx, x, y, t) {
+      var im = W.ArtPack.cycle("emberdoor", t, 10);
+      if (im) { ctx.drawImage(im, x - 64, y - 192, 128, 192); return; }
       var r = 34 + Math.sin(t * 3) * 3;
       ctx.save();
       ctx.translate(x, y - 56);

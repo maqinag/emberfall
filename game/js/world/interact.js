@@ -132,8 +132,6 @@
     this.writeSave();
   };
 
-  p.levelCost = function () { var E = W.TUNE.ECONOMY;
-    return Math.round(E.levelBase * Math.pow(E.levelGrowth, this.player.level - 1)); };
 
   p.rest = function (o) {
     var self = this, pl = this.player;
@@ -147,16 +145,7 @@
     G.Sound.play("heal");
     function up(key, label, val) {
       return {
-        label: label, val: val, act: function () {
-          var c = self.levelCost();
-          if (pl.souls < c) { G.Sound.play("click"); return; }
-          pl.souls -= c; pl.level++; pl.up[key]++; pl.recalc(); pl.refill();
-          var fresh = W.Skills.newAt(pl);
-          self.toast = "升到 " + pl.level + " 级，获得 1 点天赋" + (fresh ? "，学会技能 " + fresh.name : "");
-          self.toastT = 3;
-          G.Sound.play("level");
-          self.writeSave();
-        }
+        label: label, val: val, act: function () { W.Exp.addPoint(self, key); }
       };
     }
     this.restItems = [

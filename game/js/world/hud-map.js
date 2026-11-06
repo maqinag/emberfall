@@ -64,6 +64,8 @@
   }
 
   function drawBoss(ctx, x, y, dead) {
+    var im = W.ArtPack.img(dead ? "map_boss_defeated" : "map_boss_alive");
+    if (im) { ctx.drawImage(im, x - 13, y - 13, 26, 26); return; }
     ctx.fillStyle = dead ? "#6e6450" : "#e05a4a";
     ctx.beginPath();
     ctx.moveTo(x, y - 8); ctx.lineTo(x + 7, y); ctx.lineTo(x, y + 8); ctx.lineTo(x - 7, y);
@@ -72,6 +74,8 @@
   }
 
   function drawFire(ctx, x, y, on) {
+    var im = W.ArtPack.img("map_campfire");
+    if (im) { ctx.globalAlpha = on ? 1 : 0.4; ctx.drawImage(im, x - 13, y - 13, 26, 26); ctx.globalAlpha = 1; return; }
     ctx.fillStyle = on ? "#ffb04a" : "#6e6450";
     ctx.beginPath();
     ctx.arc(x, y, 6, 0, 7);
@@ -93,7 +97,8 @@
     var cx = x + w / 2, cy = y + h / 2, both = r.boss && fireOf(id);
     if (fireOf(id)) drawFire(ctx, both ? cx + 10 : cx, cy, lit(g, id));
     if (r.boss) drawBoss(ctx, both ? cx - 10 : cx, cy, !!g.flags[r.boss + "_dead"]);
-    if (here) {
+    var mark = W.ArtPack.img("map_current");
+    if (here && mark) { var q = 34 + Math.sin(t * 4) * 3; ctx.drawImage(mark, cx - q / 2, cy - q / 2, q, q); } else if (here) {
       ctx.strokeStyle = "#efe2c4";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -110,11 +115,15 @@
     text(ctx, "首领", 574, y, "400 15px " + SANS, "#a89878");
     drawBoss(ctx, 650, y - 5, true);
     text(ctx, "已击败", 664, y, "400 15px " + SANS, "#a89878");
-    ctx.strokeStyle = "#efe2c4";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(750, y - 5, 7, 0, 7);
-    ctx.stroke();
+    var mark = W.ArtPack.img("map_current");
+    if (mark) ctx.drawImage(mark, 738, y - 17, 24, 24);
+    else {
+      ctx.strokeStyle = "#efe2c4";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(750, y - 5, 7, 0, 7);
+      ctx.stroke();
+    }
     text(ctx, "当前位置", 764, y, "400 15px " + SANS, "#a89878");
   }
 

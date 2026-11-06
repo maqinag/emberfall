@@ -31,7 +31,7 @@ window.__statsCases = function (k) {
   check("循环回装备", g.gearTab === 0);
   press("left");
   check("左键到属性", g.gearTab === 2);
-  press("interact");
+  g.cursor = W.Exp.KEYS.length; press("interact");
   check("属性页确定是返回", g.mode === "play", g.mode);
 
   /* 第一幕也能开，篝火打开仍回菜单 */

@@ -68,27 +68,17 @@
         ctx.fillStyle = dg;
         ctx.fillRect(0, 0, 1280, 720);
       }
-      bar(ctx, 34, 30, Math.min(560, 200 + p.maxHp * 0.6), 14, p.hp, p.maxHp, "#c5333a", p.hpGhost);
-      bar(ctx, 34, 50, Math.min(560, 140 + p.maxStam * 0.8), 7, p.stam, p.maxStam, "#4fa86a");
-      bar(ctx, 34, 63, 180, 5, p.ember, 100, "#ff9a3a");
-      for (var i = 0; i < p.flaskMax; i++) {
-        ctx.fillStyle = i < p.flasks ? "#ffb04a" : "#3a2c26";
-        ctx.beginPath();
-        ctx.arc(44 + i * 20, 86, 7, 0, 7);
-        ctx.fill();
-      }
-      var lv = p.wlevels[p.weaponId] || 0;
-      text(ctx, p.wdef.name + (lv ? " +" + lv : "") + (p.weapons.length > 1 ? "   " + key("swap") : ""), Math.max(116, 44 + p.flaskMax * 20), 92, "600 15px " + SERIF, "#c8b89a");
       text(ctx, "龙魂 " + p.souls, 1246, 44, "600 20px " + SERIF, "#e8d6a8", "right");
-      W.Skills.hud(ctx, p);
+      W.ActionBar.draw(ctx, g);
       W.Moveset.hud(ctx, p);
       W.Rift.hud(ctx, g);
+      W.Exp.hud(ctx, g);
       var b = g.boss;
       if (b && !b.dead && b.active) {
         b.hpGhost = b.hpGhost === undefined ? b.hp : b.hpGhost - (b.hpGhost - b.hp) * 0.05;
-        text(ctx, b.name, 640, 648, "600 20px " + SERIF, "#e8d6a8", "center");
-        bar(ctx, 240, 658, 800, 12, b.hp, b.maxHp, "#b83a2a", b.hpGhost);
-        bar(ctx, 440, 677, 400, 5, b.poiseV, b.poiseMax, b.brokenT > 0 ? "#ffd98a" : "#e3b23c");
+        text(ctx, b.name, 640, 30, "600 20px " + SERIF, "#e8d6a8", "center");
+        bar(ctx, 240, 38, 800, 12, b.hp, b.maxHp, "#b83a2a", b.hpGhost);
+        bar(ctx, 440, 54, 400, 5, b.poiseV, b.poiseMax, b.brokenT > 0 ? "#ffd98a" : "#e3b23c");
         if (g.bannerT > 0) {
           ctx.globalAlpha = Math.min(1, g.bannerT, 3 - g.bannerT);
           text(ctx, b.name, 640, 240, "700 64px " + SERIF, "#efe2c4", "center");
@@ -178,11 +168,11 @@
     },
 
     rest: function (ctx, g) {
-      var p = g.player, cost = g.levelCost();
+      var p = g.player;
       fade(ctx, 0.55);
       panel(ctx, 400, 96, 480, 530);
       text(ctx, "在火边歇脚", 640, 146, "600 30px " + SERIF, "#efe2c4", "center");
-      text(ctx, "等级 " + p.level + "    升级需要 " + cost + " 龙魂    现有 " + p.souls, 640, 180, "400 16px " + SANS, "#a89878", "center");
+      text(ctx, "等级 " + p.level + "    经验 " + Math.floor(p.xp) + " / " + W.Exp.need(p.level) + "    属性点 " + p.pts + "    龙魂 " + p.souls, 640, 180, "400 16px " + SANS, "#a89878", "center");
       g.restItems.forEach(function (it, i) {
         var y = 228 + i * Math.min(40, 360 / g.restItems.length), on = i === g.cursor;
         text(ctx, (on ? "›  " : "") + it.label, 470, y, "600 22px " + SERIF, on ? "#ffd98a" : "#b8a888");
@@ -307,5 +297,5 @@
     }
   };
 
-  W.HUD.kit = { text: text, panel: panel, fade: fade, key: key, nav: nav, SERIF: SERIF, SANS: SANS };
+  W.HUD.kit = { text: text, panel: panel, fade: fade, key: key, nav: nav, bar: bar, SERIF: SERIF, SANS: SANS };
 })();

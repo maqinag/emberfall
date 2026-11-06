@@ -42,7 +42,7 @@
   p.writeSave = function () {
     var pl = this.player;
     this.save = {
-      hero: pl.id, para: pl.para, fire: this.fire, souls: pl.souls, level: pl.level, up: pl.up, abilities: pl.abilities,
+      hero: pl.id, para: pl.para, xp: pl.xp, pts: pl.pts, upV: 2, fire: this.fire, souls: pl.souls, level: pl.level, up: pl.up, abilities: pl.abilities,
       oil: pl.oil, wishN: pl.wishN, looks: pl.looks, petLook: pl.petLook, decor: pl.decor, herbs: pl.herbs, kit: pl.kit, kitSel: pl.kitSel, job: pl.job, perks: pl.perks, gear: pl.gear, bag: pl.bag, dust: pl.dust, runes: pl.runes, socket: pl.socket, relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents, bonusPts: pl.bonusPts, pets: pl.pets, pet: pl.pet, wicks: pl.wicks, build: pl.build, skills: pl.skills,
       weapons: pl.weapons, wlevels: pl.wlevels, equipped: pl.weaponId,
       flags: this.flags, visited: this.visited, stain: this.stain || null, savedAt: Date.now()

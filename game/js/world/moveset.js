@@ -108,7 +108,7 @@
         any = g.hitArea(x, p.y - c.launch.tall, w, c.launch.tall, dmg, dir, heavy);
         g.hitMode = null;
         tag(g, p, "挑空");
-        g.fx.push({ kind: "uplift", x: p.x + dir * 40, y: p.y, col: "#ffd27a", t: 0, life: 0.26, dir: dir, r: c.launch.tall });
+        if (!W.ArtPack.play(g, "uplift", p.x + dir * 40, p.y, { life: 0.3, w: 150, h: 225, dir: dir, ground: true })) g.fx.push({ kind: "uplift", x: p.x + dir * 40, y: p.y, col: "#ffd27a", t: 0, life: 0.26, dir: dir, r: c.launch.tall });
         W.Feel.dust(g, p.x + dir * 40, p.y, 4);
         // 挑起来才跟上去，打到首领时人留在地上
         if (g.liftDid) { p.vy = c.launch.rise; p.onGround = false; g.hitstop(0.05); }
@@ -145,6 +145,7 @@
       }
       if (!C().moves || !d || p.combo !== 2 || p.charged || p.move) return false;
       THIRD[d.kind](p, g, dir, dmg, d);
+      W.ArtPack.third(g, p, d.kind, dir);
       tag(g, p, d.name);
       g.hitstop(0.05);
       g.shake(4);
@@ -198,7 +199,7 @@
       p.ember = Math.min(100, p.ember + c.ember);
       if (!g.coop) g.slowT = Math.max(g.slowT, c.slow);
       g.number(p.x, p.y - 96, "完美", "#ffd98a");
-      W.Feel.ring(g, p.x, p.y - 40, 70, "#ffd98a");
+      if (!W.ArtPack.play(g, "perfect", p.x, p.y - 40, { life: 0.35, w: 170, h: 170, actor: p })) W.Feel.ring(g, p.x, p.y - 40, 70, "#ffd98a");
       G.Sound.play("charge");
       return true;
     },

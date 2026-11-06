@@ -156,7 +156,7 @@
     W.Gear.onKill(this, e);
     W.Horde.onKill(this, e);
     W.Loot.killHeal(this);
-    W.Para.gain(this, e);
+    W.Exp.gain(this, e);
     W.Rift.onKill(this, e);
     if (e.isBoss && Math.random() < W.TUNE.RIFT.keyChance && this.flags.act2_done) W.Rift.addKey(this, 1);
     if (e.isBoss) W.Tier.onBoss(this);

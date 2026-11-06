@@ -330,7 +330,7 @@
   g.rest({ x: 4, y: 12 });
   var names = g.restItems.map(function (it) { return it.label; }).join();
   check("篝火菜单有天赋入口", names.indexOf("天赋") >= 0, names);
-  g.restItems[1].act();
+  W.Exp.add(g, W.Exp.need(1));
   check("升级后有点数可用", TL.points(p) === 1, TL.points(p));
   g.cursor = 3; press("interact"); tick(1);
   check("进入天赋界面", g.mode === "talents", g.mode);
@@ -500,12 +500,12 @@
   p = arena("vanguard", "crypt", [36, 15]); g.enter("crypt", [36, 15]);
   var el = g.foes.filter(function (f) { return f.elite; })[0];
   check("房间里有精英", !!el, g.foes.length);
-  var pts = TL.points(p);
+  var pts = TL.points(p) - p.level; // 杀怪也会升级，这里只看精英奖励
   el.damage(99999, 1, g);
-  check("首杀精英得天赋点", TL.points(p) === pts + 1 && g.flags["elite_crypt_" + el.slot], TL.points(p));
+  check("首杀精英得天赋点", TL.points(p) - p.level === pts + 1 && g.flags["elite_crypt_" + el.slot], TL.points(p));
   var el2 = new W.Enemy("wolf", p.x, p.y, false, true); el2.slot = el.slot;
   el2.damage(99999, 1, g);
-  check("同一精英不重复奖励", TL.points(p) === pts + 1, TL.points(p));
+  check("同一精英不重复奖励", TL.points(p) - p.level === pts + 1, TL.points(p));
 
   p = arena("vanguard"); p.bonusPts = 2; g.writeSave();
   sv = JSON.parse(localStorage.getItem("emberfall.rpg.v1"));

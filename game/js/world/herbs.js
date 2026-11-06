@@ -120,13 +120,6 @@
         ctx.fill();
         ctx.fillRect(x - 3, y - 16, 6, 16);
       } else drawLeaf(ctx, x, y, col, t);
-    },
-
-    hud: function (ctx, p) {
-      K = K || W.HUD.kit;
-      var id = p.kitSel, d = id && C().potions[id];
-      if (!d) return;
-      K.text(ctx, K.key("item") + " " + d.name + " ×" + (p.kit[id] || 0), 406, 92, "700 13px " + K.SANS, p.kit[id] ? "#b8e070" : "#6e6450");
     }
   };
 

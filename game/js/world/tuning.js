@@ -52,7 +52,7 @@
       guardStamina: 0.5, // 普通格挡的耐力消耗 = 伤害 × 此值
       parryStun: 1.3,    // 敌人被弹反后的硬直
       guardReduce: 0.25, // 格挡后承受的伤害比例
-      perLevel: { hp: 24, atk: 4, stam: 14 }
+      perLevel: { hp: 8, atk: 4 / 3, stam: 14 / 3 } // 每个属性点的数值，每级 3 点
     },
     ECONOMY: {
       levelBase: 50,     // 第一次升级价格；要低于到第一堆篝火前能攒到的 58 龙魂

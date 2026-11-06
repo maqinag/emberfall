@@ -139,7 +139,7 @@
         var y = 172 + i * 56, on = i === g.cursor;
         text(ctx, (on ? "›  " : "") + it.def.name, 370, y, "600 22px " + SERIF, it.locked ? "#6e6450" : on ? LIT : "#c8b89a");
         text(ctx, it.locked ? it.def.lock || "先通关余烬回廊浅层" : g.ngArm && it.id === "ng" ? "再按一次确认：主线和名根重置，养成保留" : it.def.desc, 370, y + 24, "400 15px " + SANS, "#8a7c64");
-        if (it.def.kind === "rift" && !it.locked) { W.Rift.grant(g); text(ctx, W.Rift.level(g) + " 层    烬钥 " + W.Rift.keys(g), 910, y, "400 16px " + SANS, SOFT, "right"); }
+        if (it.def.kind === "rift" && !it.locked) { W.Rift.grant(g); text(ctx, W.Rift.level(g) + " 层    烬钥 " + W.Rift.keys(g), 910, y, "400 16px " + SANS, SOFT, "right"); var rk = W.ArtPack.img("rift_key"); if (rk) ctx.drawImage(rk, 776, y - 20, 26, 26); }
         else if (it.def.kind === "deep" && g.flags.deep_best) text(ctx, "最深 " + g.flags.deep_best + " 层", 910, y, "400 16px " + SANS, SOFT, "right");
         else if (it.def.kind === "endless" && g.flags.arena_best) text(ctx, "最高 " + g.flags.arena_best + " 波", 910, y, "400 16px " + SANS, SOFT, "right");
         else if (g.flags["run_" + it.id]) text(ctx, "已通关", 910, y, "400 16px " + SANS, SOFT, "right");

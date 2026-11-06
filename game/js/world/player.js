@@ -34,6 +34,7 @@
     W.Herbs.load(this, save);
     W.Wish.load(this, save);
     W.Para.load(this, save);
+    W.Exp.load(this, save);
     this.job = (save && save.job) || null;
     this.perks = (save && save.perks) || [];
     this.relics = (save && save.relics) || [];

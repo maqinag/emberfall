@@ -136,4 +136,7 @@ window.__mossCases = function (k) {
   window.__statsCases(k);
   window.__hallCases(k);
   window.__chatCases(k);
+  window.__expCases(k);
+  window.__barCases(k);
+  window.__artCases(k);
 };

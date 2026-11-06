@@ -1,6 +1,6 @@
 # 烬崖待画素材 · 交付说明
 
-本批仅制作素材，尚未接入游戏。对应分支 codex/pending-art。
+本批素材已接入游戏，由 `js/world/art-pack.js` 在后台加载，图没到时回退到程序占位。对应分支 codex/pending-art。
 
 ## 文件与规格
 

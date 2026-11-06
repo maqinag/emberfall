@@ -61,6 +61,7 @@
     // 只有画面。对方的技能也走这里
     fx: function (g, id, x, y, dir, look) {
       if (!COL[id]) return false;
+      if (W.ArtPack.aoe(g, id, x, y, dir, look)) return true;
       var r = (look && look.area) || 200;
       W.Feel.ring(g, x, y - 40, r, COL[id]);
       W.Feel.ring(g, x, y - 40, r * 0.6, COL[id]);

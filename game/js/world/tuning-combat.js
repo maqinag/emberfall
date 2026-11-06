@@ -4,7 +4,7 @@
 
   var TUNE = window.G.World.TUNE;
 
-  TUNE.FOES.mossling = { def: "sporeling", scale: 0.34, ai: "pounce", hp: 46, dmg: 14, speed: 140, aggro: 520, reach: 110, souls: 10, w: 40, h: 32, wind: 0.5 };
+  TUNE.FOES.mossling = { scale: 1.1, ai: "pounce", hp: 46, dmg: 14, speed: 140, aggro: 520, reach: 110, souls: 10, w: 40, h: 32, wind: 0.5 };
 
   // 成群清怪。pack 是每只怪带的小怪数量范围
   TUNE.HORDE = {
@@ -33,6 +33,13 @@
     critBase: 1.5, leechCap: 0.02,
     perPower: 0.02, base: 5, act2: 10, perFloor: 0.5, perRift: 1.5, spread: 2, max: 100,
     legendScore: 1, enchantCut: 0.4, lessFloor: 0.4
+  };
+
+  // 经验。每级需要 base × 等级^pow，等级没有上限。high、low、far 是等级差的分界
+  TUNE.EXP = {
+    base: 25, pow: 1.7, points: 3, banner: 2.5,
+    moss: 10, run: 3, deep: 15, rift: 15, boss: 2, elite: 1, perTier: 10, perNg: 20,
+    high: 5, highMul: 1.5, low: 10, lowMul: 0.3, far: 20, farMul: 0.1
   };
 
   // 烬渊。gain 是每只怪涨的进度，fast 是剩余时间比例，够了多升级

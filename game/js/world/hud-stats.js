@@ -23,12 +23,12 @@
     base: function (p) {
       return [
         ["等级", p.level + (p.para && p.para.lv ? "  余火 " + p.para.lv : "")],
+        ["经验", Math.floor(p.xp) + " / " + W.Exp.need(p.level)],
         ["生命", Math.round(p.hp) + " / " + p.maxHp],
         ["耐力", Math.round(p.maxStam)],
         ["攻击", p.atk],
         ["武器", p.wdef.name + ((p.wlevels[p.weaponId] || 0) ? " +" + p.wlevels[p.weaponId] : "")],
         ["普攻伤害", Math.round(p.power() * p.wdef.atk)],
-        ["药瓶", p.flasks + " / " + p.flaskMax],
         ["龙魂", p.souls]
       ];
     },
@@ -70,10 +70,16 @@
       text(ctx, p.def.name + (job ? " · " + job.name : ""), 200, 190, "600 22px " + SERIF, "#ffd98a");
       column(this.base(p), 200, 340, 228);
       column(this.combat(p), 620, 420, 190);
-      text(ctx, "焚度 " + W.Tier.now(g) + "    " + (sets.length ? "套装：" + sets.join("  ") : "没有穿套装"), 200, 480, "400 15px " + SANS, "#7ed08a");
-      var b = g.cursor === 0;
+      var keys = W.Exp.KEYS;
+      text(ctx, "属性点 " + p.pts, 200, 462, "600 17px " + SERIF, p.pts ? "#ffd98a" : "#8a7c64");
+      keys.forEach(function (k, i) {
+        var on = g.cursor === i, x = 200 + i * 118;
+        text(ctx, (on ? "› " : "") + "+" + W.Exp.NAMES[k], x, 492, "600 18px " + SERIF, on ? "#ffd98a" : p.pts ? "#c8b89a" : "#6e6450");
+      });
+      text(ctx, "焚度 " + W.Tier.now(g) + "    " + (sets.length ? "套装：" + sets.join("  ") : "没有穿套装"), 200, 528, "400 15px " + SANS, "#7ed08a");
+      var b = g.cursor === keys.length;
       text(ctx, (b ? "›  " : "") + "返回", 640, 544, "600 20px " + SERIF, b ? "#ffd98a" : "#9a8c74", "center");
-      text(ctx, K.key("left") + " " + K.key("right") + " 切换页面    " + K.key("bag") + " 关闭", 640, 580, "400 14px " + SANS, "#6e6450", "center");
+      text(ctx, K.key("interact") + " 加点    " + K.key("left") + " " + K.key("right") + " 切换页面    " + K.key("bag") + " 关闭", 640, 580, "400 14px " + SANS, "#6e6450", "center");
     }
   };
 })();

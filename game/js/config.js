@@ -375,6 +375,13 @@
       palette: { body: "#4f6a3e", dark: "#26331e", accent: "#d6ff8a", eye: "#f0ffbf" },
       tip: "呼吸间撒下让人脚步发沉的孢子。"
     },
+    mossling: {
+      id: "mossling", name: "小苔怪", shape: "blob",
+      hp: 40, atk: 5, def: 1, speed: 40, aspd: 1, range: 48, size: 30,
+      xp: 6, gold: 2,
+      palette: { body: "#4f6a3e", dark: "#26331e", accent: "#b8e070", eye: "#f0ffbf" },
+      tip: "苔庭里成群出没的小东西。"
+    },
     lavahound: {
       id: "lavahound", name: "熔纹猎犬", shape: "beast",
       hp: 88, atk: 12, def: 2, speed: 68, aspd: 1.1, range: 66, size: 40,

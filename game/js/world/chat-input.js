@@ -107,7 +107,9 @@
       picker.type = "file";
       picker.accept = "image/png,image/jpeg,image/webp,image/gif";
       W.Chat.EMOTES.forEach(function (e, i) {
-        panel.appendChild(button(e, function () { W.Chat.emote(game, i); I.close(game); }));
+        var b = button(e, function () { W.Chat.emote(game, i); I.close(game); }), pic = W.ArtPack.img("emote_" + (i < 10 ? "0" : "") + i);
+        if (pic) { b.textContent = ""; b.title = e; b.style.padding = "0"; var im = make("img", "width:34px;height:30px;object-fit:contain;pointer-events:none"); im.src = pic.src; b.appendChild(im); }
+        panel.appendChild(b);
       });
       field.addEventListener("keydown", function (ev) {
         // 输入法选词时的 Enter 是选字，不是发送

@@ -139,12 +139,6 @@
       if(W.SkillVFX) W.SkillVFX.ultimate(g,d.id,p.x,p.y,p.flip,look);
       W.Net.fx(g,d.id,p.x,p.y,p.flip,look);
       G.Sound.play("heavy");
-    },
-
-    hud: function (ctx, p) {
-      var d = this.def(p), K = W.HUD.kit;
-      if (!d) return;
-      K.text(ctx, K.key("ult") + " " + d.ult.name, 590, 72, "700 13px " + K.SANS, p.ember >= this.ultCost(p) ? "#ffd98a" : "#6e6450");
     }
   };
 })();

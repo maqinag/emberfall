@@ -4,7 +4,7 @@
 
   var G = window.G, W = G.World, U = G.U;
   var KEEP = 30, ROWS = 6, BUBBLE_LIFE = 6000, BOX_LIFE = 12000, LINE = 14, MAX_LINES = 3, MAX_SIDE = 1024;
-  var TEXT_GAP = 1000, IMG_GAP = 5000, MAX_TEXT = 120, MAX_IMG = 96 * 1024, ROW_CHARS = 22;
+  var TEXT_GAP = 1000, IMG_GAP = 5000, MAX_TEXT = 120, MAX_IMG = 96 * 1024, ROW_CHARS = 19;
   var IMG_OK = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 
   function now() { return Date.now(); }
@@ -25,7 +25,9 @@
     im.src = src;
   }
 
+  // 返回气泡中心的 x。美术的气泡尾巴在左下角，框向右展开，让尾巴对准头顶
   function bubbleBox(ctx, x, y, w, h) {
+    if (W.ArtPack.nine(ctx, "bubble", x - 18, y - h, w + 12, h + 12, [32, 20, 20, 24], 0.5)) return x - 12 + w / 2;
     ctx.fillStyle = "rgba(14,10,16,0.86)";
     ctx.strokeStyle = "rgba(255,217,138,0.5)";
     ctx.lineWidth = 1.5;
@@ -37,6 +39,7 @@
     ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.lineTo(x, y + 8);
     ctx.closePath();
     ctx.fill();
+    return x;
   }
 
   var C = W.Chat = {
@@ -114,24 +117,28 @@
       var x = a.x, y = a.y - a.h - 40;
       if (e.img) {
         var k = 96 / Math.max(e.img.naturalWidth, e.img.naturalHeight), w = e.img.naturalWidth * k, h = e.img.naturalHeight * k;
-        bubbleBox(ctx, x, y, w + 12, h + 12);
-        ctx.drawImage(e.img, x - w / 2, y - h - 6, w, h);
+        var ix = bubbleBox(ctx, x, y, w + 12, h + 12);
+        ctx.drawImage(e.img, ix - w / 2, y - h - 6, w, h);
         return;
       }
       ctx.textAlign = "center";
       if (e.emo !== undefined && e.emo !== null) {
-        bubbleBox(ctx, x, y, 72, 72);
+        var ex = bubbleBox(ctx, x, y, 72, 72);
+        var pic = W.ArtPack.img("emote_" + (e.emo < 10 ? "0" : "") + e.emo);
+        if (pic) { ctx.drawImage(pic, ex - 28, y - 64, 56, 56); return; }
         ctx.font = "48px sans-serif";
         ctx.fillStyle = "#fff";
-        ctx.fillText(this.EMOTES[e.emo] || "", x, y - 20);
+        ctx.fillText(this.EMOTES[e.emo] || "", ex, y - 20);
         return;
       }
       var lines = this.wrap(e.text), wide = 0;
       ctx.font = "600 16px sans-serif";
       lines.forEach(function (l) { wide = Math.max(wide, ctx.measureText(l).width); });
-      bubbleBox(ctx, x, y, wide + 20, lines.length * 22 + 12);
-      ctx.fillStyle = "#efe2c4";
-      lines.forEach(function (l, i) { ctx.fillText(l, x, y - (lines.length - i) * 22 + 10); });
+      var tx = bubbleBox(ctx, x, y, wide + 28, lines.length * 22 + 16);
+      ctx.font = "600 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = W.ArtPack.img("bubble") ? "#3a2a1c" : "#efe2c4"; // 美术的气泡是浅色羊皮纸
+      lines.forEach(function (l, i) { ctx.fillText(l, tx, y - (lines.length - i) * 22 + 8); });
     },
 
     visible: function (g) {
@@ -145,8 +152,10 @@
       ctx.save();
       ctx.globalAlpha = g.chatOpen ? 1 : U.clamp(left / 2000, 0, 1);
       var h = list.reduce(function (s, e) { return s + (e.img ? 48 : 24); }, 10);
-      ctx.fillStyle = "rgba(10,8,14,0.55)";
-      ctx.fillRect(x - 8, y - h + 12, 340, h);
+      if (!W.ArtPack.nine(ctx, "chat_box", x - 12, y - h + 8, 348, h + 8, [16, 16, 16, 16])) {
+        ctx.fillStyle = "rgba(10,8,14,0.55)";
+        ctx.fillRect(x - 8, y - h + 12, 340, h);
+      }
       for (var i = list.length - 1; i >= 0; i--) {
         var e = list[i], name = e.name + "：", head = e.key === "me" ? "#8ed0a0" : "#ffd98a";
         K.text(ctx, name, x, y, "600 14px " + K.SANS, head);

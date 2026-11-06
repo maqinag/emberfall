@@ -61,7 +61,7 @@ window.__mossCases2 = function (k) {
   check("词缀不污染怪物模板", e.t.speed > base && W.TUNE.FOES.wolf.speed === base, e.t.speed);
   ground(); e = foeAt("scaleguard", 300); AF.give(e, ["armored"]); hp = e.hp; e.damage(100, 0, g);
   check("坚甲减伤", Math.round(hp - e.hp) === 70, hp - e.hp);
-  ground(); p = g.player; e = foeAt("scaleguard", 300); AF.give(e, ["thorns"]); hp = p.hp; e.damage(100, 0, g, false, false);
+  ground(); p = g.player; e = foeAt("scaleguard", 300, { hp: 1e4, maxHp: 1e4 }); AF.give(e, ["thorns"]); hp = p.hp; e.damage(100, 0, g, false, false);
   check("荆棘反伤", p.hp < hp, hp - p.hp);
   hp = p.hp; e.damage(100, 0, g, false, true);
   check("远程不吃荆棘", p.hp === hp);

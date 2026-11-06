@@ -51,7 +51,7 @@ window.__hordeCases = function (k) {
   g.cursor = 5; pick("skill2");
   check("同一技能不重复", p.skills.filter(function (x) { return x === "sweep"; }).length === 1, p.skills.join());
   W.Modes.skills.draw(ctx, g);
-  g.mode = "play"; S.hud(ctx, p);
+  g.mode = "play"; W.ActionBar.draw(ctx, g);
   p.ember = 100; p.skills = ["quake", "bash", "cry", "sweep"]; g.input = { skill4Press: true }; tick(1); g.input = {};
   check("第四个键能放技能", p.ember < 100 && p.atkAnim > 0, p.ember);
   check("等级不够装不上", (function () { var a = field("mage"); a.level = 5; return S.equip(g, "inferno", 2) === false; })());

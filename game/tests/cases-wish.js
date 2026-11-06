@@ -113,6 +113,8 @@ window.__wishCases = function (k) {
   g.input = { interactPress: true }; tick(1); g.input = {};
   check("抽完显示结果", g.wishOut && g.wishOut.length === 1 && g.player.oil === 0);
   W.Modes.wish.draw(ctx, g);
+  g.input = { interactPress: true }; tick(1); g.input = {}; // 第一次跳过动画
+  check("第一次按键只跳过动画", !!g.wishOut);
   g.input = { interactPress: true }; tick(1); g.input = {};
   check("结果关闭回菜单", !g.wishOut && g.mode === "wish");
   g.wishOut = null; g.input = { interactPress: true }; tick(1); g.input = {};

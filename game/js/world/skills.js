@@ -116,6 +116,7 @@
   };
 
   var S = W.Skills = {
+    SLOT_KEYS: SLOT_KEYS,
     list: function (heroId) { return W.TUNE.SKILLS[heroId]; },
     def: function (heroId, id) { return this.list(heroId).filter(function (d) { return d.id === id; })[0] || null; },
     open: function (p, d) { return p.level >= d.lv; },
@@ -201,15 +202,6 @@
     // 刚升到解锁等级时提示一下
     newAt: function (p) {
       return this.list(p.id).filter(function (d) { return d.lv === p.level; })[0] || null;
-    },
-
-    hud: function (ctx, p) {
-      W.Classes.hud(ctx, p);
-      W.Herbs.hud(ctx, p);
-      p.skills.forEach(function (id, i) {
-        var d = id && S.def(p.id, id), on = d && S.ready(p, i), x = 222 + i * 92;
-        text(ctx, K.key(SLOT_KEYS[i]) + " " + (d ? d.name : "空"), x, 72, "700 13px " + SANS, on ? "#ffb04a" : "#6e6450");
-      });
     }
   };
 

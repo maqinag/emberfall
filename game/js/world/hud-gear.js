@@ -52,7 +52,7 @@
     preview.vx=0;preview.vy=0;preview.air=false;preview.chargeT=0;preview.dashT=0;preview.landT=0;
     ctx.save();ctx.translate(354,532);ctx.scale(2.25,2.25);G.Rig.draw(ctx,preview,g.time);ctx.restore();
     W.Gear.SLOTS.forEach(function(slot,i){var it=p.gear[slot],y=178+i*58;
-      U.box(ctx,78,y,210,51,false,it?col(it):null);U.icon(ctx,it?A.key(it):slot,104,y+25,43,it?col(it):null);
+      U.box(ctx,78,y,210,51,false,it?col(it):null);U.icon(ctx,it?A.key(it):slot,104,y+25,43,it?col(it):null);if(it)W.ArtPack.badge(ctx,it,104,y+25,43);else W.ArtPack.emptySlot(ctx,slot,104,y+25,39);
       U.text(ctx,SLOT_NAME[slot],132,y+18,10,U.muted);U.wrap(ctx,it?it.name:'空',132,y+39,150,13,it?col(it):U.muted,1);
     });
     W.Gear.SLOTS.forEach(function(slot,row){
@@ -61,7 +61,7 @@
       var selected=cur&&cur.slot===slot?entries.indexOf(order[g.cursor]):-1;
       var start=selected>=10?selected-9:0;
       entries.slice(start,start+10).forEach(function(index,j){var item=p.bag[index],on=index===order[g.cursor];
-        U.icon(ctx,A.key(item),615+j*55,y+22,37,on?'#f2cc83':col(item));
+        U.icon(ctx,A.key(item),615+j*55,y+22,37,on?'#f2cc83':col(item));W.ArtPack.badge(ctx,item,615+j*55,y+22,37);
         if(on){ctx.strokeStyle='#f2cc83';ctx.lineWidth=2;ctx.strokeRect(595+j*55,y+2,40,40);}
       });
       if(!entries.length)U.text(ctx,'暂无装备',615,y+28,12,U.muted);
@@ -116,11 +116,12 @@
 
   W.Modes.gear = {
     update: function (g) {
-      var inp = g.input, p = g.player, tab = +g.gearTab || 0, rune = tab === 1, n = tab === 2 ? 0 : rune ? W.Runes.ids().length : p.bag.length;
+      var inp = g.input, p = g.player, tab = +g.gearTab || 0, rune = tab === 1, n = tab === 2 ? W.Exp.KEYS.length : rune ? W.Runes.ids().length : p.bag.length;
       g.menu(n + 1, "up", "down");
       if (inp.leftPress || inp.rightPress) { g.gearTab = (tab + (inp.rightPress ? 1 : TABS.length - 1)) % TABS.length; g.cursor = 0; G.Sound.play("click"); return; }
       if (inp.pausePress || (inp.bagPress && g.gearFrom === "play") || (inp.interactPress && g.cursor === n)) { back(g); return; }
       if (g.cursor >= n) return;
+      if (tab === 2) { if (inp.interactPress) W.Exp.addPoint(g, W.Exp.KEYS[g.cursor]); return; }
       if (rune) {
         if (inp.interactPress) W.Runes.insert(g, W.Runes.ids()[g.cursor]);
         if (inp.skillPress) W.Runes.clear(g);

@@ -8,6 +8,7 @@
   function typing(ev) { return !!ev.target && ev.target.tagName === "INPUT"; }
 
   SET.load();
+  W.ArtPack.start();
   var game = new Game();
   window.__game = game;
 

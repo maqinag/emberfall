@@ -77,8 +77,8 @@ window.__comboCases = function (k) {
   check("第三段有名字提示", window.__seen.indexOf("盾击") >= 0, window.__seen.join());
   delete g.number;
   g.fx = []; p = field("vanguard"); e = dummy("wolf", 80); g.input = { up: true, attackPress: true }; tick(1); g.input = {};
-  for (i = 0; i < 40 && !g.fx.some(function (f) { return f.kind === "uplift"; }); i++) tick(1);
-  check("挑空有专属特效", g.fx.some(function (f) { return f.kind === "uplift"; }));
+  for (i = 0; i < 40 && !g.fx.some(function (f) { return f.kind === "uplift" || f.name === "uplift"; }); i++) tick(1);
+  check("挑空有专属特效", g.fx.some(function (f) { return f.kind === "uplift" || f.name === "uplift"; }));
   W.CombatArt.effect(document.querySelector("canvas").getContext("2d"), { kind: "uplift", x: 100, y: 100, dir: 1, col: "#ffd27a", r: 170, t: 0, life: 1 }, 0.5);
 
   /* 托住 */

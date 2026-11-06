@@ -1,4 +1,4 @@
-/* 套装和余火。套装：同一套穿够件数逐级生效。余火：通关第二幕后的无上限成长，每级一点 */
+/* 套装和余火。套装：同一套穿够件数逐级生效。余火：旧版的成长，不再增长，已有的加成和点数保留 */
 (function () {
   "use strict";
 
@@ -71,7 +71,7 @@
   };
 
   W.Para = {
-    open: function (g) { return !!g.flags.act2_done; },
+    open: function (g) { return !!(g.player.para && g.player.para.lv); },
 
     load: function (p, save) {
       var v = (save && save.para) || {};
@@ -81,17 +81,6 @@
     need: function (p) { return Math.round(P().base * Math.pow(P().growth, Math.min(p.para.lv, P().capCost))); },
     spent: function (p) { var t = p.para.pts; return t.atk + t.hp + t.crit + t.souls; },
     free: function (p) { return p.para.lv - this.spent(p); },
-
-    gain: function (g, e) {
-      if (!this.open(g) || e.summoned) return;
-      var p = g.player, v = p.para;
-      v.xp += (e.isBoss ? P().bossXp : e.elite ? P().eliteXp : P().xp) * W.Tier.now(g);
-      while (v.xp >= this.need(p)) {
-        v.xp -= this.need(p);
-        v.lv++;
-        g.number(p.x, p.y - 130, "余火 " + v.lv, "#ffb04a");
-      }
-    },
 
     add: function (g, key) {
       var p = g.player;

@@ -34,6 +34,7 @@
     var c = C(), p = g.player, r = Math.random();
     (g.killed[g.room.id] = g.killed[g.room.id] || {})[o.key] = 1;
     g.burst(o.x, o.y - 20, "#b89a6a", 14);
+    W.ArtPack.play(g, "crate_break", o.x, o.y, { life: 0.35, w: 72, h: 72, ground: true });
     W.Feel.dust(g, o.x, o.y, 4);
     if (r < c.propOrb) { W.Horde.orb(g, o.x, o.y - 20); return; }
     if (r < c.propOrb + c.propHerb) {
@@ -114,7 +115,8 @@
 
     draw: function (ctx, g, t) {
       (g.props || []).forEach(function (o) {
-        var w = o.big ? 28 : 22, h = o.big ? 36 : 28;
+        var w = o.big ? 28 : 22, h = o.big ? 36 : 28, art = W.ArtPack.img(o.big ? "crate_big" : "crate_small");
+        if (art) { ctx.drawImage(art, o.x - 30, o.y - (o.big ? 56 : 48), 60, 60); return; }
         ctx.fillStyle = "#5e4a36";
         ctx.fillRect(o.x - w / 2, o.y - h, w, h);
         ctx.fillStyle = "#7e6448";
@@ -122,7 +124,8 @@
         ctx.fillRect(o.x - w / 2, o.y - h / 2, w, 3);
       });
       (g.orbs || []).forEach(function (o) {
-        var r = 8 + Math.sin(t * 6) * 1.5;
+        var r = 8 + Math.sin(t * 6) * 1.5, art = W.ArtPack.cycle("orb", t, 8);
+        if (art) { ctx.drawImage(art, o.x - 18, o.y - 18, 36, 36); return; }
         ctx.fillStyle = U.rgba("#e05a5a", 0.3);
         ctx.beginPath(); ctx.arc(o.x, o.y, r * 2, 0, 7); ctx.fill();
         ctx.fillStyle = "#ff6a5a";
