@@ -85,6 +85,7 @@
   var LAMP_TOP = 300; // 镜头顶边约在 120，灯罩要完整留在画面里
 
   function tent(x, cx, floor, w, h, col, dark) {
+    if (W.CampArt && W.CampArt.prop(x, dark === '#2e241c' || dark === '#2a1c1c' ? 0 : 1, cx, floor, w, h)) return;
     var left = cx - w / 2, right = cx + w / 2, top = floor - h;
     var g = x.createLinearGradient(left, 0, right, 0);
     g.addColorStop(0, dark);
@@ -122,6 +123,7 @@
   }
 
   function stall(x, cx, floor) {
+    if (W.CampArt && W.CampArt.prop(x, 2, cx, floor, 200, 150)) return;
     x.fillStyle = "#3a2618";
     x.fillRect(cx - 86, floor - 124, 7, 124);
     x.fillRect(cx + 79, floor - 124, 7, 124);

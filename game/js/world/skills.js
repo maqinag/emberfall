@@ -55,7 +55,7 @@
     },
     pierce: function (p, g, pw, dir, d) {
       var v = W.Aim.velocity(g, p, dir, 1200, p.x + dir * 30, p.y - 26);
-      g.shoot({ x: p.x + dir * 30, y: p.y - 26, vx: v.vx, vy: v.vy, r: 11, dmg: pw * d.mul, owner: "hero", kind: "arrow", life: 1, pierce: true });
+      g.shoot({ x: p.x + dir * 30, y: p.y - 26, vx: v.vx, vy: v.vy, r: 11, dmg: pw * d.mul, owner: "hero", kind: "arrow", vfx: "pierce", life: 1, pierce: true });
       G.Sound.play("arrow");
     },
     smoke: function (p, g, pw, dir, d) {
@@ -162,6 +162,8 @@
       p.riposteT = 0;
       p.streakOn = false;
       var look = { fromX: p.x, fromY: p.y, reach: d.reach, gap: d.gap };
+      if (d.id === "ripple") { look.step = d.step; look.count = d.count; }
+      if (d.id === "blizzard") { look.count = d.count; look.gap = d.gap; }
       if (d.area) look.area = d.area * (d.id === "meteor" ? p.tal("meteorArea") : d.id === "quake" || d.id === "whirl" ? p.tal("skillArea") : 1);
       var run = CAST[d.id] || W.SkillsAoe.CAST[d.id];
       run(p, g, pw, dir, d, look);

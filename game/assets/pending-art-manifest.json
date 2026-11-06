@@ -1,0 +1,1218 @@
+{
+  "version": "pending-art-v1",
+  "integrated": false,
+  "generator": "built-in image_gen",
+  "count": 170,
+  "groups": [
+    {
+      "id": "mossling",
+      "name": "小苔怪·主图",
+      "priority": "P0",
+      "width": 1024,
+      "height": 1024,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "sprites/mossling.png"
+      ],
+      "sha256": [
+        "5a8530c40cefdcacd27010a59b8568d1f414a5b87901807e332669cfa301c7b1"
+      ]
+    },
+    {
+      "id": "mossling_attack",
+      "name": "小苔怪·攻击",
+      "priority": "P0",
+      "width": 1024,
+      "height": 1024,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "sprites/mossling_attack.png"
+      ],
+      "sha256": [
+        "1ec572198869ddaf32a66ffb684faeda34afcdc0ef60b70d9baf4087a4c66925"
+      ]
+    },
+    {
+      "id": "crate_big",
+      "name": "大木箱",
+      "priority": "P0",
+      "width": 256,
+      "height": 256,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "props/crate_big.png"
+      ],
+      "sha256": [
+        "c6ff4614bdb1a5057236b5b7ad7c1843c1254d6c8ca4896c90cfa874df86ba81"
+      ]
+    },
+    {
+      "id": "crate_small",
+      "name": "小陶罐",
+      "priority": "P0",
+      "width": 256,
+      "height": 256,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "props/crate_small.png"
+      ],
+      "sha256": [
+        "be68822c20a0c7b271f654f6516284998aaf02d084024a0d70e1f4208189fd31"
+      ]
+    },
+    {
+      "id": "crate_break",
+      "name": "物件碎裂",
+      "priority": "P0",
+      "width": 256,
+      "height": 256,
+      "count": 4,
+      "loop": false,
+      "files": [
+        "props/crate_break_01.png",
+        "props/crate_break_02.png",
+        "props/crate_break_03.png",
+        "props/crate_break_04.png"
+      ],
+      "sha256": [
+        "ba6f03c2b1ca8051866561b5fd16d643e9b2dfcc6a8fd55c93ba6a8f7adba1f4",
+        "8267655e5da2cf3f4e2121eec293153ad70328f3142300006155e90d73502fd8",
+        "45b1c3b6942a32fce42a535a96926737d28349eccce3f2d4bf0eef36559b35ad",
+        "96e9c1565fa495fc9581efa81b80a7830ad4c78b6c858b9a91b0ee452d4c9e61"
+      ]
+    },
+    {
+      "id": "orb",
+      "name": "血球",
+      "priority": "P0",
+      "width": 64,
+      "height": 64,
+      "count": 4,
+      "loop": true,
+      "files": [
+        "props/orb_01.png",
+        "props/orb_02.png",
+        "props/orb_03.png",
+        "props/orb_04.png"
+      ],
+      "sha256": [
+        "af0c343f5ef80c30feb1070c396d13dc4830f403067aaa305cabc1b6a0c1e7e9",
+        "5401752dab3aea051725e09757eba6b552e4a720691cde9410a146c32eaeafb5",
+        "245a6454add0ce573bbc299c0f0aec971d3484e474802a7f340f383a2c5718ce",
+        "263f2236b77b283906c8ac9702493c5170b52e6aebd6c44c791dc704e179cc8b"
+      ]
+    },
+    {
+      "id": "emberdoor",
+      "name": "烬门",
+      "priority": "P0",
+      "width": 512,
+      "height": 768,
+      "count": 8,
+      "loop": true,
+      "files": [
+        "props/emberdoor_01.png",
+        "props/emberdoor_02.png",
+        "props/emberdoor_03.png",
+        "props/emberdoor_04.png",
+        "props/emberdoor_05.png",
+        "props/emberdoor_06.png",
+        "props/emberdoor_07.png",
+        "props/emberdoor_08.png"
+      ],
+      "sha256": [
+        "11b9c855c1f022e1c2db81604511ce424bcb2f804eec60f538b40a66e55134e9",
+        "c60bb9dd6bd87f043c2789bb924d399628856aca78c266847c9c559b4db71f8d",
+        "9bb79a33de31b33db984f20539fb8b4f51c40ed1e95e4acf9400dd8ff5785e1f",
+        "36ff2cdf37507c010da2218776056b25526dfbd677c35af5ab4c5b00512fe28f",
+        "95dd39221bfc2387ff53eea60d78808c57b7b65e634206f8759d70d3dbbaab07",
+        "9d7784bea8f46d00e9440c3c812976769cb5bc152f3cd4d1f6bc6dad36803ab4",
+        "fe23c6fd3144670230c3076754f29b3ec1827a922d33a3ff133e5ebae92109cf",
+        "14664096cb0ae7714431e3f5de58fc164fc832ad747b7f45fd0ec5dfce458a40"
+      ]
+    },
+    {
+      "id": "levelup",
+      "name": "升级特效",
+      "priority": "P0",
+      "width": 512,
+      "height": 512,
+      "count": 12,
+      "loop": false,
+      "files": [
+        "fx/levelup_01.png",
+        "fx/levelup_02.png",
+        "fx/levelup_03.png",
+        "fx/levelup_04.png",
+        "fx/levelup_05.png",
+        "fx/levelup_06.png",
+        "fx/levelup_07.png",
+        "fx/levelup_08.png",
+        "fx/levelup_09.png",
+        "fx/levelup_10.png",
+        "fx/levelup_11.png",
+        "fx/levelup_12.png"
+      ],
+      "sha256": [
+        "5493d1a81dccde4ae5e655733f488f350a4b63c0addee1ef3376b1a3ff2ccb79",
+        "7e424ba678731ab0e06ff28c288f73c699e8f27c0e68c45619644b151915b675",
+        "da1057a097d76a41c120d9c65356b447a8467327b25a4162209ff9bd051fc69a",
+        "2cdda6c3897e0d9306805de5263b36290b7a70f574e0a790c11ddfed9fd507a4",
+        "5e0dac6f387a1545e5c7b54fe528d3517e330f5a2332eea5245d6ef8a68d31fe",
+        "feaa4f781247c442185eb3fb753417a4a0320ceeb1556328b402996490cc8c80",
+        "661a53f341a0c9fa679254fd3a1f68e34cd81b54697d283b45181f3ca6aa809b",
+        "aa94b2de681c3e8fb9499e3a73e5a3b1a07b4a961c1de1a69e6ccbcbb9cc233f",
+        "f4bb1ec5e09c5a032a4cdb55dcacbc10d6a49e356ac077b874df5520932dda0d",
+        "0d87516289486017bbf44615a9da44ecb8e73f50222877499f249bc1b8db6311",
+        "9558af602526d4556c477c3cd26561427387b9244d4c715c807dc1c83226c19b",
+        "25db0d3813e2eecbeef59eb45f2b5cc4e54d3d98bf7826999e707b5deb92dffa"
+      ]
+    },
+    {
+      "id": "level_banner",
+      "name": "升级横幅",
+      "priority": "P0",
+      "width": 720,
+      "height": 160,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/level_banner.png"
+      ],
+      "sha256": [
+        "4e0894abed895a1ec8468f288be499531ed043c78a2304cdeb742029318bbc95"
+      ]
+    },
+    {
+      "id": "ripple",
+      "name": "烬浪",
+      "priority": "P0",
+      "width": 256,
+      "height": 256,
+      "count": 8,
+      "loop": false,
+      "files": [
+        "fx/ripple_01.png",
+        "fx/ripple_02.png",
+        "fx/ripple_03.png",
+        "fx/ripple_04.png",
+        "fx/ripple_05.png",
+        "fx/ripple_06.png",
+        "fx/ripple_07.png",
+        "fx/ripple_08.png"
+      ],
+      "sha256": [
+        "f5eda01809193bf921ca31f2ab0a066ab8291d38816ca893cc8d407062f90e64",
+        "0318284f240649e1af1821cad592182e7e9e90087d8cdd098bc409e7a10e7830",
+        "77a298c5ce598cef044e1db265177bf90f26d9e26fef5c9c86714b39002a8c2c",
+        "128757d4633950b3e66b075387a36e3e283adb79c51c246e9b733badaf2777f3",
+        "2131f9d7b0d9b3108c3e8c7aca68124277d32a8151b03e8f14efb701698f8ce9",
+        "78ec68c1f5924984d26d036f01163d12ab6074aaa5708d4a2eea5c5c0aa25b65",
+        "ec7ff2e743afb22cbf7be1d72a8abd5437b9b3b13bab5ba7c4cbcd36e57fa126",
+        "ded1a87f7a2754a057de3e1f3f8cf7a749bba72251445d7a3b199702b668d278"
+      ]
+    },
+    {
+      "id": "sweep",
+      "name": "横扫",
+      "priority": "P0",
+      "width": 1024,
+      "height": 384,
+      "count": 8,
+      "loop": false,
+      "files": [
+        "fx/sweep_01.png",
+        "fx/sweep_02.png",
+        "fx/sweep_03.png",
+        "fx/sweep_04.png",
+        "fx/sweep_05.png",
+        "fx/sweep_06.png",
+        "fx/sweep_07.png",
+        "fx/sweep_08.png"
+      ],
+      "sha256": [
+        "9e5413e8b42c0f44f504f5cdc8cbb9c2f25c4ff1a0cf0658e3c78027c50ccb3d",
+        "dd8b9080131bc9d4a46c5591e8cbca9934c0a8f1b88e6eb488a3194ba798c917",
+        "0d8bc34950131c49a752074750fa85415022136ba418abfa8f7c4e2c8d78d0eb",
+        "90d0565888cd068fa6c44d47ba8ea910d203eac086a417de53ffd232568a1885",
+        "15fc199bb5226a5d671fc33fc20e6bfa52565a0ccdd4c2de4012a4952fcef1d1",
+        "8bd010d84dbefd4e9df95132321224d315d06a25f6c5ca6bbfccbe3c25e70dda",
+        "c75cc7706af4083ca3bb5fa68748bd493c33b6e2d3f87bd8a7edc8bd2f7dff48",
+        "da1159b5278b0c9ae058a8211f659894d431d17d49b893c08f1f00f65851a020"
+      ]
+    },
+    {
+      "id": "fan_arrow",
+      "name": "扇射箭矢",
+      "priority": "P0",
+      "width": 128,
+      "height": 32,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "fx/fan_arrow.png"
+      ],
+      "sha256": [
+        "dd70a82ad4c99160b01c6d35c629aeb87ddbe221c520bf5799d66c9408e5490d"
+      ]
+    },
+    {
+      "id": "burst",
+      "name": "爆裂箭",
+      "priority": "P0",
+      "width": 640,
+      "height": 640,
+      "count": 8,
+      "loop": false,
+      "files": [
+        "fx/burst_01.png",
+        "fx/burst_02.png",
+        "fx/burst_03.png",
+        "fx/burst_04.png",
+        "fx/burst_05.png",
+        "fx/burst_06.png",
+        "fx/burst_07.png",
+        "fx/burst_08.png"
+      ],
+      "sha256": [
+        "f4b18980ecbc1ee2d8ccf2f7608a6199e7fd428b9ede08ffa2231688710c3d17",
+        "67a17a325521ed4f047c3feb14478a85cb4d8a7ab0aae0bf39cb4c8482b4cfbb",
+        "b00979ce81a0e7dbd42fb34f9882c90718af21522dbce9e170c5b55158deed2c",
+        "17d562f27335bf4511f451e9686bc31ea9d1adf65e93b65cc7729f02ee5f4763",
+        "73f0f1413f1c2cf48eb93c1bf58e4a746495c055e2044607ffc2135354fae942",
+        "c3dac202522cff3afe01ce8a58e5541b12026b4f2aae7844d43a7036ba930c07",
+        "28ed6f9e4abf86b0e3a6bc11e7cf31d4596d8269521f57b93dc22a91f7fa95de",
+        "af3f2bceb411bd788e8276cf62c95375f385308dba3d0e28be768095f940a323"
+      ]
+    },
+    {
+      "id": "blizzard",
+      "name": "暴雪",
+      "priority": "P0",
+      "width": 768,
+      "height": 512,
+      "count": 8,
+      "loop": true,
+      "files": [
+        "fx/blizzard_01.png",
+        "fx/blizzard_02.png",
+        "fx/blizzard_03.png",
+        "fx/blizzard_04.png",
+        "fx/blizzard_05.png",
+        "fx/blizzard_06.png",
+        "fx/blizzard_07.png",
+        "fx/blizzard_08.png"
+      ],
+      "sha256": [
+        "8b74f71d446cecead1f56a52b448e5cdff43ac90fc9bb4400d372a7e555582ba",
+        "3f9de085b21cd3abb7e1523c74865732379c57360acd2a1b8e394164a8796814",
+        "b1d7d21a206964c5408230ef60f5c095acaccd611a10f2b35669ba6be9be6ad3",
+        "c3b3adc9fc5dca3ac32b5e9ccf797d42226a75f733ca726fc591a82b12ad154c",
+        "1c6c6e0dab27176091dacf8762ccb4fa7b29f44050b2cdeec01fc7314e040749",
+        "81336d804584d8bb636841a7b3fa85ae7fa303f10ca4d79a5ae058e99ed57733",
+        "0745ae62866900810b3a192b24a507274612909d911caa32e10af88996bcc605",
+        "7fd585cc8a5c7b307f33d268491c3a42e6011a5d94e3ba6298a34824f76d8d7c"
+      ]
+    },
+    {
+      "id": "inferno",
+      "name": "炼狱",
+      "priority": "P0",
+      "width": 1024,
+      "height": 384,
+      "count": 8,
+      "loop": false,
+      "files": [
+        "fx/inferno_01.png",
+        "fx/inferno_02.png",
+        "fx/inferno_03.png",
+        "fx/inferno_04.png",
+        "fx/inferno_05.png",
+        "fx/inferno_06.png",
+        "fx/inferno_07.png",
+        "fx/inferno_08.png"
+      ],
+      "sha256": [
+        "394989588391d1dc7640f2f29b880f6fd1cedd09fa160f31bc817dd1f7021b6a",
+        "377c0b2d25e3d57ff552ec34b8ff870b36210271550a29cc19fe457ef88b1f61",
+        "d89b03485600cddeae44069715874e0e1e6f8023938e4df5a8aee0db2f61defd",
+        "446940f206cd384e7e8f3ac6675437f80f5bb261deacc55676ffaebbe5108997",
+        "2572585b74792015c35ad1c86a5dcbd0644ea2606f893f25ed091c257dd6078a",
+        "8232f50e01cb510f6fb62c7715c757d5b8dc7a61a8f2e3110c93f69fa1ab2704",
+        "473d1005d1f007f131c2659a7e6ad9537aa6c09c2cebfc7a75ff84e1eecc610f",
+        "c02a591d5c91cfb78c69363292a8d6879abdd5572f998ad1a19bbf61084f7000"
+      ]
+    },
+    {
+      "id": "uplift",
+      "name": "挑空光弧",
+      "priority": "P1",
+      "width": 256,
+      "height": 384,
+      "count": 6,
+      "loop": false,
+      "files": [
+        "fx/uplift_01.png",
+        "fx/uplift_02.png",
+        "fx/uplift_03.png",
+        "fx/uplift_04.png",
+        "fx/uplift_05.png",
+        "fx/uplift_06.png"
+      ],
+      "sha256": [
+        "6a0a50c08400a2385f4804c54806facafb5195f3411b2ea60eb4d07b5e588b57",
+        "208c158b89593ef6f07fe7508f9ddb2dc816d11cc83bfa1486a8e8c6cd89c1c4",
+        "89f7104fc3599e2a903a9743f900283729e51db8deb131d8b5a6afc0a39bfb85",
+        "0cb12db5803bb550bbdbfb9a9dfc39b3129479e4ec9de44e3642866ec0a5fc66",
+        "8e8bdec7bd3cf73471262ad56eece4ae124acf7ad31b1e52588e95e81968d1e0",
+        "346674e50d64c169c804a0d3745578d793d1023ccad3a348ff8ee4206962b9c4"
+      ]
+    },
+    {
+      "id": "third_shield",
+      "name": "盾击",
+      "priority": "P1",
+      "width": 512,
+      "height": 256,
+      "count": 6,
+      "loop": false,
+      "files": [
+        "fx/third_shield_01.png",
+        "fx/third_shield_02.png",
+        "fx/third_shield_03.png",
+        "fx/third_shield_04.png",
+        "fx/third_shield_05.png",
+        "fx/third_shield_06.png"
+      ],
+      "sha256": [
+        "c20c7403e36a04da1b14c66396f71a18fb25d9701fb1d9d4c0c2b65d1b6b3562",
+        "8d50b165db435dc0a4bc96e7f949f9cf6710e045d6102d770d7640c6412a7ce8",
+        "5fc119654769336702a2df96feaa924eb36d117d1ef462a69c938f2573121019",
+        "a47b501d963cd7f23d7675619f8a9f56bba0e479b617d5f5f2b46e932416b6fe",
+        "1eb97f45a25a5ff8ac096517573c5017a94f15b8a2ce3577d56b76281f1c5352",
+        "4848402b5423319092e9732fd67a771af3f2e2fad945601ede58f95b5ff73558"
+      ]
+    },
+    {
+      "id": "third_quake",
+      "name": "震地",
+      "priority": "P1",
+      "width": 512,
+      "height": 256,
+      "count": 6,
+      "loop": false,
+      "files": [
+        "fx/third_quake_01.png",
+        "fx/third_quake_02.png",
+        "fx/third_quake_03.png",
+        "fx/third_quake_04.png",
+        "fx/third_quake_05.png",
+        "fx/third_quake_06.png"
+      ],
+      "sha256": [
+        "24e124684d48e47d62315424064b31b3cdcb791cfefe7e545d667d946a99380f",
+        "a20cf20e75da1b54592f5aff030a3f79887d50ce75c17eafb13b712ebe1f1f58",
+        "c6ba42bf3a79311219bb68f972dc853c368cf2063dce1a3bf37435bf0c594202",
+        "0d1d7af55bad28a635698e597c0a69f282a25c82fc77bf39e32c0129cd450648",
+        "08ad8199a3217a92f9a5630fe034983c3b59026eb8f2b53da06ea850add71bf4",
+        "c69887e6bc9858d7734e902a17135c1bc95178e0f23b33571d39fc736e35430b"
+      ]
+    },
+    {
+      "id": "third_thrust",
+      "name": "连刺",
+      "priority": "P1",
+      "width": 512,
+      "height": 256,
+      "count": 6,
+      "loop": false,
+      "files": [
+        "fx/third_thrust_01.png",
+        "fx/third_thrust_02.png",
+        "fx/third_thrust_03.png",
+        "fx/third_thrust_04.png",
+        "fx/third_thrust_05.png",
+        "fx/third_thrust_06.png"
+      ],
+      "sha256": [
+        "21d38ab70467314f6b79fdb85a38d4db22139a2cbc7002e9b8e93903a3ea5ba9",
+        "25279acb52e88bc2488674db17ee762fc092a8f9b3e228bdb07d068003935c9d",
+        "8529781eb2c4a3c80ab9f2109dded1f3dbaceed4e7a42288b9b134309c21c2f0",
+        "60593957e6c6e80e3159316d7f674b663366099c2ba207ad199c0cd426091dcb",
+        "308c21c4fd7d6bb68e8568bf4dd87f2895a4bbe2e8278a9703c1803ba3ce4769",
+        "8bec7fe80bd902492939c51ba354b2c2ec2b8f65c47bfd4fcc743f4df6fec627"
+      ]
+    },
+    {
+      "id": "third_blade",
+      "name": "旋刃",
+      "priority": "P1",
+      "width": 512,
+      "height": 256,
+      "count": 6,
+      "loop": false,
+      "files": [
+        "fx/third_blade_01.png",
+        "fx/third_blade_02.png",
+        "fx/third_blade_03.png",
+        "fx/third_blade_04.png",
+        "fx/third_blade_05.png",
+        "fx/third_blade_06.png"
+      ],
+      "sha256": [
+        "950cd5e5e2da8b16ae04314b818e54cf6f256a895fe81bcb90c7bf52c7068e47",
+        "807ac7862a5bcc0e0ecf73a05811ad6ca033536d5f52492630406cd479936aef",
+        "96bd86641a7a976e594e5f16c1fa5f8fffde6f5c1a3cbbee63d1c5fcf37c18f3",
+        "ed5ca52951f04fc61f89441b36fbca654caf2029c662f93a95cf847d553a36cd",
+        "fa363c6c7eed41f1db8c1395f16a6257d27c0e2cae6f1c4f14128468c9648096",
+        "6d89b17305b2f424d38899ab1350c6beaa05db88fb479e4d3f1f5fffcc1f500c"
+      ]
+    },
+    {
+      "id": "third_volley",
+      "name": "三连发",
+      "priority": "P1",
+      "width": 512,
+      "height": 256,
+      "count": 6,
+      "loop": false,
+      "files": [
+        "fx/third_volley_01.png",
+        "fx/third_volley_02.png",
+        "fx/third_volley_03.png",
+        "fx/third_volley_04.png",
+        "fx/third_volley_05.png",
+        "fx/third_volley_06.png"
+      ],
+      "sha256": [
+        "f126250c300b32d9f43ee376e5d9e8918bf730a44d712d399c49a89e87841e46",
+        "54e42f19dea659163f18dd32487475a2e9c251eeaf1f5f5e965f63b57a6d6a8b",
+        "1f9b80ce785e57f75448059a913bd9a23b8980f7da55334cc2a556553d467863",
+        "2e5e4f38e06fca7007ecd2689a54fb5c5d50f638f36aa54e571d1b305941d80a",
+        "cdfda7078f76c101f8cb1a257a095f9f8e26daaf52fd58630e6e1d0331a335a1",
+        "9ce5f718ee37252ec3c65f7009376c91599ccdd57ddb72ff6b80d5eeaaa51c7f"
+      ]
+    },
+    {
+      "id": "third_flare",
+      "name": "爆炎",
+      "priority": "P1",
+      "width": 512,
+      "height": 256,
+      "count": 6,
+      "loop": false,
+      "files": [
+        "fx/third_flare_01.png",
+        "fx/third_flare_02.png",
+        "fx/third_flare_03.png",
+        "fx/third_flare_04.png",
+        "fx/third_flare_05.png",
+        "fx/third_flare_06.png"
+      ],
+      "sha256": [
+        "327886f3be4b5187d9bd340ff4aed7d06221e9028474471e7329dac00cf2f535",
+        "5e7eb22b51daf432e105f1de4396b4bba83c8046b5bb14da4eec6ca1ed21667a",
+        "a71e51d87f596276f02d4f5c87aa74abb6e596bf5fc4928beb455af4ebeed6c7",
+        "bb0e2b470931b9fe686bd95b017fec485b24fa5ca4c5ede0169690b5e583c734",
+        "110ad23f601ecb9944e0282a4013d51b06a21362c1dee9a8a028a9076a2cba97",
+        "b363beca315f808e779ad10aacb22cbe8130ba4cc107c40c9e14c31518415b06"
+      ]
+    },
+    {
+      "id": "third_frost",
+      "name": "冰环",
+      "priority": "P1",
+      "width": 512,
+      "height": 256,
+      "count": 6,
+      "loop": false,
+      "files": [
+        "fx/third_frost_01.png",
+        "fx/third_frost_02.png",
+        "fx/third_frost_03.png",
+        "fx/third_frost_04.png",
+        "fx/third_frost_05.png",
+        "fx/third_frost_06.png"
+      ],
+      "sha256": [
+        "fe3fbb9d8a6f7997a5d2ccb773748de629aed673a0cbb40f1c699fb1895cdba1",
+        "b0332d9d4846de356a5c57697f029baf7bea90efb4504a6669ba380efdeef106",
+        "f04127fc2d14504d82f51dbd4510440efa52fe25a3643b83b960534b85f2cdab",
+        "877f9fb8b43c2aa0d88d2024734db58ad5a89685cfd23053738690b89f0d27e6",
+        "68755260668de70f9b30bf2805b6002f818c961bc86b7775251b0509f58b548b",
+        "987513614a367e2d4ddb6ae0d434e71fabdb6c9e01b465d4a27a9b31f87c3d79"
+      ]
+    },
+    {
+      "id": "perfect",
+      "name": "完美闪避",
+      "priority": "P1",
+      "width": 256,
+      "height": 256,
+      "count": 6,
+      "loop": false,
+      "files": [
+        "fx/perfect_01.png",
+        "fx/perfect_02.png",
+        "fx/perfect_03.png",
+        "fx/perfect_04.png",
+        "fx/perfect_05.png",
+        "fx/perfect_06.png"
+      ],
+      "sha256": [
+        "cff38c471a04088952375ccc91d55a0db54e7f5e58b5d4e0c690b9202671a415",
+        "214ba3996f0115dddc6fe064ad0975a1d46fb7204f9e9744b20969cac1d6d8fd",
+        "8476a85d787ded9ada67d7f47bf0c8f3e8fe3769c6006fe22762072814dfb2e0",
+        "4c1f85081d972b0a022bfc05f5261812b0ac4adecc0b2e397a7c22bbf0fca593",
+        "392975d361dea7814894e6bce4e17dd7352ade000dcaf46092dab99b99e2d49f",
+        "ce52fbd9839c0b91f2e2b3a7273bc521026950d3f57ac820e80f372ac2bc194b"
+      ]
+    },
+    {
+      "id": "xp_bar",
+      "name": "经验条",
+      "priority": "P1",
+      "width": 240,
+      "height": 16,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/xp_bar.png"
+      ],
+      "sha256": [
+        "0494645b902b014cd052e7e6f3466e4ef914803714eb08de4ca5ca68de3061e2"
+      ]
+    },
+    {
+      "id": "bubble",
+      "name": "聊天气泡",
+      "priority": "P1",
+      "width": 96,
+      "height": 96,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/bubble.png"
+      ],
+      "sha256": [
+        "749e6e9858b458dff5b8208926806336d219abd5d1f3bb38fd230b57ed23298c"
+      ],
+      "nineSlice": {
+        "left": 32,
+        "top": 20,
+        "right": 20,
+        "bottom": 24
+      }
+    },
+    {
+      "id": "chat_box",
+      "name": "聊天框底",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/chat_box.png"
+      ],
+      "sha256": [
+        "9ce96475224d919b69a368f70b8ad15e5f3932b2740927e5054694dcc45b5309"
+      ],
+      "nineSlice": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      }
+    },
+    {
+      "id": "emote_00",
+      "name": "开心",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_00.png"
+      ],
+      "sha256": [
+        "d9553617b606ccb1cf582156ce7169e8670f569ebb01202fc4cb3180c28b403b"
+      ]
+    },
+    {
+      "id": "emote_01",
+      "name": "大笑",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_01.png"
+      ],
+      "sha256": [
+        "a447cedf2cd0605167468d4b79d08b1c8c357420fbd355abfd83d54570d38e8d"
+      ]
+    },
+    {
+      "id": "emote_02",
+      "name": "喜欢",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_02.png"
+      ],
+      "sha256": [
+        "cdedc83ad625e4ac9afda7e5534138545629cf80e116b71a34193731942fdf80"
+      ]
+    },
+    {
+      "id": "emote_03",
+      "name": "得意",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_03.png"
+      ],
+      "sha256": [
+        "cb7ba7fc32d8f9182828e5e23d930c6cb0316fb14bf766636007c2024635947e"
+      ]
+    },
+    {
+      "id": "emote_04",
+      "name": "大哭",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_04.png"
+      ],
+      "sha256": [
+        "8a053c9dc40812f0c1995b3a7742577156f1cb25ea3382b427d9c6eca9fd2c48"
+      ]
+    },
+    {
+      "id": "emote_05",
+      "name": "生气",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_05.png"
+      ],
+      "sha256": [
+        "1dc8deb6bc4f7e7a5d2406673b873ef1ff016ff4e8f102a465747325249c8188"
+      ]
+    },
+    {
+      "id": "emote_06",
+      "name": "思考",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_06.png"
+      ],
+      "sha256": [
+        "625ac610bf37ca810c6bdec70665df812dbcbe159b928f2350c451433833ed83"
+      ]
+    },
+    {
+      "id": "emote_07",
+      "name": "惊吓",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_07.png"
+      ],
+      "sha256": [
+        "ea13c280ca0aa8ed3f271b6bb914ce6ac5e23660d8dc0f5366eb073c28ddf629"
+      ]
+    },
+    {
+      "id": "emote_08",
+      "name": "赞",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_08.png"
+      ],
+      "sha256": [
+        "49fadce532cdd5b0576e797f86bbfae09b479ed36898c40d9ad12c5dd94556fa"
+      ]
+    },
+    {
+      "id": "emote_09",
+      "name": "踩",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_09.png"
+      ],
+      "sha256": [
+        "189db528284cd1151cc1ed8a49aac982974a1c42ec1f28925b11d74f75258f5b"
+      ]
+    },
+    {
+      "id": "emote_10",
+      "name": "鼓掌",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_10.png"
+      ],
+      "sha256": [
+        "695f8b12424f17712047510e4ba56838cb82b002e920adb31b9b9cda053b3910"
+      ]
+    },
+    {
+      "id": "emote_11",
+      "name": "拜托",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_11.png"
+      ],
+      "sha256": [
+        "20bcbd6d3f53da6365b770e0e53ba0d39ea96f1e06768ca3c4dbf813529afc79"
+      ]
+    },
+    {
+      "id": "emote_12",
+      "name": "火",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_12.png"
+      ],
+      "sha256": [
+        "262f975a4bf8384126d6f50407d9320dcbc48196c7ae3c03d58215099bb90114"
+      ]
+    },
+    {
+      "id": "emote_13",
+      "name": "骷髅",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_13.png"
+      ],
+      "sha256": [
+        "2f11f1598639680abfc86cd4d108041b0e4276824b11b0313d3d0615df01e5f2"
+      ]
+    },
+    {
+      "id": "emote_14",
+      "name": "庆祝",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_14.png"
+      ],
+      "sha256": [
+        "6b8b47637e7fac782e9f946ef560c9e5e43821ba016885a93e57e94532768204"
+      ]
+    },
+    {
+      "id": "emote_15",
+      "name": "爱心",
+      "priority": "P1",
+      "width": 128,
+      "height": 128,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/emote_15.png"
+      ],
+      "sha256": [
+        "8dda1a8c2a767bf56dbe71ea4f2ae1c4147948bbc23e23c4f3d5f68f1ec83c1a"
+      ]
+    },
+    {
+      "id": "map_campfire",
+      "name": "地图·篝火",
+      "priority": "P2",
+      "width": 48,
+      "height": 48,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/map_campfire.png"
+      ],
+      "sha256": [
+        "243fe33d3860443fa0477de032c1000927aa8f580111cc6be5d7c960aeabc44d"
+      ]
+    },
+    {
+      "id": "map_boss_alive",
+      "name": "地图·未打首领",
+      "priority": "P2",
+      "width": 48,
+      "height": 48,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/map_boss_alive.png"
+      ],
+      "sha256": [
+        "e9df2bbf1d651096869c1b8d02c30e6e45b108b7263f9137587cd4bb0687471c"
+      ]
+    },
+    {
+      "id": "map_boss_defeated",
+      "name": "地图·已打首领",
+      "priority": "P2",
+      "width": 48,
+      "height": 48,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/map_boss_defeated.png"
+      ],
+      "sha256": [
+        "231768659077c9a66b2a0b36144963dcaf99212a84aaab5e1704e07f704edc75"
+      ]
+    },
+    {
+      "id": "map_current",
+      "name": "地图·当前位置",
+      "priority": "P2",
+      "width": 48,
+      "height": 48,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/map_current.png"
+      ],
+      "sha256": [
+        "8216cd80295cc7a95a7567d970ab71ee71a999c05cf17e6ac21947a8bc37e60c"
+      ]
+    },
+    {
+      "id": "slot_head",
+      "name": "部位·头",
+      "priority": "P2",
+      "width": 64,
+      "height": 64,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/slot_head.png"
+      ],
+      "sha256": [
+        "7ca14ddc30e1999ce768e3339ca8ba2c5358045b6c48886c413dc6928eb9e2b3"
+      ]
+    },
+    {
+      "id": "slot_body",
+      "name": "部位·身",
+      "priority": "P2",
+      "width": 64,
+      "height": 64,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/slot_body.png"
+      ],
+      "sha256": [
+        "80a59c3325bd34cc925d26081dc98c5fee07c98def96f9d4b371670e1c963317"
+      ]
+    },
+    {
+      "id": "slot_hands",
+      "name": "部位·手",
+      "priority": "P2",
+      "width": 64,
+      "height": 64,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/slot_hands.png"
+      ],
+      "sha256": [
+        "a02d16e791dbcc6e91c15742190675e9655af6c87e6e79edb1534a3b4aa537a2"
+      ]
+    },
+    {
+      "id": "slot_legs",
+      "name": "部位·腿",
+      "priority": "P2",
+      "width": 64,
+      "height": 64,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/slot_legs.png"
+      ],
+      "sha256": [
+        "5c9f1db85232fa6d3b512a0615e534edf96a3a6e057c81078808c5a77d86933c"
+      ]
+    },
+    {
+      "id": "slot_ring",
+      "name": "部位·戒指",
+      "priority": "P2",
+      "width": 64,
+      "height": 64,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/slot_ring.png"
+      ],
+      "sha256": [
+        "e122f4011ea9eb00fb06c63ed82dda1fd890b9262a7d417e99a87da712f701c6"
+      ]
+    },
+    {
+      "id": "slot_rune",
+      "name": "部位·铭刻",
+      "priority": "P2",
+      "width": 64,
+      "height": 64,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/slot_rune.png"
+      ],
+      "sha256": [
+        "263ed1972d440567c94930bc4d71f53ce25bba28f2e6ddeaf6bb441385d1d9fa"
+      ]
+    },
+    {
+      "id": "slot_trinket",
+      "name": "部位·饰物",
+      "priority": "P2",
+      "width": 64,
+      "height": 64,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/slot_trinket.png"
+      ],
+      "sha256": [
+        "f815f6e6c43acde6bfffdcf9f7c1087be2f8e1e50b6b3118c64d22067b8ba3df"
+      ]
+    },
+    {
+      "id": "rarity_crude",
+      "name": "粗制",
+      "priority": "P2",
+      "width": 72,
+      "height": 72,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/rarity_crude.png"
+      ],
+      "sha256": [
+        "bcd35be362d0a306ca8386a1b7d9a18c423c4ccd64f0d53b38f1dc145dd8a0b6"
+      ]
+    },
+    {
+      "id": "rarity_fine",
+      "name": "精良",
+      "priority": "P2",
+      "width": 72,
+      "height": 72,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/rarity_fine.png"
+      ],
+      "sha256": [
+        "c1a6c2327d7f1daab378545c04c68daf2d9dfd3e92c651ce775b643fbbab9843"
+      ]
+    },
+    {
+      "id": "rarity_treasured",
+      "name": "珍藏",
+      "priority": "P2",
+      "width": 72,
+      "height": 72,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/rarity_treasured.png"
+      ],
+      "sha256": [
+        "b1077ebba07bdbc44f48c80a036b8378cc534351aab81b48120594921ab7ca92"
+      ]
+    },
+    {
+      "id": "rarity_heirloom",
+      "name": "传世",
+      "priority": "P2",
+      "width": 72,
+      "height": 72,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/rarity_heirloom.png"
+      ],
+      "sha256": [
+        "5dd3545d7f81fb1fc2b350c6e40b7959146716bcf7efcc6a86d6476d7184edd6"
+      ]
+    },
+    {
+      "id": "rarity_legendary",
+      "name": "传奇",
+      "priority": "P2",
+      "width": 72,
+      "height": 72,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/rarity_legendary.png"
+      ],
+      "sha256": [
+        "23e14ed95e39d7d5aeb700daf0959dc1b4e2a7434d91b4ea924b0ca6063f3a74"
+      ]
+    },
+    {
+      "id": "set_bloodtide",
+      "name": "血潮",
+      "priority": "P2",
+      "width": 64,
+      "height": 64,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/set_bloodtide.png"
+      ],
+      "sha256": [
+        "69646ab8d4f3948fb74b967da8dc936bddaed6293088478bc501209b7a41683a"
+      ]
+    },
+    {
+      "id": "set_oathguard",
+      "name": "誓卫",
+      "priority": "P2",
+      "width": 64,
+      "height": 64,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/set_oathguard.png"
+      ],
+      "sha256": [
+        "fb3319cd7c8102d0d1ee44d8ecf046f635a081c85bb8a03fec4fbc11cb0bcc5c"
+      ]
+    },
+    {
+      "id": "set_thunder",
+      "name": "雷引",
+      "priority": "P2",
+      "width": 64,
+      "height": 64,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/set_thunder.png"
+      ],
+      "sha256": [
+        "517785d1453fc30c43b7045c4d5b8813125a83d1772c5f702722de2fdbf34527"
+      ]
+    },
+    {
+      "id": "set_wind",
+      "name": "风行",
+      "priority": "P2",
+      "width": 64,
+      "height": 64,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/set_wind.png"
+      ],
+      "sha256": [
+        "5d5129fcf34e4e25fa493781e03e2c983f0baf64ad84c53eca17ffa6afddd137"
+      ]
+    },
+    {
+      "id": "set_frost",
+      "name": "凛霜",
+      "priority": "P2",
+      "width": 64,
+      "height": 64,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/set_frost.png"
+      ],
+      "sha256": [
+        "de9a60ff2158ef9ab465e8cc250238c418fba2012d5b79de9f2741b190f0718f"
+      ]
+    },
+    {
+      "id": "set_ashsoul",
+      "name": "灰魂",
+      "priority": "P2",
+      "width": 64,
+      "height": 64,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/set_ashsoul.png"
+      ],
+      "sha256": [
+        "5d5c60697a7196ea3d8722a9960916b9ec0ca3628083b8821568eb52601c17f5"
+      ]
+    },
+    {
+      "id": "rift_key",
+      "name": "烬钥",
+      "priority": "P2",
+      "width": 64,
+      "height": 64,
+      "count": 1,
+      "loop": false,
+      "files": [
+        "ui/rift_key.png"
+      ],
+      "sha256": [
+        "27004a282a354dad665d8cd9ae9edc72bc96bc035fd61be7db7da03988d4bf39"
+      ]
+    }
+  ]
+}

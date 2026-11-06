@@ -27,54 +27,91 @@
     return y + (rows.length + extra + sets.length) * 20;
   }
 
-  function gearPage(ctx, g) {
-    var p = g.player, top = Math.max(0, g.cursor - PAGE + 1);
-    W.Gear.SLOTS.forEach(function (s, i) {
-      var it = p.gear[s], y = 186 + i * 46;
-      text(ctx, SLOT_NAME[s], 200, y, "400 13px " + SANS, "#8a7c64");
-      text(ctx, it ? it.name + "  " + (it.ipow || 1) : "空", 200, y + 22, "600 18px " + SERIF, it ? col(it) : "#6e6450");
-    });
-    if (!p.bag.length) text(ctx, "背包是空的。去打怪吧。", 440, 200, "400 19px " + SERIF, "#a89878");
-    p.bag.slice(top, top + PAGE).forEach(function (it, i) {
-      var y = 190 + i * 38, on = top + i === g.cursor;
-      var cmp = W.Loot.compare(p, it);
-      text(ctx, (on ? "›  " : "") + it.name, 440, y, "600 19px " + SERIF, on ? "#ffd98a" : col(it));
-      text(ctx, SLOT_NAME[it.slot], 620, y, "400 14px " + SANS, "#8a7c64");
-      text(ctx, cmp > 0 ? "▲" : cmp < 0 ? "▼" : "=", 720, y, "600 15px " + SANS, cmp > 0 ? "#7ed08a" : cmp < 0 ? "#e05a5a" : "#8a7c64");
-    });
-    var cur = p.bag[g.cursor];
-    if (cur) {
-      var worn = p.gear[cur.slot], line = W.Loot.enchantKey(cur, g.encLine);
-      text(ctx, cur.name + "  强度 " + (cur.ipow || 1), 770, 190, "600 19px " + SERIF, col(cur));
-      var dy = statsAt(ctx, cur, 770, 214);
-      if (line) text(ctx, "附魔选中：" + W.TUNE.GEAR.stats[line].name + "  重铸 " + W.Gear.forgeCost(cur) + "  附魔 " + W.Loot.enchantCost(cur), 770, dy + 2, "400 13px " + SANS, "#e8d6a8");
-      if (worn) {
-        text(ctx, "穿着：" + worn.name + "  强度 " + (worn.ipow || 1), 770, dy + 30, "400 15px " + SANS, col(worn));
-        statsAt(ctx, worn, 770, dy + 52, true);
-      }
+
+  // 游标使用分组后的展示顺序，调用装备操作时映射回原背包索引。
+  function ordered(p) {
+    var out=[];
+    W.Gear.SLOTS.forEach(function(slot){p.bag.forEach(function(it,i){if(it.slot===slot)out.push(i);});});
+    p.bag.forEach(function(it,i){if(out.indexOf(i)<0)out.push(i);});
+    return out;
+  }
+
+  function gearPage(ctx,g) {
+    var p=g.player,U=W.UICraft,A=W.ItemArt,order=ordered(p),cur=p.bag[order[g.cursor]];
+    U.section(ctx,'角色装备',76,151,420);U.section(ctx,'装备背包',520,151,684);
+    U.glow(ctx,341,390,210,'rgba(185,106,46,.16)');
+    // 只绘制当前职业的基础角色姿态，不让装备改变角色外观。
+    var preview=g._gearPreview;
+    if(!preview||Object.getPrototypeOf(preview)!==p){
+      preview=g._gearPreview=Object.create(p);
+      // 预览保留自己的动画状态，不能继承并改写世界角色的骨骼和残影。
+      preview._rig=null;preview._combatEcho=null;
     }
-    var b = g.cursor === p.bag.length;
-    text(ctx, (b ? "›  " : "") + "返回", 640, 544, "600 20px " + SERIF, b ? "#ffd98a" : "#9a8c74", "center");
-    text(ctx, K.key("interact") + " 穿上    " + K.key("skill") + " 分解    " + K.key("skill2") + " 重铸    " + K.key("skill3") + " 选词缀    " + K.key("skill4") + " 附魔    " + K.key("ult") + " 分解粗制和精良    " + K.key("left") + " " + K.key("right") + " 切换页面", 640, 584, "400 14px " + SANS, "#6e6450", "center");
+    preview.x=0;preview.y=0;preview.isPlayer=false;preview.downed=false;
+    preview.hitFlash=0;preview.rollT=0;preview.atkAnim=0;preview.moving=false;preview.flip=1;
+    preview.vx=0;preview.vy=0;preview.air=false;preview.chargeT=0;preview.dashT=0;preview.landT=0;
+    ctx.save();ctx.translate(354,532);ctx.scale(2.25,2.25);G.Rig.draw(ctx,preview,g.time);ctx.restore();
+    W.Gear.SLOTS.forEach(function(slot,i){var it=p.gear[slot],y=178+i*58;
+      U.box(ctx,78,y,210,51,false,it?col(it):null);U.icon(ctx,it?A.key(it):slot,104,y+25,43,it?col(it):null);
+      U.text(ctx,SLOT_NAME[slot],132,y+18,10,U.muted);U.wrap(ctx,it?it.name:'空',132,y+39,150,13,it?col(it):U.muted,1);
+    });
+    W.Gear.SLOTS.forEach(function(slot,row){
+      var y=177+row*48,entries=order.filter(function(i){return p.bag[i].slot===slot;});
+      U.box(ctx,520,y,684,44,false);U.title(ctx,SLOT_NAME[slot],557,y+28,13,'#d0b990','center');
+      var selected=cur&&cur.slot===slot?entries.indexOf(order[g.cursor]):-1;
+      var start=selected>=10?selected-9:0;
+      entries.slice(start,start+10).forEach(function(index,j){var item=p.bag[index],on=index===order[g.cursor];
+        U.icon(ctx,A.key(item),615+j*55,y+22,37,on?'#f2cc83':col(item));
+        if(on){ctx.strokeStyle='#f2cc83';ctx.lineWidth=2;ctx.strokeRect(595+j*55,y+2,40,40);}
+      });
+      if(!entries.length)U.text(ctx,'暂无装备',615,y+28,12,U.muted);
+      if(entries.length>10)U.text(ctx,(start+1)+'–'+Math.min(start+10,entries.length)+' / '+entries.length,1192,y+28,10,U.muted,'right');
+    });
+    U.box(ctx,520,520,684,112,false);
+    if(cur){A.draw(ctx,A.key(cur),584,572,95);U.title(ctx,cur.name,650,543,18,col(cur));
+      var compare=W.Loot.compare(p,cur),line=W.Loot.enchantKey(cur,g.encLine);
+      U.text(ctx,SLOT_NAME[cur.slot]+' · 强度 '+(cur.ipow||1)+' '+(compare>0?'▲':compare<0?'▼':'='),650,561,11,U.muted);
+      W.Gear.lines(cur).forEach(function(l,i){U.text(ctx,'◇ '+l,650+(i%2)*230,580+Math.floor(i/2)*16,11,'#cbbda1');});
+      if(line)U.text(ctx,'附魔：'+W.TUNE.GEAR.stats[line].name+' · '+W.Loot.enchantCost(cur)+' 残料',1168,561,10,U.muted,'right');
+      if(cur.legend)U.wrap(ctx,W.Legend.desc(cur),650,613,510,10,'#eda45a',2);
+      else if(cur.set)U.wrap(ctx,W.Sets.desc(cur).join('  ·  '),650,613,510,10,'#7ed08a',2);
+    }else U.text(ctx,'选择背包装备以查看详情',862,575,16,U.muted,'center');
+    var back=g.cursor===p.bag.length;U.title(ctx,(back?'›  ':'')+'返回',292,625,17,back?'#ffd98a':U.muted,'center');
+    U.text(ctx,K.nav('up','down')+'    '+K.key('interact')+' 穿上    '+K.key('skill')+' 分解    '+K.key('skill2')+' 重铸    '+K.key('skill3')+' 选词缀    '+K.key('skill4')+' 附魔    '+K.key('ult')+' 批量分解',640,650,11,U.muted,'center');
+    U.text(ctx,K.key('left')+' '+K.key('right')+' 切换页面    Esc 返回',640,670,11,U.muted,'center');
+
   }
 
   function runePage(ctx, g) {
-    var p = g.player, R = W.Runes, ids = R.ids(), holes = R.sockets(p);
-    text(ctx, p.wdef.name + " 的孔", 200, 190, "400 15px " + SANS, "#8a7c64");
+    var p = g.player, R = W.Runes, ids = R.ids(), holes = R.sockets(p), U = W.UICraft, A = W.ItemArt;
+    U.section(ctx, '武器镶嵌', 76, 151, 420);
+    U.section(ctx, '符文背包', 520, 151, 684);
+    U.glow(ctx, 286, 300, 180, 'rgba(165,114,55,.14)');
+    U.title(ctx, p.wdef.name, 286, 205, 23, '#e7d5ae', 'center');
+    U.text(ctx, '当前武器 · 符文槽', 286, 230, 13, U.muted, 'center');
     for (var i = 0; i < W.TUNE.RUNES.slots; i++) {
       var d = holes[i] && R.def(holes[i]);
-      text(ctx, d ? d.name : "空孔", 200, 224 + i * 34, "600 20px " + SERIF, d ? d.col : "#6e6450");
+      var x = 196 + i * 180;
+      U.box(ctx, x - 72, 260, 144, 146, false, d ? d.col : null);
+      U.icon(ctx, d ? 'rune_' + holes[i] : '', x, 315, 75, d ? d.col : null);
+      U.title(ctx, d ? d.name : '空孔', x, 386, 18, d ? d.col : U.muted, 'center');
     }
-    text(ctx, "两颗不同元素的符文，攻击会交替打出两种状态，触发反应", 200, 320, "400 13px " + SANS, "#8a7c64");
+    U.box(ctx, 100, 440, 372, 100, false);
+    U.title(ctx, '元素共鸣', 122, 468, 16, '#d6bf92');
+    U.wrap(ctx, '两颗不同元素的符文，攻击会交替打出两种状态，触发反应。', 122, 494, 325, 13, U.muted, 2);
     ids.forEach(function (id, n) {
-      var r = R.def(id), y = 190 + n * 48, on = n === g.cursor, have = p.runes[id] || 0;
-      text(ctx, (on ? "›  " : "") + r.name, 620, y, "600 20px " + SERIF, on ? "#ffd98a" : have ? r.col : "#6e6450");
-      text(ctx, r.desc, 620, y + 20, "400 14px " + SANS, "#8a7c64");
-      text(ctx, "× " + have, 1050, y, "400 16px " + SANS, "#a89878", "right");
+      var r = R.def(id), y = 177 + n * 69, on = n === g.cursor, have = p.runes[id] || 0;
+      U.box(ctx, 520, y, 684, 62, on);
+      U.icon(ctx, 'rune_' + id, 558, y + 31, 51, have ? r.col : '#594d3d');
+      U.title(ctx, (on ? '›  ' : '') + r.name, 600, y + 26, 18, on ? '#ffd98a' : have ? r.col : '#817564');
+      U.text(ctx, r.desc, 600, y + 48, 13, U.muted);
+      U.text(ctx, '拥有 × ' + have, 1178, y + 36, 14, have ? '#d6c3a2' : '#817564', 'right');
     });
     var b = g.cursor === ids.length;
-    text(ctx, (b ? "›  " : "") + "返回", 640, 544, "600 20px " + SERIF, b ? "#ffd98a" : "#9a8c74", "center");
-    text(ctx, K.key("interact") + " 镶嵌    " + K.key("skill") + " 取下全部    " + (W.Build.level(p, "runeforge") ? K.key("skill2") + " 3 换 1    " : "") + K.key("left") + " " + K.key("right") + " 切换页面", 640, 584, "400 14px " + SANS, "#6e6450", "center");
+
+    U.title(ctx, (b ? '›  ' : '') + '返回', 862, 626, 18, b ? '#ffd98a' : U.muted, 'center');
+    U.text(ctx, K.nav('up','down') + '    ' + K.key('interact') + ' 镶嵌    ' + K.key('skill') + ' 取下全部    ' + K.key('left') + ' ' + K.key('right') + ' 切换页面    ' + (W.Build.level(p,'runeforge') ? K.key('skill2') + ' 3 换 1    ' : '') + 'Esc 返回', 640, 666, 12, U.muted, 'center');
+
   }
 
   W.Modes.gear = {
@@ -90,23 +127,19 @@
         if (inp.skill2Press) W.Runes.fuse(g, W.Runes.ids()[g.cursor]);
         return;
       }
-      if (inp.interactPress) W.Gear.equip(g, g.cursor);
-      if (inp.skillPress) W.Gear.salvage(g, g.cursor);
-      if (inp.skill2Press) W.Gear.forge(g, g.cursor);
+      var bagIndex=ordered(p)[g.cursor];
+      if (inp.interactPress) W.Gear.equip(g, bagIndex);
+      if (inp.skillPress) W.Gear.salvage(g, bagIndex);
+      if (inp.skill2Press) W.Gear.forge(g, bagIndex);
       if (inp.skill3Press) { g.encLine = (g.encLine || 0) + 1; G.Sound.play("click"); }
-      if (inp.skill4Press) W.Loot.enchant(g, g.cursor, g.encLine);
+      if (inp.skill4Press) W.Loot.enchant(g, bagIndex, g.encLine);
       if (inp.ultPress) W.Loot.salvageBelow(g, 2);
     },
     draw: function (ctx, g) {
-      var p = g.player;
-      fade(ctx, 0.66);
-      panel(ctx, 160, 100, 960, 510);
-      var tab = +g.gearTab || 0;
-      TABS.forEach(function (name, i) {
-        text(ctx, name, 640 + (i - tab) * 110, 146, i === tab ? "600 30px " + SERIF : "400 18px " + SERIF, i === tab ? "#efe2c4" : "#6e6450", "center");
-      });
-      text(ctx, "残料 " + p.dust + "    背包 " + p.bag.length + " / " + W.TUNE.GEAR.bag, 1090, 146, "400 15px " + SANS, "#a89878", "right");
-      if (tab === 2) W.Stats.draw(ctx, g); else if (tab === 1) runePage(ctx, g); else gearPage(ctx, g);
+      var p = g.player, tab=+g.gearTab||0;
+      W.UICraft.frame(ctx,g,TABS[tab]);
+      text(ctx, "残料 " + p.dust + "    背包 " + p.bag.length + " / " + W.TUNE.GEAR.bag, 1200, 94, "400 14px " + SANS, "#a89878", "right");
+      if (tab===2) W.Stats.draw(ctx,g); else if (tab===1) runePage(ctx,g); else gearPage(ctx,g);
     }
   };
 })();

@@ -30,17 +30,18 @@
       fan: function (p, g, pw, dir, d) {
         for (var i = 0; i < d.count; i++) {
           var a = (i / (d.count - 1) - 0.5) * d.spread;
-          g.shoot({ x: p.x + dir * 30, y: p.y - 26, vx: dir * Math.cos(a) * 900, vy: Math.sin(a) * 900, r: 8, dmg: pw * d.mul, owner: "hero", kind: "arrow", life: 0.9, pierce: true });
+          g.shoot({ x: p.x + dir * 30, y: p.y - 26, vx: dir * Math.cos(a) * 900, vy: Math.sin(a) * 900, r: 8, dmg: pw * d.mul, owner: "hero", kind: "arrow", vfx: "fan", life: 0.9, pierce: true });
         }
         G.Sound.play("arrow");
       },
       burst: function (p, g, pw, dir, d) {
         var v = W.Aim.velocity(g, p, dir, 820, p.x + dir * 30, p.y - 26);
-        g.shoot({ x: p.x + dir * 30, y: p.y - 26, vx: v.vx, vy: v.vy, r: 12, dmg: pw * d.mul, owner: "hero", kind: "arrow", life: 1, blast: d.area, blastMul: 1, heavy: true });
+        g.shoot({ x: p.x + dir * 30, y: p.y - 26, vx: v.vx, vy: v.vy, r: 12, dmg: pw * d.mul, owner: "hero", kind: "arrow", vfx: "burst", life: 1, blast: d.area, blastMul: 1, heavy: true });
         G.Sound.play("arrow");
       },
-      blizzard: function (p, g, pw, dir, d) {
+      blizzard: function (p, g, pw, dir, d, look) {
         var x = W.Aim.spot(g, p, dir, d.reach), y = p.y;
+        if(look) look.centerX=x;
         function tick() {
           g.hitArea(x - d.area, y - 170, d.area * 2, 180, pw * d.mul, 0);
           foesIn(g, x, y, d.area).forEach(function (e) { g.chillFoe(e, d.chill); });
@@ -64,6 +65,7 @@
       W.Feel.ring(g, x, y - 40, r, COL[id]);
       W.Feel.ring(g, x, y - 40, r * 0.6, COL[id]);
       g.burst(x, y - 40, COL[id], 24);
+      if(W.SkillVFX) W.SkillVFX.aoe(g,id,x,y,dir,look);
       return true;
     }
   };
