@@ -93,6 +93,11 @@
 
     art: function (ctx, g, o, t) {
       var x = o.x * T, y = o.y * T, done = g.flags["name_" + o.id];
+      if (W.TerrainArt && W.TerrainArt.draw(ctx, done ? "nameroot_done" : "nameroot_active", x - 64, y - 96, 128, 96)) {
+        if (!done) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.5;
+          W.TerrainArt.draw(ctx, "glow_0" + (Math.floor(t * 6) % 6 + 1), x - 30, y - 73, 60, 60); ctx.restore(); }
+        return;
+      }
       ctx.strokeStyle = done === "fed" ? "#3a3020" : "#6a5a38";
       ctx.lineWidth = 9;
       ctx.beginPath();

@@ -116,15 +116,15 @@
     },
 
     // NPC 优先交任务，其次发新任务。返回 true 表示这次交谈被任务占用
-    talk: function (g, who) {
+    talk: function (g, who, object) {
       var ids = Object.keys(LIST), i, id, q;
       for (i = 0; i < ids.length; i++) {
         id = ids[i]; q = LIST[id];
-        if (q.giver === who && this.ready(g, id)) { this.turnIn(g, id); g.say(q.done); return true; }
+        if (q.giver === who && this.ready(g, id)) { this.turnIn(g, id); g.say(q.done, false, object); return true; }
       }
       for (i = 0; i < ids.length; i++) {
         id = ids[i]; q = LIST[id];
-        if (q.giver === who && !this.state(g, id) && (!q.after || g.flags[q.after])) { this.start(g, id); g.say(q.offer); return true; }
+        if (q.giver === who && !this.state(g, id) && (!q.after || g.flags[q.after])) { this.start(g, id); g.say(q.offer, false, object); return true; }
       }
       return false;
     },

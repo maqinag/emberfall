@@ -60,6 +60,8 @@
   }
 
   function bonfire(ctx, x, y, t) {
+    var frame = Math.floor(t * 8) % 8 + 1;
+    if (W.TerrainArt && W.TerrainArt.draw(ctx, "bonfire_0" + frame, x - 48, y - 96, 96, 96)) return;
     // 石圈和交叉的柴
     for (var i = -3; i <= 3; i++) {
       ctx.fillStyle = i % 2 ? "#4a4450" : "#3a3540";
@@ -227,6 +229,7 @@
   }
 
   function chest(ctx, x, y, open) {
+    if (W.TerrainArt && W.TerrainArt.draw(ctx, open ? "chest_open" : "chest_closed", x - 32, y - 48, 64, 48)) return;
     ctx.fillStyle = lin(ctx, 0, y - 22, 0, y, "#6e4a2c", "#3a2416");
     ctx.fillRect(x - 21, y - 22, 42, 22);
     ctx.strokeStyle = OL;
@@ -257,6 +260,14 @@
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(255,217,138," + (0.7 + Math.sin(t * 2.4) * 0.25) + ")";
     if (ropeSign) ctx.fillText(ropeSign, x, y - 118);
+    if (W.TerrainArt && ["ladder_top", "ladder_middle", "ladder_bottom"].every(W.TerrainArt.ready)) {
+      var art = W.TerrainArt, left = x - 26, top = y - 400, midStart = top + 39, midEnd = y - 27;
+      art.draw(ctx, "ladder_top", left, top, 52, 39);
+      art.draw(ctx, "ladder_bottom", left, midEnd, 52, 27);
+      ctx.save(); ctx.beginPath(); ctx.rect(left, midStart, 52, midEnd - midStart); ctx.clip();
+      for (var ly = midStart; ly < midEnd; ly += 19) art.draw(ctx, "ladder_middle", left, ly, 52, 19);
+      ctx.restore(); return;
+    }
     var sway = Math.sin(t * 1.3) * 5;
     ctx.strokeStyle = "#8a7048";
     ctx.lineWidth = 5;
@@ -272,14 +283,19 @@
     var x = o.x * T, y = o.y * T;
     if (o.needs && !g.flags[o.needs]) return;
     ropeSign = o.to === "moss_mouth" ? "往下 · 苔庭" : "";
+    if ((o.kind === "npc" || o.kind === "shop") && W.NpcArt && W.NpcArt.draw(ctx, g, o, x, y)) return;
     if (o.kind === "rope") rope(ctx, x, y, t);
     else if (o.kind === "emberdoor") { if (g.flags.portal) W.Portal.art(ctx, x, y, t); }
     else if (o.kind === "nameroot") W.Names.art(ctx, g, o, t);
     else if (o.kind === "wishlamp") W.Wish.art(ctx, x, y, t);
     else if (o.kind === "herb") W.Herbs.art(ctx, g, o, t);
-    else if (o.kind === "fire") bonfire(ctx, x, y, t);
+    else if (o.kind === "fire") {
+      if (g.flags["fire_" + o.id] || !W.TerrainArt || !W.TerrainArt.draw(ctx, "bonfire_out", x - 48, y - 96, 96, 96)) bonfire(ctx, x, y, t);
+    }
     else if (o.kind === "chest") chest(ctx, x, y, g.flags["chest_" + o.id]);
     else if (o.kind === "stele") {
+      var steleId = ({stele_gate:1, stele_archive:2, stele_ante:3, stele_moss:4, stele_root:5})[o.talk] || 1;
+      if (W.TerrainArt && W.TerrainArt.draw(ctx, "stele_" + steleId, x - 32, y - 96, 64, 96)) return;
       ctx.beginPath();
       ctx.moveTo(x - 22, y); ctx.lineTo(x - 20, y - 70); ctx.quadraticCurveTo(x, y - 86, x + 20, y - 70); ctx.lineTo(x + 22, y);
       ctx.closePath();
@@ -290,6 +306,11 @@
       for (var k = 0; k < 4; k++) ctx.fillRect(x - 12, y - 60 + k * 11, 24, 2);
     } else if (o.kind === "altar") {
       if (g.player.abilities[o.grants]) return;
+      if (W.TerrainArt && W.TerrainArt.draw(ctx, "altar_" + o.grants, x - 56, y - 112, 112, 112)) {
+        ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.5;
+        W.TerrainArt.draw(ctx, "glow_0" + [1, 2, 4, 6][Math.floor(t * 4) % 4], x - 35, y - 88, 70, 70);
+        ctx.restore(); return;
+      }
       ctx.fillStyle = lin(ctx, 0, y - 30, 0, y, "#5a5462", "#2e2a34");
       ctx.fillRect(x - 26, y - 28, 52, 28);
       ctx.strokeStyle = OL;
@@ -323,11 +344,13 @@
   // 敌人头顶：架势条、不可格挡警告、破防处决提示
   function foeMarks(ctx, e, g, t) {
     if (e.dead) return;
-    W.Status.marks(ctx, e, t);
-    W.Affix.marks(ctx, e);
+    var art = W.CombatMarkerArt;
+    if (!art || !art.status(ctx, e, t)) W.Status.marks(ctx, e, t);
+    if (!art || !art.affix(ctx, e, t)) W.Affix.marks(ctx, e);
     if (W.MonsterFX) W.MonsterFX.actor(ctx, e, t);
     var top = e.y - e.h - 14, C = W.TUNE.COMBAT;
-    if (e.unblock && e.state === "wind") {
+    var warningDrawn = art && art.warning(ctx, e, t);
+    if (!warningDrawn && e.unblock && e.state === "wind") {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       var rg = ctx.createRadialGradient(e.x, e.y - e.h / 2, 4, e.x, e.y - e.h / 2, e.h);
@@ -343,13 +366,15 @@
     }
     if (e.brokenT > 0) {
       var a = 0.7 + Math.sin(t * 10) * 0.3;
-      ctx.save();
-      ctx.translate(e.x, top - 18);
-      ctx.rotate(Math.PI / 4);
-      ctx.strokeStyle = "rgba(255,190,90," + a + ")";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(-11, -11, 22, 22);
-      ctx.restore();
+      if (!art || !art.broken(ctx, e)) {
+        ctx.save();
+        ctx.translate(e.x, top - 18);
+        ctx.rotate(Math.PI / 4);
+        ctx.strokeStyle = "rgba(255,190,90," + a + ")";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(-11, -11, 22, 22);
+        ctx.restore();
+      }
       ctx.font = "700 15px sans-serif";
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffd98a";

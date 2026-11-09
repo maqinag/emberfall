@@ -23,6 +23,7 @@
       if (this.tal("thorns") && src && src.damage) g.hitFoe(src, dmg * this.tal("thorns"), this.flip, false);
       dmg *= N.guardReduce * this.tal("guard") * this.wdef.guard;
       this.vx = dir * 120;
+      W.ReactionArt.play(g, "guard", this.x + this.flip * 24, this.y - 42);
       W.Feel.spark(g, this.x + this.flip * 24, this.y - 42, this.flip, "#e8ecf1");
       g.shake(3);
       G.Sound.play("guard");

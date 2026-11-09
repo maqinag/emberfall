@@ -103,6 +103,14 @@
       p.wishN++;
       if (p.wishN >= c.pity) t = c.tiers.length - 1;
       if (t === c.tiers.length - 1) p.wishN = 0;
+      var pool = Object.keys(W.Skins.LIST).filter(function (id) {
+        var d = W.Skins.LIST[id];
+        return d.tier === t && !p.skinOwned[id] && (d.kind === "hero" ? d.target === p.id : (W.TUNE.HERO_WEAPONS[p.id] || []).indexOf(d.target) >= 0);
+      });
+      if (pool.length && rnd() < 0.2) {
+        var id = pick(pool, rnd), def = W.Skins.LIST[id]; W.Skins.grant(p, id);
+        return { tier: t, text: "皮肤 " + def.name, kind: "skin", skin: id };
+      }
       return { tier: t, text: GIVE[t](g, rnd) };
     },
 

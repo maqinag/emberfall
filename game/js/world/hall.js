@@ -40,7 +40,7 @@
       this.sendT = SEND_GAP;
       this.joined = true;
       var p = g.player;
-      N.send({ t: "hall", name: name(g), hero: p.id, ts: performance.now(), x: Math.round(p.x), y: Math.round(p.y), vx: Math.round(p.vx), vy: Math.round(p.vy), flip: p.flip, air: !!p.air, onGround: !!p.onGround });
+      N.send({ t: "hall", name: name(g), hero: p.id, ts: performance.now(), x: Math.round(p.x), y: Math.round(p.y), vx: Math.round(p.vx), vy: Math.round(p.vy), flip: p.flip, air: !!p.air, onGround: !!p.onGround, w: p.weaponId, appearance: W.Skins.appearance(p) });
     },
 
     update: function (m) {
@@ -51,6 +51,8 @@
         o.track = S.track(); o.clock = S.clock(); o.shots = [];
         o.x = keep ? keep.x : m.x; o.y = keep ? keep.y : m.y;
       }
+      if ((W.TUNE.HERO_WEAPONS[o.id] || []).indexOf(m.w) >= 0 && m.w !== o.weaponId) o.equip(m.w);
+      W.Skins.applyRemote(o, m.appearance);
       o.netName = m.name;
       o.seen = now;
       S.note(o.clock, m.ts, now);

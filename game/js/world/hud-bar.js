@@ -19,7 +19,9 @@
       ctx.fillStyle = c.col;
       ctx.fillRect(x + 3, TOP + 3, SIZE - 6, SIZE - 6);
       ctx.globalAlpha = c.on ? 1 : 0.42;
-      k.text(ctx, c.name, x + SIZE / 2, TOP + 32, "700 20px " + k.SERIF, "#fff4ce", "center");
+      var icon = c.art && W.ArtPack.img(c.art);
+      if (icon) ctx.drawImage(icon, x + 4, TOP + 4, SIZE - 8, SIZE - 8);
+      else k.text(ctx, c.name, x + SIZE / 2, TOP + 32, "700 20px " + k.SERIF, "#fff4ce", "center");
       ctx.globalAlpha = 1;
     }
     ctx.strokeStyle = c.held ? "#fff4ce" : c.on ? "#ffb04a" : "#5a4e44";
@@ -42,7 +44,7 @@
       });
       var job = W.Classes.def(p);
       out.push({ key: k.key("ult"), held: !!inp.ult, name: job ? job.ult.name.slice(0, 1) : "", on: !!job && p.ember >= W.Classes.ultCost(p), note: job ? W.Classes.ultCost(p) : undefined, col: "#a8481c" });
-      out.push({ key: k.key("flask"), held: !!inp.flask, name: "药", on: p.flasks > 0, note: p.flasks, col: "#8a2c2c" });
+      out.push({ key: k.key("flask"), held: !!inp.flask, name: "药", art: "flask", on: p.flasks > 0, note: p.flasks, col: "#8a2c2c" });
       var kit = p.kitSel && W.TUNE.HERBS.potions[p.kitSel];
       out.push({ key: k.key("item"), held: !!inp.item, name: kit ? kit.name.slice(0, 1) : "", on: !!kit && (p.kit[p.kitSel] || 0) > 0, note: kit ? p.kit[p.kitSel] || 0 : undefined, col: "#4e7e3a" });
       return out;

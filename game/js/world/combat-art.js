@@ -137,6 +137,7 @@
       var a=1-p, r=f.r||80, col=f.col||'#e9bd73';
       ctx.save();ctx.translate(f.x,f.y);ctx.globalAlpha*=a;
       var kind=f.kind;
+      if(kind==='reactionArt'){W.ReactionArt.draw(ctx,f,p);ctx.restore();return;}
       if(kind==='seq'){if(W.ArtPack)W.ArtPack.drawFx(ctx,f,p);ctx.restore();return;}
       if(W.VanguardFx&&W.VanguardFx.has(kind)){W.VanguardFx.draw(ctx,f,p);ctx.restore();return;}
       if(kind==='quake') {ctx.translate((f.dir||1)*90,0);fissure(ctx,r,p,col);glow(ctx,0,-5,60,col,.25*a);}

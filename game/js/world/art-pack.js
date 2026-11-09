@@ -14,7 +14,9 @@
   var ONE = {
     props: ["crate_big", "crate_small"],
     fx: ["fan_arrow"],
-    ui: ["level_banner", "xp_bar", "bubble", "chat_box", "rift_key", "map_boss_alive", "map_boss_defeated", "map_campfire", "map_current",
+    ui: ["skin_panel", "skin_title", "skin_divider", "skin_selection", "skin_button", "skin_button_pressed", "skin_scroll_track", "skin_scroll_thumb", "dialog", "nameplate", "title_bg", "logo", "select_card", "dead_bg", "ending_bg", "bar_boss", "bar_poise", "stat_stamina", "stat_posture", "stat_attack", "stat_health", "paragon", "tier_badge", "quest_kill", "quest_explore", "quest_elite", "quest_wave", "quest_coop", "quest_pet", "quest_build", "quest_lore", "challenge_corridor1", "challenge_corridor2", "challenge_arena", "challenge_deep", "challenge_rush", "challenge_rift", "challenge_ng", "challenge_duel", "avatar_vanguard", "avatar_ranger", "avatar_mage", "flask", "stat_crit", "stat_speed", "stat_skill", "stat_element", "stat_leech", "stat_cost", "stat_heal", "stat_souls",
+      "level_banner", "xp_bar", "bubble", "chat_box", "rift_key", "map_boss_alive", "map_boss_defeated", "map_campfire", "map_current",
+      "relic_ember_ring", "relic_iron_heart", "relic_wind_boots", "relic_hunter_fang", "relic_soul_cup", "relic_breaker", "relic_echo_bell",
       "slot_head", "slot_body", "slot_hands", "slot_legs", "slot_ring", "slot_rune", "slot_trinket",
       "rarity_crude", "rarity_fine", "rarity_treasured", "rarity_heirloom", "rarity_legendary",
       "set_bloodtide", "set_oathguard", "set_thunder", "set_wind", "set_frost", "set_ashsoul"]

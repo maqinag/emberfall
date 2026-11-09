@@ -14,6 +14,7 @@
     crit: function (g, dmg, e) {
       var p = g.player, rate = this.m(g, p, "crit") - 1;
       if (rate <= 0 || Math.random() >= rate) return dmg;
+      W.ReactionArt.play(g, "crit", e.x, e.y - e.h / 2);
       g.number(e.x, e.y - e.h - 50, "暴击", "#ff6a4a");
       g.shake(5);
       return dmg * C().critBase * this.m(g, p, "critDmg");

@@ -65,16 +65,18 @@
       ctx.fillRect(0, 0, 1280, 720);
     },
     prepare: function (room) {
-      if (!room.baked) W.Bake(room);
+      if (!room.baked || room.sceneArtVersion !== W.SceneArt.version(room)) W.Bake(room);
     },
 
     drawBack: function (ctx, room, cam, t) {
+      this.prepare(room);
       var far = room.far;
       var fx = -(cam.x * 0.28) % 1600;
-      if (!(room.id === 'camp' && W.CampArt && W.CampArt.far(ctx, cam))) {
+      if (!(room.id === 'camp' && W.CampArt && W.CampArt.far(ctx, cam)) && !W.SceneArt.layer(ctx, room, cam, 'far', 0.28)) {
         ctx.drawImage(far, fx - (fx > 0 ? 1600 : 0), 0, 1600, 720);
         ctx.drawImage(far, fx + (fx > 0 ? 0 : 1600), 0, 1600, 720);
       }
+      W.SceneArt.layer(ctx, room, cam, 'mid', 0.55);
       ctx.save();
       ctx.scale(Z, Z);
       ctx.translate(-cam.x, -cam.y);

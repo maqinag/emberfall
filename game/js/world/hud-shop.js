@@ -23,6 +23,7 @@
       list.forEach(function (it, i) {
         var y = 280 + i * 48, on = i === g.cursor, sold = C.sold(g, it), cost = C.price(g, it), poor = !sold && souls < cost;
         W.Mouse.row(i, 370, y - 26, 540, 48);
+        if (on) { K.skin(ctx, "selection", 362, y - 28, 556, 46); ctx.fillStyle = "#c8a060"; ctx.fillRect(362, y - 28, 3, 46); }
         text(ctx, (on ? "›  " : "") + it.name, 390, y, "600 20px " + SERIF, sold ? "#6e6450" : on ? "#ffd98a" : "#c8b89a");
         text(ctx, it.desc, 390, y + 20, "400 14px " + SANS, "#8a7c64");
         text(ctx, sold ? (it.repeat ? "本轮售罄" : "已售") : cost + " 龙魂", 890, y, "600 18px " + SANS, sold ? "#6e6450" : poor ? "#a8584a" : "#e3b23c", "right");

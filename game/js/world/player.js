@@ -39,6 +39,7 @@
     W.Gems.load(this, save);
     W.Herbs.load(this, save);
     W.Wish.load(this, save);
+    W.Skins.load(this, save);
     W.Para.load(this, save);
     W.Exp.load(this, save);
     W.Refine.load(this, save);

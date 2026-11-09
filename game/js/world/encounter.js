@@ -77,6 +77,16 @@
     },
 
     drawGates: function (ctx, g) {
+      if (g.room.boss && g.flags[g.room.boss + "_dead"] && W.TerrainArt) {
+        W.TerrainArt.draw(ctx, "boss_gate_open", 0, 7 * T, 2 * T, 7 * T);
+        if (g.room.id === "throne") W.TerrainArt.draw(ctx, "boss_gate_open", (g.room.w - 2) * T, 9 * T, 2 * T, 4 * T);
+      }
+      g.room.rects.forEach(function (r) {
+        if (!r.gate || r.bars) return;
+        if (!(W.TerrainArt && W.TerrainArt.draw(ctx, "boss_gate_closed", r.x, r.y, r.w, r.h))) {
+          ctx.fillStyle = "#37313b"; ctx.fillRect(r.x, r.y, r.w, r.h);
+        }
+      });
       if (!g.arena) return;
       var a = g.arena.def, h = g.room.floor * T;
       [a.l * T, a.r * T].forEach(function (x) {

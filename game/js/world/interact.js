@@ -7,7 +7,7 @@
   W.Interact = function (p) {
   /* ------------------------------ 剧情与交互 ------------------------------ */
 
-  p.say = function (key, repeat) {
+  p.say = function (key, repeat, object) {
     var src = W.TALK[key], list = src.lines;
     if (src.after && this.flags[src.after.flag]) list = src.after.lines;
     else if (repeat && src.repeat) list = src.repeat;
@@ -15,7 +15,7 @@
     var lines = list.map(function (l) {
       return { who: l[0] === "hero" ? hero : l[0], text: typeof l[1] === "string" ? l[1] : l[1][hero] };
     });
-    this.dialog = { lines: lines, i: 0, shown: 0, back: this.mode === "talk" ? this.dialog && this.dialog.back : this.mode };
+    this.dialog = { lines: lines, i: 0, shown: 0, object: object, back: this.mode === "talk" ? this.dialog && this.dialog.back : this.mode };
     this.mode = "talk";
     return names;
   };
@@ -65,18 +65,18 @@
     if (o.kind === "chest") { this.openChest(o); return; }
     if (o.kind === "lever") { W.Mechs.pull(this, o); return; }
     if (o.kind === "shop") {
-      if (!W.Quests.talk(this, "peddler")) { this.mode = "shop"; this.cursor = 0; }
+      if (!W.Quests.talk(this, "peddler", o)) { this.mode = "shop"; this.cursor = 0; }
       return;
     }
     if (o.kind === "board") { W.Quests.open(this, true); return; }
     if (o.kind === "nest") { this.mode = "pets"; this.cursor = 0; return; }
     if (o.kind === "build") { this.mode = "build"; this.cursor = 0; return; }
     if (o.kind === "portal") { this.mode = "challenge"; this.cursor = 0; return; }
-    if (!o.ending && !o.once && W.Quests.talk(this, o.who)) return;
+    if (!o.ending && !o.once && W.Quests.talk(this, o.who, o)) return;
     var seen = this.flags["talk_" + o.talk];
     this.flags["talk_" + o.talk] = true;
     if (o.once) this.flags[o.once] = true;
-    this.say(o.talk, seen);
+    this.say(o.talk, seen, o);
     if (o.ending) this.endAfterTalk = true;
   };
 

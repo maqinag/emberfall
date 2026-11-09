@@ -16,6 +16,8 @@
   }
 
   function say(g, e, text, col) {
+    var names = { "爆燃":"blast", "碎裂":"shatter", "蒸腾":"steam", "过载":"arc", "腐蚀":"rot", "枯萎":"wither" };
+    W.ReactionArt.play(g, names[text], e.x, e.y - e.h / 2);
     g.number(e.x, e.y - e.h - 34, text, col);
     g.burst(e.x, e.y - e.h / 2, col, 22);
     G.Sound.play("fire");

@@ -235,6 +235,7 @@
           click: function (gg) { gg.cursor = i; if (!open) { G.Sound.play("click"); return; } gg.skillHold = held ? null : d.id; G.Sound.play("click"); },
           right: cancel
         });
+        if (on) K.skin(ctx, "selection", 315, y - 27, 650, 47);
         text(ctx, (on ? "›  " : "") + (held ? "◆ " : "") + d.name, 330, y, "600 22px " + SERIF, !open ? "#6e6450" : on ? "#ffd98a" : "#c8b89a");
         text(ctx, d.desc, 330, y + 20, "400 14px " + SANS, "#8a7c64");
         text(ctx, !open ? d.lv + " 级解锁" : slot >= 0 ? "已装备 " + K.key(SLOT_KEYS[slot]) : d.cost + " 余烬", 950, y, "400 16px " + SANS, slot >= 0 ? "#e3b23c" : "#a89878", "right");

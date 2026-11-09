@@ -61,6 +61,8 @@
       { name: "修缮台", lore: "一点点把家搭回来", info: "残芯 " + g.player.wicks, art: W.HubArt.bench,
         go: function () { g.mode = "build"; g.cursor = 0; } }
     ];
+    list.push({ name: "衣橱", lore: "换一身行装", info: "角色与武器外观", art: W.HubArt.nest,
+      go: function () { g.mode = "skins"; g.skinBack = "hub"; g.cursor = 0; } });
     // 联机时不能下苔庭
     if (!g.coop) {
       list.push({ name: "苔庭", lore: "主线往下走", info: g.flags.act2_done ? "第二幕已完成" : "第二幕", hot: !g.flags.act2_done, art: W.Props.rope,
@@ -139,6 +141,8 @@
       list.forEach(function (it, i) {
         var y = 172 + i * 56, on = i === g.cursor;
         W.Mouse.row(i, 350, y - 28, 600, 54);
+        var art = W.ArtPack.img("challenge_" + (it.def.kind === "rift" ? "rift" : it.id));
+        if (art) ctx.drawImage(art, 327, y - 26, 38, 38);
         text(ctx, (on ? "›  " : "") + it.def.name, 370, y, "600 22px " + SERIF, it.locked ? "#6e6450" : on ? LIT : "#c8b89a");
         text(ctx, it.locked ? it.def.lock || "先通关余烬回廊浅层" : g.ngArm && it.id === "ng" ? "再按一次确认：主线和名根重置，养成保留" : it.def.desc, 370, y + 24, "400 15px " + SANS, "#8a7c64");
         if (it.def.kind === "rift" && !it.locked) { W.Rift.grant(g); text(ctx, W.Rift.level(g) + " 层    烬钥 " + W.Rift.keys(g), 910, y, "400 16px " + SANS, SOFT, "right"); var rk = W.ArtPack.img("rift_key"); if (rk) ctx.drawImage(rk, 776, y - 20, 26, 26); }
@@ -189,6 +193,7 @@
   };
 
   var QUEST_PAGE = 7, QUEST_ROW = 54, QUEST_TOP = 214;
+  var QUEST_ART = { kill: "kill", elite: "elite", run: "explore", wave: "wave", coop: "coop", pet: "pet", build: "build", read: "lore", name: "lore", duel: "wave" };
 
   // 光标走到窗口外才滚动，停在“返回”时列表留在最底部
   function questView(g, n) {
@@ -202,10 +207,14 @@
   function questBar(ctx, top, n) {
     if (n <= QUEST_PAGE) return;
     var y = 200, h = QUEST_PAGE * QUEST_ROW - 14, bar = h * QUEST_PAGE / n;
-    ctx.fillStyle = "rgba(168,152,120,0.2)";
-    ctx.fillRect(958, y, 4, h);
-    ctx.fillStyle = "#a89878";
-    ctx.fillRect(958, y + (h - bar) * top / (n - QUEST_PAGE), 4, bar);
+    if (!K.skin(ctx, "scroll_track", 954, y, 24, h)) {
+      ctx.fillStyle = "rgba(168,152,120,0.2)";
+      ctx.fillRect(958, y, 4, h);
+    }
+    if (!K.skin(ctx, "scroll_thumb", 954, y + (h - bar) * top / (n - QUEST_PAGE), 24, bar)) {
+      ctx.fillStyle = "#a89878";
+      ctx.fillRect(958, y + (h - bar) * top / (n - QUEST_PAGE), 4, bar);
+    }
   }
 
   W.Modes.quests = {
@@ -233,6 +242,9 @@
         var i = top + n, q = Q.LIST[id], s = Q.state(g, id), y = QUEST_TOP + n * QUEST_ROW, on = i === g.cursor;
         W.Mouse.row(i, 320, y - 28, 640, QUEST_ROW - 2);
         var tag = !s ? "可接取" : s.done ? "已完成" : Q.ready(g, id) ? (q.giver === "board" ? "可交付" : "回去找" + q.who) : s.n + " / " + q.goal.n;
+        if (on) K.skin(ctx, "selection", 325, y - 27, 625, 49);
+        var art = W.ArtPack.img("quest_" + (QUEST_ART[q.goal.ev] || "explore"));
+        if (art) ctx.drawImage(art, 307, y - 22, 28, 28);
         text(ctx, (on ? "›  " : "") + q.title, 340, y, "600 21px " + SERIF, s && s.done ? "#6e6450" : on ? LIT : "#c8b89a");
         text(ctx, q.desc, 340, y + 22, "400 15px " + SANS, "#8a7c64");
         text(ctx, tag, 940, y, "400 16px " + SANS, Q.ready(g, id) ? "#e3b23c" : SOFT, "right");

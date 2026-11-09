@@ -47,6 +47,7 @@
       var x = 110 + i * 370, on = i === g.cursor, c = W.CLASS[h.id], slot = W.Slots.info(h.id);
       W.Mouse.row(i, x, 130, 320, 480);
       K.panel(ctx, x, 130, 320, 480);
+      K.art(ctx, "select_card", x, 130, 320, 480);
       if (on) { ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2; ctx.strokeRect(x, 130, 320, 480); }
       if (g.portraits[h.id]) ctx.drawImage(g.portraits[h.id], x + 64, 148, 192, 192);
       text(ctx, h.name + " · " + h.cls, x + 160, 372, "600 26px " + SERIF, on ? "#ffd98a" : "#efe2c4", "center");

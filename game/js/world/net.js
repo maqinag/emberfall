@@ -6,7 +6,7 @@
   var SEND_GAP = 1 / 30, WORLD_GAP = 0.05, PING_GAP = 1, REVIVE_TIME = 2, REVIVE_RANGE = 90;
   var SAVE_KEY = "emberfall.rpg.v1", FORWARD_TRIES = 6;
   var FOE = ["x", "y", "vx", "dir", "state", "windup", "windupMax", "lungeT", "lungeMax", "lungeDir", "atkDir", "hurtT", "hurtDir",
-    "stMask", "hp", "maxHp", "poiseV", "poiseMax", "brokenT", "unblock", "moving", "dead", "deathT", "deathDir", "hitFlash", "atkAnim", "freeze", "phase2", "onGround"];
+    "stMask", "hp", "maxHp", "poiseV", "poiseMax", "brokenT", "unblock", "moving", "dead", "deathT", "deathDir", "hitFlash", "atkAnim", "freeze", "phase2", "onGround", "affix"];
   // 只发对方画得出来、用得上的字段。按位置发数组，不带键名
   var HERO = ["x", "y", "vx", "vy", "flip", "hp", "maxHp", "atkAnim", "atkAnimMax", "swingSide", "combo", "rollT", "hitFlash", "landT", "chargeT",
     "stun", "drink", "barrier", "guard", "downed", "air", "onGround"];
@@ -255,12 +255,14 @@
         gh.tx = s.x; gh.ty = s.y;
         gh.shots = m.b || [];
         gh.pet = m.pet || null;
-        var wid = m.w;
+        var wid = (W.TUNE.HERO_WEAPONS[gh.id] || []).indexOf(m.w) >= 0 ? m.w : null;
         if (wid && wid !== gh.weaponId && gh.weapons.indexOf(wid) < 0) gh.weapons.push(wid);
         if (wid && wid !== gh.weaponId) gh.equip(wid);
+        W.Skins.applyRemote(gh, m.appearance);
       },
       w: function (g, m) { this.applyWorld(g, m); },
       fx: function (g, m) {
+        if (typeof m.k === "string" && m.k.indexOf("reaction_") === 0) { W.ReactionArt.play(g, m.k.slice(9), m.x, m.y, true); return; }
         var jobs=['bulwark','pyre','shade','hawk','cinder','frost'];
         if(m.k==='nova' && m.v && jobs.indexOf(m.v.job)>=0 && W.SkillVFX && W.SkillVFX.ultimate(g,m.v.job,m.x,m.y,m.d,m.v,g.ghost)) return;
         if(jobs.indexOf(m.k)>=0 && W.SkillVFX){W.Skills.show(g,m.k,m.x,m.y,m.d,m.v,g.ghost);W.SkillVFX.ultimate(g,m.k,m.x,m.y,m.d,m.v,g.ghost);return;}
@@ -371,7 +373,7 @@
       var pl = g.player;
       var s = HERO.map(function (k) { return FLAGS[k] ? (pl[k] ? 1 : 0) : S.round(pl[k] || 0); });
       var b = g.shots.filter(function (q) { return q.owner === "hero"; }).map(function (q) { var row=[Math.round(q.x), Math.round(q.y), q.vx, q.vy, q.r, q.kind]; if(['pierce','hawk','fan','burst'].indexOf(q.vfx)>=0)row.push(q.vfx); return row; });
-      var msg = { t: "p", ts: performance.now(), s: s, w: pl.weaponId, pet: pl.pet };
+      var msg = { t: "p", ts: performance.now(), s: s, w: pl.weaponId, pet: pl.pet, appearance: W.Skins.appearance(pl) };
       if (b.length) msg.b = b;
       this.send(msg);
     },

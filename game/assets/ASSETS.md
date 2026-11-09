@@ -1,3 +1,18 @@
+# 通用界面皮肤（2026-11-06）
+
+`ui/skin_panel.png`、`skin_title.png`、`skin_divider.png`、`skin_selection.png`、`skin_button.png`、`skin_button_pressed.png`、`skin_scroll_track.png` 和 `skin_scroll_thumb.png` 使用透明 PNG。前六张为 256×128，滚动条两张为 128×256；九宫格切片均为左、上、右、下各 24 源像素，绘制边缘缩放为 12 屏幕像素。图片由 `ArtPack` 异步加载，缺图时保留原程序绘制。按钮用于天赋节点，高亮用于技能、设置、商店和委托列表，滚动条用于委托板。
+
+# P2 界面图标与挑战插图（2026-11-06）
+
+本批 34 张使用 PNG 透明通道，暗黑厚涂、左上暖光及右后冷色轮廓光；统一由 `ArtPack` 异步加载，缺图时保留文字或原有绘制。
+
+- 药瓶：`ui/flask.png`（96×96），操作栏使用；原有四种药水未修改。
+- 属性：`ui/stat_{crit,speed,skill,element,leech,cost,heal,souls,health,attack,stamina,posture}.png`（各 96×96），用于背包属性页。
+- 余火与焚度：`ui/paragon.png`、`ui/tier_badge.png`（各 96×96）；焚度数字沿用页面文字。
+- 大厅头像：`ui/avatar_{vanguard,ranger,mage}.png`（各 64×64），用于匹配和聊天，英雄外观参照原拆件图。
+- 任务：`ui/quest_{kill,explore,elite,wave,coop,pet,build,lore}.png`（各 96×96），按任务事件类型映射。
+- 挑战：`ui/challenge_{corridor1,corridor2,arena,deep,rush,rift,ng,duel}.png`（各 128×96），按挑战 ID 显示。
+
 # 烬崖 · 角色/怪物图片素材清单
 
 ## 当前怪物美术（2026-11-05）
@@ -82,3 +97,13 @@ cool rim light from behind, highly detailed, consistent art style
 单张图就能用，游戏会用代码做呼吸、前扑、受击、倒地。
 想要更好的动作，可以给同一角色再加：`<文件名>_attack.png`（出手瞬间）、`<文件名>_hurt.png`（受击后仰）。
 姿势不同，其他规格（尺寸、脚底位置、朝向）必须和主图一致。
+
+## NPC 和对话肖像（2026-11-06）
+
+`sprites/npc_atai.png`、`npc_wenqiu.png`、`npc_peddler.png` 为 1024×1024 透明全身图，`_talk.png` 为说话姿态；`ui/portrait_atai.png`、`portrait_wenqiu.png`、`portrait_peddler.png` 和 `portrait_vanguard.png`、`portrait_ranger.png`、`portrait_mage.png` 为 512×512 透明肖像。运行时异步读取本地 PNG；说话图缺失时使用常态图，常态图缺失时继续原程序绘制，肖像缺失时保留原对话排版。
+
+难民预留 `sprites/npc_refugee0.png`、`npc_refugee1.png`、`npc_refugee2.png` 及各自 `_talk.png`，肖像预留 `ui/portrait_refugee0.png`、`portrait_refugee1.png`、`portrait_refugee2.png`；这些文件尚未提供，缺失时同样回退。
+
+## 剧情与标题界面（2026-11-06）
+
+`ui/dialog.png` 为 880×150，九宫格切片依次为左 36、上 24、右 36、下 24 像素；`nameplate.png` 为 500×100，`logo.png` 为 600×200 的无字底牌，标题文字由程序绘制，`select_card.png` 为 320×430。`bar_boss.png` 为 1024×64，`bar_poise.png` 为 1024×48，均为透明边框。`title_bg.png`、`dead_bg.png`、`ending_bg.png` 为 1280×720 背景。素材缺失时保留程序界面。

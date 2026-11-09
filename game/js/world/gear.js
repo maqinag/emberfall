@@ -134,12 +134,16 @@
       W.Horde.draw(ctx, g, t);
       g.loot.forEach(function (l) {
         var col = C().rarity[l.item.rarity].col, a = 0.35 + Math.sin(t * 4) * 0.12;
-        ctx.fillStyle = U.rgba(col, a);
-        ctx.fillRect(l.x - 3, l.y - 150, 6, 150);
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.arc(l.x, l.y, 7, 0, 7);
-        ctx.fill();
+        ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = "lighter";
+        var beam = W.TerrainArt && W.TerrainArt.draw(ctx, "loot_beam_" + l.item.rarity, l.x - 32, l.y - 150, 64, 150);
+        ctx.restore();
+        if (!beam) { ctx.fillStyle = U.rgba(col, a); ctx.fillRect(l.x - 3, l.y - 150, 6, 150); }
+        if (!(W.TerrainArt && W.TerrainArt.draw(ctx, "loot_bag", l.x - 18, l.y - 30, 36, 32))) {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(l.x, l.y, 7, 0, 7);
+          ctx.fill();
+        }
       });
     },
 

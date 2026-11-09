@@ -50,6 +50,7 @@
     hud: function (ctx, p) {
       if (!(p.portalT > 0)) return;
       var K = W.HUD.kit, k = 1 - p.portalT / C().time;
+      W.ReactionArt.charge(ctx, k);
       K.text(ctx, "烬门", 640, 520, "600 18px " + K.SERIF, "#ffd98a", "center");
       ctx.fillStyle = "#2e2a30";
       ctx.fillRect(540, 530, 200, 8);

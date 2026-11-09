@@ -44,6 +44,7 @@
     this.save = {
       hero: pl.id, para: pl.para, xp: pl.xp, pts: pl.pts, upV: 2, talentV: 2, refine: pl.refine, fire: this.fire, souls: pl.souls, level: pl.level, up: pl.up, abilities: pl.abilities,
       oil: pl.oil, wishN: pl.wishN, looks: pl.looks, petLook: pl.petLook, decor: pl.decor, herbs: pl.herbs, kit: pl.kit, kitSel: pl.kitSel, job: pl.job, perks: pl.perks, gear: pl.gear, bag: pl.bag, dust: pl.dust, gems: pl.gems, runes: pl.runes, socket: pl.socket, relics: pl.relics, worn: pl.worn, shards: pl.shards, talents: pl.talents, bonusPts: pl.bonusPts, pets: pl.pets, pet: pl.pet, wicks: pl.wicks, build: pl.build, skills: pl.skills,
+      skinOwned: pl.skinOwned, heroSkin: pl.heroSkin, weaponSkins: pl.weaponSkins,
       weapons: pl.weapons, wlevels: pl.wlevels, equipped: pl.weaponId,
       flags: this.flags, visited: this.visited, stain: this.stain || null, savedAt: Date.now()
     };
@@ -458,12 +459,14 @@
     ctx.scale(W.Stage.Z, W.Stage.Z);
     ctx.translate(-cam.x, -cam.y);
     if (this.room.id === "camp") { W.HubArt.scene(ctx, this, t); W.Wish.scene(ctx, this, t); }
+    if (this.room.id === "moss_fire") W.Build.rootScene(ctx, this);
     this.room.objects.forEach(function (o) { W.Props.object(ctx, g, o, t); });
     if (this.stain && this.stain.room === this.room.id) {
-      ctx.fillStyle = "rgba(127,224,208," + (0.55 + Math.sin(t * 4) * 0.25) + ")";
-      ctx.beginPath();
-      ctx.arc(this.stain.x, this.stain.y - 22 + Math.sin(t * 2) * 5, 9, 0, 7);
-      ctx.fill();
+      var sy = this.stain.y - 44 + Math.sin(t * 2) * 5;
+      if (!(W.TerrainArt && W.TerrainArt.draw(ctx, "dragon_soul_0" + (1 + Math.floor(t * 6) % 4), this.stain.x - 24, sy - 24, 48, 48))) {
+        ctx.fillStyle = "rgba(127,224,208," + (0.55 + Math.sin(t * 4) * 0.25) + ")";
+        ctx.beginPath(); ctx.arc(this.stain.x, sy + 22, 9, 0, 7); ctx.fill();
+      }
     }
     this.rocks.forEach(function (r) {
       if (W.MonsterFX) { W.MonsterFX.rockWarning(ctx, r, g.room.floor * T, t); return; }

@@ -9,6 +9,8 @@
 
   SET.load();
   W.ArtPack.start();
+  W.NpcArt.start();
+  W.ReactionArt.start();
   var game = new Game();
   window.__game = game;
 

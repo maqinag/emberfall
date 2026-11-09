@@ -9,7 +9,8 @@
     var art = G.Sprites && (G.Sprites.artOf("hero_weapons") || G.Sprites.artOf("hero_" + hero));
     var p = art && art.quality === "poster-v2" && art.parts[name];
     if (!p) return false;
-    ctx.drawImage(p.canvas, p.x, p.y, p.w, p.h);
+    var image = ctx._skinWeapon && G.World.Skins.weaponImage(ctx._skinWeapon);
+    ctx.drawImage(image || p.canvas, p.x, p.y, p.w, p.h);
     return true;
   }
 

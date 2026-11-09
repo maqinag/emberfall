@@ -39,7 +39,7 @@
   }
 
   G.HeroArt = {
-    load: function (id, ready, failed) {
+    load: function (id, ready, failed, src) {
       var data = G.HERO_ART, hero = data && data.heroes[id.replace(/^hero_/, "")];
       if (!hero) return false;
       var img = new Image();
@@ -57,7 +57,7 @@
         } catch (err) { failed(err); }
       };
       img.onerror = function () { failed(new Error("无法解码角色图集: " + id)); };
-      img.src = hero.src;
+      img.src = src || hero.src;
       return true;
     }
   };

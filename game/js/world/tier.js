@@ -66,6 +66,8 @@
       var c = C(), n = W.Tier.now(g), k = n - 1;
       fade(ctx, 0.62);
       panel(ctx, 340, 150, 600, 420);
+      var icon = W.ArtPack.img("tier_badge");
+      if (icon) ctx.drawImage(icon, 565, 167, 42, 42);
       text(ctx, "焚度", 640, 200, "600 30px " + SERIF, "#efe2c4", "center");
       // 左右各一块，点哪边调哪边
       W.Mouse.zone(520, 224, 240, 60, { hover: function () {}, click: function (gg, mx) { gg.input[mx < 640 ? "leftPress" : "rightPress"] = true; } });

@@ -10,6 +10,7 @@
   W.Mechs = {
     // 每次进房重建：碰撞体是房间共用的，状态要跟当前存档走
     prepare: function (g, room) {
+      g.crackDebris = [];
       room.rects = room.rects.filter(function (r) { return !r.crack; });
       (room.cracks || []).forEach(function (c) {
         if (!g.flags[crackKey(c.id)]) room.rects.push({ x: c.x * T, y: c.y * T, w: c.w * T, h: c.h * T, crack: c.id });
@@ -22,6 +23,7 @@
 
     update: function (g, dt) {
       var pl = g.player;
+      g.crackDebris = (g.crackDebris || []).filter(function (d) { d.age += dt; return d.age < 0.6; });
       g.room.platRects.forEach(function (r) {
         var l = r.lift;
         if (!l || !g.flags[leverKey(l.id)]) return;
@@ -50,6 +52,7 @@
 
     shatter: function (g, r) {
       g.flags[crackKey(r.crack)] = true;
+      (g.crackDebris || (g.crackDebris = [])).push({ x:r.x, y:r.y, w:r.w, h:r.h, age:0 });
       g.room.rects = g.room.rects.filter(function (q) { return q !== r; });
       for (var i = 0; i < 4; i++) g.burst(r.x + r.w / 2, r.y + (r.h * (i + 0.5)) / 4, "#8a7c6a", 14);
       g.shake(12);
@@ -72,10 +75,14 @@
 
     draw: function (ctx, g, t) {
       g.room.rects.forEach(function (r) { if (r.crack) crackWall(ctx, r, t); });
+      (g.crackDebris || []).forEach(function (d) {
+        if (W.TerrainArt) W.TerrainArt.draw(ctx, "crumble_0" + Math.min(6, Math.floor(d.age * 10) + 1), d.x, d.y, d.w, d.h);
+      });
       g.room.platRects.forEach(function (r) { if (r.lift) lift(ctx, r); });
     },
 
     lever: function (ctx, x, y, on) {
+      if (W.TerrainArt && W.TerrainArt.draw(ctx, on ? "lever_on" : "lever", x - 38, y - 76, 76, 76)) return;
       ctx.fillStyle = "#2e2a34";
       ctx.fillRect(x - 15, y - 12, 30, 12);
       ctx.fillStyle = "#5a5462";
@@ -94,6 +101,7 @@
   };
 
   function crackWall(ctx, r, t) {
+    if (W.TerrainArt && W.TerrainArt.draw(ctx, "crumble_01", r.x, r.y, r.w, r.h)) return;
     ctx.fillStyle = "#3a3640";
     ctx.fillRect(r.x, r.y, r.w, r.h);
     ctx.fillStyle = "#4a4650";

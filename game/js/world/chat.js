@@ -60,7 +60,8 @@
     },
 
     add: function (g, m, key) {
-      var e = { key: key, name: m.name || "", text: m.text || "", emo: m.emo, at: now(), img: null };
+      var actor = key === "me" ? g.player : W.Hall.others[key] || g.ghost;
+      var e = { key: key, hero: actor && actor.id, name: m.name || "", text: m.text || "", emo: m.emo, at: now(), img: null };
       if (m.img) {
         if (IMG_OK.test(m.img) && m.img.length <= MAX_IMG) decode(e, m.img);
         else e.text = "（图片无法显示）";
@@ -158,8 +159,10 @@
       }
       for (var i = list.length - 1; i >= 0; i--) {
         var e = list[i], name = e.name + "：", head = e.key === "me" ? "#8ed0a0" : "#ffd98a";
-        K.text(ctx, name, x, y, "600 14px " + K.SANS, head);
-        var nx = x + ctx.measureText(name).width;
+        var avatar = e.hero && W.ArtPack.img("avatar_" + e.hero), nameX = x;
+        if (avatar) { ctx.drawImage(avatar, x, y - 18, 20, 20); nameX += 23; }
+        K.text(ctx, name, nameX, y, "600 14px " + K.SANS, head);
+        var nx = nameX + ctx.measureText(name).width;
         if (e.img) {
           var k = 42 / Math.max(e.img.naturalWidth, e.img.naturalHeight);
           ctx.drawImage(e.img, nx, y - 34, e.img.naturalWidth * k, e.img.naturalHeight * k);

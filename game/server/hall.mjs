@@ -1,6 +1,8 @@
 // 营地大厅和匹配。只管在线玩家、排队和配对；对局消息原样转发给配对的队友，这里不解释
 const MAX_PLAYERS = 32, MAX_NAME = 16;
 const HEROES = new Set(["vanguard", "ranger", "mage"]);
+const WEAPONS = new Set(["iron_sword", "greatsword", "spear", "twin_daggers", "bow", "staff", "frost_wand"]);
+const skinId = (v) => typeof v === "string" && /^[a-z0-9_]{1,64}$/.test(v) ? v : null;
 const RUNS = new Set(["corridor1", "corridor2", "arena", "deep", "rush", "duel"]);
 const CONTROL = new Set(["hall", "leave", "queue", "unqueue", "endmatch", "chat"]);
 const MAX_TEXT = 120, MAX_IMG = 96 * 1024, EMOTES = 16, TEXT_GAP = 1000, IMG_GAP = 5000;
@@ -79,6 +81,9 @@ export function createHall(send, reject) {
       peer.name = String(m.name || "").slice(0, MAX_NAME);
       if (HEROES.has(m.hero)) peer.hero = m.hero;
       const out = { t: "hall", id: peer.id, name: peer.name, hero: peer.hero, ts: num(m.ts), x: num(m.x), y: num(m.y), vx: num(m.vx), vy: num(m.vy), flip: m.flip === -1 ? -1 : 1, air: !!m.air, onGround: !!m.onGround };
+      out.w = WEAPONS.has(m.w) ? m.w : null;
+      const look = m.appearance && typeof m.appearance === "object" ? m.appearance : {};
+      out.appearance = { hero: skinId(look.hero), weapon: skinId(look.weapon) };
       each((p) => { if (p !== peer && p.inHall) send(p, out); });
     },
     leave(peer) { leaveHall(peer); },

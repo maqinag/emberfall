@@ -113,6 +113,8 @@
       var p = g.player, keys = Object.keys(P().stats), A = W.Para;
       fade(ctx, 0.62);
       panel(ctx, 340, 150, 600, 420);
+      var icon = W.ArtPack.img("paragon");
+      if (icon) ctx.drawImage(icon, 565, 167, 42, 42);
       text(ctx, "余火", 640, 200, "600 30px " + SERIF, "#efe2c4", "center");
       text(ctx, "等级 " + p.para.lv + "    经验 " + Math.floor(p.para.xp) + " / " + A.need(p) + "    可用 " + A.free(p) + " 点", 640, 234, "400 16px " + SANS, "#a89878", "center");
       keys.forEach(function (k, i) {

@@ -98,8 +98,10 @@
     var pw = room.w * W.T, ph = room.h * W.T, list = room.rects.concat(room.fakeRects || []);
     x.save();
     clipRects(x, list);
-    masonry(x, 0, 0, pw, ph, rng, stone, 26, 58);
-    texture(x, 0, 0, pw, ph, 0.5);
+    if (!W.SceneArt.tile(x, room, "floor", pw, ph)) {
+      masonry(x, 0, 0, pw, ph, rng, stone, 26, 58);
+      texture(x, 0, 0, pw, ph, 0.5);
+    }
     x.restore();
     var step = 10;
     list.forEach(function (r) {
@@ -147,7 +149,8 @@
     });
   }
 
-  function platform(x, r, rng) {
+  function platform(x, r, rng, kind) {
+    if (W.TerrainArt && W.TerrainArt.tile(x, kind, r.x, r.y - 39, r.w, 54, 128)) return;
     var g = x.createLinearGradient(0, r.y, 0, r.y + 14);
     g.addColorStop(0, "#7a5a40");
     g.addColorStop(1, "#2e2018");
@@ -181,6 +184,15 @@
   }
 
   function spikes(x, r) {
+    if (W.TerrainArt) {
+      var tile = Math.max(1, r.h * 2), ready = false;
+      for (var at = 0; at < r.w; at += tile) {
+        x.save(); x.beginPath(); x.rect(r.x + at, r.y, Math.min(tile, r.w - at), r.h); x.clip();
+        ready = W.TerrainArt.draw(x, "spikes", r.x + at, r.y, tile, r.h); x.restore();
+        if (!ready) break;
+      }
+      if (ready) return;
+    }
     for (var sx = r.x; sx < r.x + r.w; sx += 16) {
       x.beginPath();
       x.moveTo(sx, r.y + r.h);
@@ -233,8 +245,10 @@
     var stone = U.mix(room.tint, "#6a6068", 0.52);
     var ctx = { x: x, room: room, rng: rng, pw: pw, ph: ph, floorY: room.floor * T, wall: wall, T: T, rays: [], layer: layer, K: K };
 
-    masonry(x, 0, 0, pw, ph, rng, wall, theme === "shrine" || theme === "rift" ? 40 : 24, theme === "shrine" || theme === "rift" ? 86 : 44);
-    texture(x, 0, 0, pw, ph, 0.6);
+    if (!W.SceneArt.tile(x, room, "wall", pw, ph)) {
+      masonry(x, 0, 0, pw, ph, rng, wall, theme === "shrine" || theme === "rift" ? 40 : 24, theme === "shrine" || theme === "rift" ? 86 : 44);
+      texture(x, 0, 0, pw, ph, 0.6);
+    }
     D.back[theme](ctx);
 
     // 墙根积灰、顶部沉入黑暗
@@ -249,9 +263,10 @@
 
     terrain(x, room, rng, stone, U.mix(room.tint, "#a89888", 0.5));
     if (D.floor[theme]) D.floor[theme](ctx);
-    room.platRects.forEach(function (r) { platform(x, r, rng); });
+    room.platRects.forEach(function (r) { platform(x, r, rng, room.area === "moss" ? "platform_root" : (theme === "dungeon" ? "platform_stone" : "platform_wood")); });
     room.spikeRects.forEach(function (r) { spikes(x, r); });
 
+    room.sceneArtVersion = W.SceneArt.version(room);
     room.baked = L.c;
     room.rays = ctx.rays;
     room.far = D.far(room, rng, !!(SKY[theme] || room.sky), layer, K);

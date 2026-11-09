@@ -32,7 +32,30 @@
     ctx.fillRect(x, y, w * U.clamp(v / max, 0, 1), Math.max(1, h * 0.3));
   }
 
+  // 九宫格切片为 24 像素，屏幕边缘缩放到 12 像素。
+  function skin(ctx, name, x, y, w, h) {
+    if (w < 24 || h < 24 || !W.ArtPack) return false;
+    return W.ArtPack.nine(ctx, "skin_" + name, x, y, w, h, [24, 24, 24, 24], 0.5);
+  }
+
+  function art(ctx, name, x, y, w, h) {
+    var im = W.ArtPack && W.ArtPack.img(name);
+    if (!im) return false;
+    ctx.drawImage(im, x, y, w, h);
+    return true;
+  }
+  function artNine(ctx, name, x, y, w, h, cut) {
+    return !!(W.ArtPack && W.ArtPack.nine(ctx, name, x, y, w, h, cut, 1));
+  }
+
   function panel(ctx, x, y, w, h) {
+    if (skin(ctx, "panel", x, y, w, h)) {
+      if (w >= 450 && h >= 200) {
+        skin(ctx, "title", x + 30, y + 8, w - 60, 45);
+        skin(ctx, "divider", x + 30, y + 56, w - 60, 24);
+      }
+      return;
+    }
     ctx.fillStyle = "rgba(8,6,12,0.86)";
     ctx.fillRect(x, y, w, h);
     ctx.strokeStyle = "rgba(227,178,60,0.5)";
@@ -79,7 +102,9 @@
         b.hpGhost = b.hpGhost === undefined ? b.hp : b.hpGhost - (b.hpGhost - b.hp) * 0.05;
         text(ctx, b.name, 640, 30, "600 20px " + SERIF, "#e8d6a8", "center");
         bar(ctx, 240, 38, 800, 12, b.hp, b.maxHp, "#b83a2a", b.hpGhost);
+        art(ctx, "bar_boss", 228, 31, 824, 26);
         bar(ctx, 440, 54, 400, 5, b.poiseV, b.poiseMax, b.brokenT > 0 ? "#ffd98a" : "#e3b23c");
+        art(ctx, "bar_poise", 432, 50, 416, 13);
         if (g.bannerT > 0) {
           ctx.globalAlpha = Math.min(1, g.bannerT, 3 - g.bannerT);
           text(ctx, b.name, 640, 240, "700 64px " + SERIF, "#efe2c4", "center");
@@ -110,24 +135,32 @@
 
     talk: function (ctx, g) {
       var d = g.dialog, line = d.lines[d.i];
-      panel(ctx, 200, 520, 880, 150);
-      text(ctx, W.NAMES[line.who] || line.who, 232, 556, "600 22px " + SERIF, "#e3b23c");
+      if (!artNine(ctx, "dialog", 200, 520, 880, 150, [36, 24, 36, 24])) panel(ctx, 200, 520, 880, 150);
+      var portrait = W.NpcArt && W.NpcArt.portrait(line.who, d.object && d.object.who === "refugee" ? d.object.v : 0);
+      if (portrait) ctx.drawImage(portrait, 210, 525, 136, 136);
+      var tx = portrait ? 360 : 232;
+      art(ctx, "nameplate", tx - 16, 525, 250, 40);
+      text(ctx, W.NAMES[line.who] || line.who, tx, 556, "600 22px " + SERIF, "#e3b23c");
       ctx.font = "400 22px " + SERIF;
       ctx.fillStyle = "#f0e8d8";
       ctx.textAlign = "left";
-      wrap(ctx, line.text.slice(0, Math.floor(d.shown)), 232, 596, 816, 34);
+      wrap(ctx, line.text.slice(0, Math.floor(d.shown)), tx, 596, 1048 - tx, 34);
       if (d.shown >= line.text.length) text(ctx, key("interact") + " 继续", 1054, 656, "400 14px " + SANS, "#a89878", "right");
     },
 
     title: function (ctx, g) {
       fade(ctx, 1);
+      art(ctx, "title_bg", 0, 0, 1280, 720);
+      // A dark veil keeps menu labels readable over bright parts of the illustration.
+      fade(ctx, 0.38);
       var t = g.time;
       var rg = ctx.createRadialGradient(640, 560, 20, 640, 560, 520);
       rg.addColorStop(0, "rgba(200,90,30," + (0.3 + Math.sin(t * 2) * 0.03) + ")");
       rg.addColorStop(1, "rgba(200,90,30,0)");
       ctx.fillStyle = rg;
       ctx.fillRect(0, 0, 1280, 720);
-      text(ctx, "烬 崖", 640, 230, "700 96px " + SERIF, "#efe2c4", "center");
+      art(ctx, "logo", 430, 115, 420, 140);
+      text(ctx, "烬 崖", 640, 221, "700 76px " + SERIF, "#efe2c4", "center");
       text(ctx, "EMBERFALL RIDGE", 640, 268, "400 16px " + SANS, "#a89878", "center");
       var items = g.titleItems;
       items.forEach(function (s, i) {
@@ -175,6 +208,12 @@
       if (!p.relics.length) text(ctx, "还没有找到遗物。去探索吧。", 640, 300, "400 20px " + SERIF, "#a89878", "center");
       p.relics.forEach(function (id, i) {
         var y = 272 + i * 36, on = i === g.cursor, zr = W.Mouse.row(i, 320, y - 24, 640, 34), worn = p.worn.indexOf(id) >= 0;
+        var art = W.ArtPack.img("relic_" + id);
+        if (art) {
+          var scale = Math.min(30 / art.naturalWidth, 30 / art.naturalHeight);
+          var iw = art.naturalWidth * scale, ih = art.naturalHeight * scale;
+          ctx.drawImage(art, 365 - iw / 2, y - 12 - ih / 2, iw, ih);
+        }
         text(ctx, (worn ? "◆ " : "◇ ") + R[id].name, 390, y, "600 21px " + SERIF, on ? "#ffd98a" : worn ? "#e8d6a8" : "#a89878");
         text(ctx, R[id].desc, 890, y, "400 16px " + SANS, on ? "#e8d6a8" : "#8a7c64", "right");
       });
@@ -201,6 +240,9 @@
 
     dead: function (ctx, g) {
       fade(ctx, Math.min(0.8, g.deadT * 0.6));
+      ctx.globalAlpha = Math.min(0.8, g.deadT * 0.6);
+      art(ctx, "dead_bg", 0, 0, 1280, 720);
+      ctx.globalAlpha = 1;
       ctx.globalAlpha = Math.min(1, g.deadT);
       text(ctx, "火 灭 了", 640, 350, "600 72px " + SERIF, "#b83a2a", "center");
       text(ctx, "你的龙魂留在了倒下的地方", 640, 400, "400 20px " + SERIF, "#a89878", "center");
@@ -209,6 +251,9 @@
 
     ending: function (ctx, g) {
       fade(ctx, Math.min(1, g.endT * 0.5));
+      ctx.globalAlpha = Math.min(1, g.endT * 0.5);
+      art(ctx, "ending_bg", 0, 0, 1280, 720);
+      ctx.globalAlpha = 1;
       ctx.globalAlpha = U.clamp(g.endT - 1.5, 0, 1);
       var moss = !!g.room.area;
       text(ctx, moss ? "第二幕 · 完" : "第一幕 · 完", 640, 340, "600 52px " + SERIF, "#efe2c4", "center");
@@ -219,5 +264,5 @@
     }
   };
 
-  W.HUD.kit = { zone: function () { W.Mouse.zone.apply(W.Mouse, arguments); }, row: function () { W.Mouse.row.apply(W.Mouse, arguments); }, text: text, panel: panel, fade: fade, key: key, nav: nav, bar: bar, SERIF: SERIF, SANS: SANS };
+  W.HUD.kit = { zone: function () { W.Mouse.zone.apply(W.Mouse, arguments); }, row: function () { W.Mouse.row.apply(W.Mouse, arguments); }, text: text, panel: panel, skin: skin, art: art, artNine: artNine, fade: fade, key: key, nav: nav, bar: bar, SERIF: SERIF, SANS: SANS };
 })();

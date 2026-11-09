@@ -140,6 +140,7 @@
       else this.parryFoe(src, this.player.atk, this.player.flip);
     }
     W.Feel.spark(this, this.player.x + this.player.flip * 26, this.player.y - 44, this.player.flip, "#fff3c4");
+    W.ReactionArt.play(this, "parry", this.player.x + this.player.flip * 26, this.player.y - 44);
     W.Feel.parry(this, this.player.x + this.player.flip * 26, this.player.y - 44, this.player.flip);
     this.burst(this.player.x + this.player.flip * 26, this.player.y - 44, "#fff3c4", 22);
     this.number(this.player.x, this.player.y - 96, "弹反", "#ffe08a");

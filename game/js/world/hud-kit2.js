@@ -53,7 +53,10 @@
 
   // 一行菜单：选中时有底色条和金色字，右边可放数值
   K.menuRow = function (ctx, label, x, y, w, h, on, val) {
-    if (on) { ctx.fillStyle = "rgba(120,86,40,0.28)"; ctx.fillRect(x, y, w, h); ctx.fillStyle = GOLD; ctx.fillRect(x, y, 3, h); }
+    if (on) {
+      if (!K.skin(ctx, "selection", x, y, w, h)) { ctx.fillStyle = "rgba(120,86,40,0.28)"; ctx.fillRect(x, y, w, h); }
+      ctx.fillStyle = GOLD; ctx.fillRect(x, y, 3, h);
+    }
     text(ctx, label, x + 20, y + h / 2 + 7, "600 21px " + SERIF, on ? LIT : "#b8a888");
     if (val) text(ctx, val, x + w - 16, y + h / 2 + 6, "400 16px " + SANS, on ? "#e8d6a8" : "#8a7c64", "right");
   };

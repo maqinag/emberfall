@@ -111,8 +111,13 @@
     },
 
     art: function (ctx, g, o, t) {
-      if (this.cut(g, o)) return;
-      var col = C().list[o.herb].col, x = o.x * T, y = o.y * T;
+      var x = o.x * T, y = o.y * T;
+      if (this.cut(g, o)) {
+        if (W.TerrainArt) W.TerrainArt.draw(ctx, "herb_" + o.herb + "_cut", x - 26, y - 54, 52, 54);
+        return;
+      }
+      var col = C().list[o.herb].col;
+      if (W.TerrainArt && W.TerrainArt.draw(ctx, "herb_" + o.herb, x - 26, y - 54, 52, 54)) return;
       if (o.herb === "cap") {
         ctx.fillStyle = col;
         ctx.beginPath();

@@ -173,9 +173,21 @@
     var T = W.T, fl = g.room.floor * T, pl = g.player;
     B.ids().forEach(function (id) {
       var x = B.def(id).site * T, lv = B.level(pl, id);
-      if (lv) ART[id](ctx, x, fl, t, lv); else stakes(ctx, x, fl);
+      if (lv) {
+        var dims = id === "watch" ? [130, 240] : [150, 110];
+        if (!(W.TerrainArt && W.TerrainArt.draw(ctx, id, x - dims[0] / 2, fl - dims[1], dims[0], dims[1]))) ART[id](ctx, x, fl, t, lv);
+      } else stakes(ctx, x, fl);
     });
     ART.bench(ctx, 27.5 * T, fl);
+  };
+
+  B.rootScene = function (ctx, g) {
+    if (g.room.id !== "moss_fire") return;
+    [["garden", 16], ["runeforge", 23]].forEach(function (entry) {
+      if (!B.level(g.player, entry[0])) return;
+      var x = entry[1] * W.T, y = g.room.floor * W.T;
+      if (W.TerrainArt) W.TerrainArt.draw(ctx, entry[0], x - 65, y - 100, 130, 100);
+    });
   };
 
   W.HubArt.bench = ART.bench;

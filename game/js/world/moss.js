@@ -51,6 +51,8 @@
   }
 
   function shroomArt(ctx, x, y, t, squash) {
+    var frame = squash > 0 ? Math.min(6, 2 + Math.floor((0.3 - squash) / 0.3 * 5)) : 1;
+    if (W.TerrainArt && W.TerrainArt.draw(ctx, "shroom_0" + frame, x - 48, y - 96, 96, 96)) return;
     var k = 1 - squash * 1.4, w = 42 * (1 + squash), h = 30 * k;
     ctx.fillStyle = "#c8c0a0";
     ctx.fillRect(x - 8, y - h * 0.6, 16, h * 0.6);
@@ -70,8 +72,9 @@
     });
   }
 
-  function sealArt(ctx, s, t) {
+  function sealArt(ctx, s, t, frame) {
     var x = s.x * T, y = s.y * T, w = s.w * T, h = s.h * T;
+    if (W.TerrainArt && W.TerrainArt.draw(ctx, "root_seal_0" + (frame || 1), x, y, w, h)) return;
     ctx.fillStyle = "#2a2418";
     ctx.fillRect(x, y, w, h);
     ctx.strokeStyle = "#5a4a2e";
@@ -128,6 +131,7 @@
       (room.roots || []).forEach(function (r) { room.rects.push({ x: r[0] * T, y: r[1] * T, w: r[2] * T, h: r[3] * T, root: true }); });
       g.fog = fogCells(room);
       g.shroomT = {};
+      g.openSeals = [];
       g.stabs = [];
     },
 
@@ -142,12 +146,17 @@
         if (c.life <= 0) g.fog.splice(i, 1);
       }
       for (var k in g.shroomT) g.shroomT[k] = Math.max(0, g.shroomT[k] - dt);
+      g.openSeals = (g.openSeals || []).filter(function (o) { o.t += dt; return o.t < 0.6; });
       this.tickStabs(g, dt);
     },
 
     // 首领倒下后马上开路，不用出门再进来
     unseal: function (g) {
-      g.room.rects = g.room.rects.filter(function (r) { return !r.seal || sealed(g, r.seal); });
+      g.openSeals = g.openSeals || [];
+      g.room.rects = g.room.rects.filter(function (r) {
+        if (r.seal && !sealed(g, r.seal)) { g.openSeals.push({ seal: r.seal, t: 0 }); return false; }
+        return true;
+      });
     },
 
     // 根刺：先在地上亮出位置，再刺出来。躲开预警就不会被打
@@ -211,6 +220,7 @@
         if (r.seal) sealArt(ctx, r.seal, t);
         if (r.root) sealArt(ctx, { x: r.x / T, y: r.y / T, w: r.w / T, h: r.h / T }, t);
       });
+      (g.openSeals || []).forEach(function (o) { sealArt(ctx, o.seal, t, Math.min(6, 1 + Math.floor(o.t * 10))); });
       (g.room.pools || []).forEach(function (w) {
         ctx.fillStyle = "rgba(90,150,150," + (0.42 + Math.sin(t * 1.5) * 0.06) + ")";
         ctx.fillRect(w[0] * T, w[1] * T - 5, w[2] * T, 7);
@@ -225,7 +235,8 @@
         if (c.burnT > 0) return;
         var a = Math.min(1, c.life) * (0.72 + Math.sin(t * 0.9 + c.seed) * 0.16), d = c.r * 2.5;
         ctx.globalAlpha = a;
-        ctx.drawImage(img, c.x - d / 2 + Math.sin(t * 0.4 + c.seed * 1.7) * 12, c.y - d / 2, d, d);
+        var px = c.x - d / 2 + Math.sin(t * 0.4 + c.seed * 1.7) * 12;
+        if (!(W.TerrainArt && W.TerrainArt.draw(ctx, "fog_" + (1 + c.seed % 3) + "_0" + (1 + (Math.floor(t * 5) + c.seed) % 6), px, c.y - d / 2, d, d))) ctx.drawImage(img, px, c.y - d / 2, d, d);
       });
       ctx.globalAlpha = 1;
     },

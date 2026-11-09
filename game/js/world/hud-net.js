@@ -68,6 +68,10 @@
       var name = run === "duel" ? "决斗" : run && W.TUNE.RUNS[run] ? W.TUNE.RUNS[run].name : "";
       fade(ctx, 0.66);
       panel(ctx, 400, 220, 480, 280);
+      var avatar = W.ArtPack.img("avatar_" + g.player.id);
+      if (avatar) ctx.drawImage(avatar, 425, 238, 64, 64);
+      var peerAvatar = N.peer && N.peerHero && W.ArtPack.img("avatar_" + N.peerHero);
+      if (peerAvatar) ctx.drawImage(peerAvatar, 791, 238, 64, 64);
       text(ctx, N.peer ? "找到队友" : "正在匹配", 640, 276, "600 30px " + SERIF, HEAD, "center");
       text(ctx, name, 640, 318, "400 20px " + SERIF, "#c8b89a", "center");
       text(ctx, Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60), 640, 372, "600 34px " + SERIF, LIT, "center");

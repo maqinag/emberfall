@@ -5,6 +5,8 @@
   var G = window.G, W = G.World, K = W.HUD.kit;
   var text = K.text, SERIF = K.SERIF, SANS = K.SANS;
 
+  var STAT_ICONS = {"生命":"health", "耐力":"stamina", "攻击":"attack", "龙魂":"souls", "暴击率":"crit", "暴击伤害":"crit", "攻击速度":"speed", "技能伤害":"skill", "元素伤害":"element", "架势积累":"posture", "余烬消耗":"cost", "吸血":"leech", "击杀回血":"heal", "龙魂获取":"souls"};
+
   function pct(v) { return (Math.round(v * 1000) / 10) + "%"; }
   function plus(m) { return (m >= 1 ? "+" : "-") + pct(Math.abs(m - 1)); }
 
@@ -63,6 +65,8 @@
       function column(rows, x, w, y0) {
         rows.forEach(function (r, i) {
           var y = y0 + i * 29;
+          var icon = STAT_ICONS[r[0]] && W.ArtPack.img("stat_" + STAT_ICONS[r[0]]);
+          if (icon) ctx.drawImage(icon, x - 25, y - 19, 22, 22);
           text(ctx, r[0], x, y, "400 16px " + SANS, "#a89878");
           text(ctx, String(r[1]), x + w, y, "600 17px " + SERIF, "#efe2c4", "right");
         });

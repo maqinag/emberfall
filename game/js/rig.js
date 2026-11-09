@@ -375,6 +375,7 @@
     ctx.save();
     ctx.translate(P.hand[0], P.hand[1]);
     ctx.rotate(P.ang);
+    var oldSkin = ctx._skinWeapon; ctx._skinWeapon = P.weaponSkin; ctx.filter = P.weaponFilter;
     if (P.style === "slash") W.sword(ctx);
     else if (P.style === "slam") W.greatsword(ctx);
     else if (P.style === "pierce") W.spear(ctx);
@@ -382,12 +383,15 @@
     else if (P.style === "staff") W.staff(ctx, base, t, P.ph.w * (1 - P.ph.s));
     else if (P.style === "bow") W.bow(ctx, P.pull, 22);
     if (W.finish) W.finish(ctx, base, t, P.upgrade || 0);
+    ctx._skinWeapon = oldSkin;
     ctx.restore();
     if (P.style === "flurry") {
       ctx.save();
       ctx.translate(P.off[0], P.off[1]);
       ctx.rotate(1.2);
+      oldSkin = ctx._skinWeapon; ctx._skinWeapon = P.weaponSkin; ctx.filter = P.weaponFilter;
       W.dagger(ctx);
+      ctx._skinWeapon = oldSkin;
       ctx.restore();
     }
   }
@@ -518,7 +522,9 @@
 
     draw: function (ctx, h, t) {
       var d = h.def;
-      var art = G.Sprites.artOf("hero_" + d.id);
+      var skins = G.World && G.World.Skins, skin = skins && skins.valid(h.heroSkin, "hero", d.id) && skins.LIST[h.heroSkin];
+      var art = skin && skin.src && skins.heroArt(skin) || G.Sprites.artOf("hero_" + d.id);
+      if (art && skin && typeof skin.hue === "number") art = skins.tintArt(art, skin);
       var s = (h.scale || 1) * 1.3;
       var K = G.Art.core;
       if (!h.air) K.groundShadow(ctx, h.x, h.y + 2, 27 * s, 7.5 * s, 0.5);
@@ -526,6 +532,9 @@
       var base = G.Rig.baseOf(h);
       var P = solve(h, t, base, s);
       P.upgrade = h.wlevels && h.wlevels[base] || 0;
+      var weaponId = h.weaponSkins && h.weaponSkins[base];
+      P.weaponSkin = skins && skins.valid(weaponId, "weapon", base) ? skins.LIST[weaponId] : null;
+      P.weaponFilter = h.hitFlash > 0.05 ? "brightness(2.2) saturate(0.6)" : "none";
       var look = LOOK[d.id] || LOOK.vanguard;
       var combatArt = G.World && G.World.CombatArt;
 
@@ -540,9 +549,14 @@
         ctx.globalAlpha = 0.75;
       }
       ctx.scale(P.dir * s, s);
-      if (h.hitFlash > 0.05) ctx.filter = "brightness(2.2) saturate(0.6)";
-      if (combatArt) combatArt.actor(ctx, h, t, s, P.dir, function (target) { drawBody(target, art, P, look, base, t, d); });
-      else drawBody(ctx, art, P, look, base, t, d);
+      function paint(target) {
+        target.save();
+        target.filter = P.weaponFilter;
+        drawBody(target, art, P, look, base, t, d);
+        target.restore();
+      }
+      if (combatArt) combatArt.actor(ctx, h, t, s, P.dir, paint);
+      else paint(ctx);
       ctx.filter = "none";
       var tip = tipOf(P);
       drawTrail(ctx, P, tip, d.id, base);
