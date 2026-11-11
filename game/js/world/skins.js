@@ -17,6 +17,25 @@
       register({id:hero+'_rare_'+(i+1), name:v.name, kind:'hero', target:hero, tier:1, hue:v.hue});
     });
   });
+  var weaponVariants = {
+    iron_sword: ['星痕长剑','辉耀裁决'],
+    greatsword: ['裂烬巨刃','焚誓处刑刃'],
+    spear: ['青鸢战枪','赤旗破阵枪'],
+    twin_daggers: ['翠月双钩','红月钩刃'],
+    bow: ['翡翠反曲弓','苍林追猎者'],
+    staff: ['烈阳焰杖','烬冠炎杖'],
+    frost_wand: ['寒晶霜枝','永霜枝杖']
+  };
+  Object.keys(weaponVariants).forEach(function (weapon) {
+    var variants = weaponVariants[weapon];
+    ['epic', 'legendary'].forEach(function (rarity, i) {
+      var id = rarity + '_' + weapon;
+      register({
+        id:id, name:variants[i], kind:'weapon', target:weapon, tier:i+2,
+        src:'assets/heroes/skins/' + id + '.png'
+      });
+    });
+  });
   var heroCache = Object.create(null), weaponCache = Object.create(null), tintCache = new WeakMap();
   W.Skins = {
     LIST: LIST, register: register, valid: valid,

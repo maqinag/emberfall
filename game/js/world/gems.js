@@ -83,6 +83,7 @@
       p.recalcKeepRatio();
       G.Sound.play("level");
       g.writeSave();
+      if (W.GemArt) W.GemArt.trigger(g, "socket", id, slot, this.on(it).length - 1);
       return true;
     },
 
@@ -112,6 +113,7 @@
       g.toastT = 3;
       G.Sound.play("level");
       g.writeSave();
+      if (W.GemArt) W.GemArt.trigger(g, "fuse", id, null, null, up);
       return up;
     },
 

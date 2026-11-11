@@ -31,6 +31,7 @@
       if (list.length >= C().slots) this.give(p, list.shift());
       list.push(id);
       p.runes[id]--;
+      W.GemArt.trigger(g, "socket", id, list.length - 1);
       p.recalcKeepRatio();
       G.Sound.play("level");
       g.writeSave();
@@ -53,6 +54,7 @@
       var others = this.ids().filter(function (k) { return k !== id; }), got = others[Math.floor((rnd || Math.random)() * others.length)];
       p.runes[id] -= need;
       this.give(p, got);
+      W.GemArt.trigger(g, "fuse", id);
       g.toast = "符文台换出 " + this.def(got).name;
       g.toastT = 3;
       G.Sound.play("level");

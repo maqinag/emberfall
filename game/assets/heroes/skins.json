@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "skins": {
+    "vanguard-ice": { "hero": "vanguard", "rarity": "epic", "file": "../epic-hero-atlas-review/vanguard-ice-atlas.png", "name": "霜刃先锋" },
+    "vanguard-sun": { "hero": "vanguard", "rarity": "epic", "file": "../epic-hero-atlas-review/vanguard-sun-atlas.png", "name": "烈阳先锋" },
+    "vanguard-ash-knight": { "hero": "vanguard", "rarity": "legendary", "file": "../legendary-hero-atlas-review/vanguard-ash-knight-atlas.png", "name": "灰烬骑士" },
+    "ranger-forest": { "hero": "ranger", "rarity": "epic", "file": "../epic-hero-atlas-review/ranger-forest-atlas.png", "name": "林影游侠" },
+    "ranger-raven": { "hero": "ranger", "rarity": "epic", "file": "../epic-hero-atlas-review/ranger-raven-atlas.png", "name": "夜鸦游侠" },
+    "ranger-moonlit": { "hero": "ranger", "rarity": "legendary", "file": "../legendary-hero-atlas-review/ranger-moonlit-atlas.png", "name": "月下游侠" },
+    "mage-astral": { "hero": "mage", "rarity": "epic", "file": "../epic-hero-atlas-review/mage-astral-atlas.png", "name": "星界法师" },
+    "mage-ember": { "hero": "mage", "rarity": "epic", "file": "../epic-hero-atlas-review/mage-ember-atlas.png", "name": "烬焰法师" },
+    "mage-frost": { "hero": "mage", "rarity": "legendary", "file": "../legendary-hero-atlas-review/mage-frost-atlas.png", "name": "霜语法师" }
+  }
+}

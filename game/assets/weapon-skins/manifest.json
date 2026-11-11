@@ -1,0 +1,893 @@
+{
+  "atlas": {
+    "file": "weapons.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "columns": 4,
+    "rows": 2,
+    "order": [
+      "iron_sword",
+      "greatsword",
+      "spear",
+      "twin_daggers",
+      "bow",
+      "staff",
+      "frost_wand",
+      "shield"
+    ],
+    "baseReference": "../heroes/weapons-v3.png",
+    "gripGeometry": "Same atlas cell index and manifest part geometry as heroes/manifest.json; each crop is alpha-trimmed by HeroArt at runtime."
+  },
+  "effects": {
+    "epic/iron_sword/glow": {
+      "frames": [
+        "iron_sword_glow_01.png",
+        "iron_sword_glow_02.png",
+        "iron_sword_glow_03.png",
+        "iron_sword_glow_04.png",
+        "iron_sword_glow_05.png",
+        "iron_sword_glow_06.png",
+        "iron_sword_glow_07.png",
+        "iron_sword_glow_08.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/iron_sword/trail": {
+      "frames": [
+        "iron_sword_trail_01.png",
+        "iron_sword_trail_02.png",
+        "iron_sword_trail_03.png",
+        "iron_sword_trail_04.png",
+        "iron_sword_trail_05.png",
+        "iron_sword_trail_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/iron_sword/hit": {
+      "frames": [
+        "iron_sword_hit_01.png",
+        "iron_sword_hit_02.png",
+        "iron_sword_hit_03.png",
+        "iron_sword_hit_04.png",
+        "iron_sword_hit_05.png",
+        "iron_sword_hit_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/iron_sword/glow": {
+      "frames": [
+        "iron_sword_glow_01.png",
+        "iron_sword_glow_02.png",
+        "iron_sword_glow_03.png",
+        "iron_sword_glow_04.png",
+        "iron_sword_glow_05.png",
+        "iron_sword_glow_06.png",
+        "iron_sword_glow_07.png",
+        "iron_sword_glow_08.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/iron_sword/trail": {
+      "frames": [
+        "iron_sword_trail_01.png",
+        "iron_sword_trail_02.png",
+        "iron_sword_trail_03.png",
+        "iron_sword_trail_04.png",
+        "iron_sword_trail_05.png",
+        "iron_sword_trail_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/iron_sword/hit": {
+      "frames": [
+        "iron_sword_hit_01.png",
+        "iron_sword_hit_02.png",
+        "iron_sword_hit_03.png",
+        "iron_sword_hit_04.png",
+        "iron_sword_hit_05.png",
+        "iron_sword_hit_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/greatsword/glow": {
+      "frames": [
+        "greatsword_glow_01.png",
+        "greatsword_glow_02.png",
+        "greatsword_glow_03.png",
+        "greatsword_glow_04.png",
+        "greatsword_glow_05.png",
+        "greatsword_glow_06.png",
+        "greatsword_glow_07.png",
+        "greatsword_glow_08.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/greatsword/trail": {
+      "frames": [
+        "greatsword_trail_01.png",
+        "greatsword_trail_02.png",
+        "greatsword_trail_03.png",
+        "greatsword_trail_04.png",
+        "greatsword_trail_05.png",
+        "greatsword_trail_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/greatsword/hit": {
+      "frames": [
+        "greatsword_hit_01.png",
+        "greatsword_hit_02.png",
+        "greatsword_hit_03.png",
+        "greatsword_hit_04.png",
+        "greatsword_hit_05.png",
+        "greatsword_hit_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/greatsword/glow": {
+      "frames": [
+        "greatsword_glow_01.png",
+        "greatsword_glow_02.png",
+        "greatsword_glow_03.png",
+        "greatsword_glow_04.png",
+        "greatsword_glow_05.png",
+        "greatsword_glow_06.png",
+        "greatsword_glow_07.png",
+        "greatsword_glow_08.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/greatsword/trail": {
+      "frames": [
+        "greatsword_trail_01.png",
+        "greatsword_trail_02.png",
+        "greatsword_trail_03.png",
+        "greatsword_trail_04.png",
+        "greatsword_trail_05.png",
+        "greatsword_trail_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/greatsword/hit": {
+      "frames": [
+        "greatsword_hit_01.png",
+        "greatsword_hit_02.png",
+        "greatsword_hit_03.png",
+        "greatsword_hit_04.png",
+        "greatsword_hit_05.png",
+        "greatsword_hit_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/spear/glow": {
+      "frames": [
+        "spear_glow_01.png",
+        "spear_glow_02.png",
+        "spear_glow_03.png",
+        "spear_glow_04.png",
+        "spear_glow_05.png",
+        "spear_glow_06.png",
+        "spear_glow_07.png",
+        "spear_glow_08.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/spear/trail": {
+      "frames": [
+        "spear_trail_01.png",
+        "spear_trail_02.png",
+        "spear_trail_03.png",
+        "spear_trail_04.png",
+        "spear_trail_05.png",
+        "spear_trail_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/spear/hit": {
+      "frames": [
+        "spear_hit_01.png",
+        "spear_hit_02.png",
+        "spear_hit_03.png",
+        "spear_hit_04.png",
+        "spear_hit_05.png",
+        "spear_hit_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/spear/glow": {
+      "frames": [
+        "spear_glow_01.png",
+        "spear_glow_02.png",
+        "spear_glow_03.png",
+        "spear_glow_04.png",
+        "spear_glow_05.png",
+        "spear_glow_06.png",
+        "spear_glow_07.png",
+        "spear_glow_08.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/spear/trail": {
+      "frames": [
+        "spear_trail_01.png",
+        "spear_trail_02.png",
+        "spear_trail_03.png",
+        "spear_trail_04.png",
+        "spear_trail_05.png",
+        "spear_trail_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/spear/hit": {
+      "frames": [
+        "spear_hit_01.png",
+        "spear_hit_02.png",
+        "spear_hit_03.png",
+        "spear_hit_04.png",
+        "spear_hit_05.png",
+        "spear_hit_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/twin_daggers/glow": {
+      "frames": [
+        "twin_daggers_glow_01.png",
+        "twin_daggers_glow_02.png",
+        "twin_daggers_glow_03.png",
+        "twin_daggers_glow_04.png",
+        "twin_daggers_glow_05.png",
+        "twin_daggers_glow_06.png",
+        "twin_daggers_glow_07.png",
+        "twin_daggers_glow_08.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/twin_daggers/trail": {
+      "frames": [
+        "twin_daggers_trail_01.png",
+        "twin_daggers_trail_02.png",
+        "twin_daggers_trail_03.png",
+        "twin_daggers_trail_04.png",
+        "twin_daggers_trail_05.png",
+        "twin_daggers_trail_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/twin_daggers/hit": {
+      "frames": [
+        "twin_daggers_hit_01.png",
+        "twin_daggers_hit_02.png",
+        "twin_daggers_hit_03.png",
+        "twin_daggers_hit_04.png",
+        "twin_daggers_hit_05.png",
+        "twin_daggers_hit_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/twin_daggers/glow": {
+      "frames": [
+        "twin_daggers_glow_01.png",
+        "twin_daggers_glow_02.png",
+        "twin_daggers_glow_03.png",
+        "twin_daggers_glow_04.png",
+        "twin_daggers_glow_05.png",
+        "twin_daggers_glow_06.png",
+        "twin_daggers_glow_07.png",
+        "twin_daggers_glow_08.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/twin_daggers/trail": {
+      "frames": [
+        "twin_daggers_trail_01.png",
+        "twin_daggers_trail_02.png",
+        "twin_daggers_trail_03.png",
+        "twin_daggers_trail_04.png",
+        "twin_daggers_trail_05.png",
+        "twin_daggers_trail_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/twin_daggers/hit": {
+      "frames": [
+        "twin_daggers_hit_01.png",
+        "twin_daggers_hit_02.png",
+        "twin_daggers_hit_03.png",
+        "twin_daggers_hit_04.png",
+        "twin_daggers_hit_05.png",
+        "twin_daggers_hit_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/bow/glow": {
+      "frames": [
+        "bow_glow_01.png",
+        "bow_glow_02.png",
+        "bow_glow_03.png",
+        "bow_glow_04.png",
+        "bow_glow_05.png",
+        "bow_glow_06.png",
+        "bow_glow_07.png",
+        "bow_glow_08.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/bow/trail": {
+      "frames": [
+        "bow_trail_01.png",
+        "bow_trail_02.png",
+        "bow_trail_03.png",
+        "bow_trail_04.png",
+        "bow_trail_05.png",
+        "bow_trail_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/bow/hit": {
+      "frames": [
+        "bow_hit_01.png",
+        "bow_hit_02.png",
+        "bow_hit_03.png",
+        "bow_hit_04.png",
+        "bow_hit_05.png",
+        "bow_hit_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/bow/glow": {
+      "frames": [
+        "bow_glow_01.png",
+        "bow_glow_02.png",
+        "bow_glow_03.png",
+        "bow_glow_04.png",
+        "bow_glow_05.png",
+        "bow_glow_06.png",
+        "bow_glow_07.png",
+        "bow_glow_08.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/bow/trail": {
+      "frames": [
+        "bow_trail_01.png",
+        "bow_trail_02.png",
+        "bow_trail_03.png",
+        "bow_trail_04.png",
+        "bow_trail_05.png",
+        "bow_trail_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/bow/hit": {
+      "frames": [
+        "bow_hit_01.png",
+        "bow_hit_02.png",
+        "bow_hit_03.png",
+        "bow_hit_04.png",
+        "bow_hit_05.png",
+        "bow_hit_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/staff/glow": {
+      "frames": [
+        "staff_glow_01.png",
+        "staff_glow_02.png",
+        "staff_glow_03.png",
+        "staff_glow_04.png",
+        "staff_glow_05.png",
+        "staff_glow_06.png",
+        "staff_glow_07.png",
+        "staff_glow_08.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/staff/trail": {
+      "frames": [
+        "staff_trail_01.png",
+        "staff_trail_02.png",
+        "staff_trail_03.png",
+        "staff_trail_04.png",
+        "staff_trail_05.png",
+        "staff_trail_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/staff/hit": {
+      "frames": [
+        "staff_hit_01.png",
+        "staff_hit_02.png",
+        "staff_hit_03.png",
+        "staff_hit_04.png",
+        "staff_hit_05.png",
+        "staff_hit_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/staff/glow": {
+      "frames": [
+        "staff_glow_01.png",
+        "staff_glow_02.png",
+        "staff_glow_03.png",
+        "staff_glow_04.png",
+        "staff_glow_05.png",
+        "staff_glow_06.png",
+        "staff_glow_07.png",
+        "staff_glow_08.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/staff/trail": {
+      "frames": [
+        "staff_trail_01.png",
+        "staff_trail_02.png",
+        "staff_trail_03.png",
+        "staff_trail_04.png",
+        "staff_trail_05.png",
+        "staff_trail_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/staff/hit": {
+      "frames": [
+        "staff_hit_01.png",
+        "staff_hit_02.png",
+        "staff_hit_03.png",
+        "staff_hit_04.png",
+        "staff_hit_05.png",
+        "staff_hit_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/frost_wand/glow": {
+      "frames": [
+        "frost_wand_glow_01.png",
+        "frost_wand_glow_02.png",
+        "frost_wand_glow_03.png",
+        "frost_wand_glow_04.png",
+        "frost_wand_glow_05.png",
+        "frost_wand_glow_06.png",
+        "frost_wand_glow_07.png",
+        "frost_wand_glow_08.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/frost_wand/trail": {
+      "frames": [
+        "frost_wand_trail_01.png",
+        "frost_wand_trail_02.png",
+        "frost_wand_trail_03.png",
+        "frost_wand_trail_04.png",
+        "frost_wand_trail_05.png",
+        "frost_wand_trail_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "epic/frost_wand/hit": {
+      "frames": [
+        "frost_wand_hit_01.png",
+        "frost_wand_hit_02.png",
+        "frost_wand_hit_03.png",
+        "frost_wand_hit_04.png",
+        "frost_wand_hit_05.png",
+        "frost_wand_hit_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/frost_wand/glow": {
+      "frames": [
+        "frost_wand_glow_01.png",
+        "frost_wand_glow_02.png",
+        "frost_wand_glow_03.png",
+        "frost_wand_glow_04.png",
+        "frost_wand_glow_05.png",
+        "frost_wand_glow_06.png",
+        "frost_wand_glow_07.png",
+        "frost_wand_glow_08.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/frost_wand/trail": {
+      "frames": [
+        "frost_wand_trail_01.png",
+        "frost_wand_trail_02.png",
+        "frost_wand_trail_03.png",
+        "frost_wand_trail_04.png",
+        "frost_wand_trail_05.png",
+        "frost_wand_trail_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    },
+    "legendary/frost_wand/hit": {
+      "frames": [
+        "frost_wand_hit_01.png",
+        "frost_wand_hit_02.png",
+        "frost_wand_hit_03.png",
+        "frost_wand_hit_04.png",
+        "frost_wand_hit_05.png",
+        "frost_wand_hit_06.png"
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "anchor": [
+        256,
+        256
+      ],
+      "order": "ascending frame index",
+      "background": "transparent"
+    }
+  }
+}

@@ -182,6 +182,7 @@
       { label: "遗物", val: function () { return pl.worn.length + " / " + W.TUNE.RELIC_SLOTS; }, act: function () { self.mode = "relics"; self.cursor = 0; } },
       { label: "传送", val: function () { return W.Camp.fires(self).length + " 处篝火"; }, act: function () { W.Camp.openTravel(self); } },
       { label: "技能", val: function () { return pl.skills.filter(Boolean).length + " / 4"; }, act: function () { self.mode = "skills"; self.cursor = 0; } },
+      { label: "衣橱", val: function () { return Object.keys(pl.heroSkins || {}).length + " 件角色外观"; }, act: function () { self.mode = "wardrobe"; self.cursor = 0; } },
       { label: "起身", act: function () { self.enter(self.room.id, self.fire.at); self.mode = "play"; self.writeSave(); } }
     ];
     if (this.flags.elements) {

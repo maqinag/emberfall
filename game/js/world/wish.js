@@ -41,6 +41,10 @@
     },
     function (g, rnd) {
       var kind = rnd(), p = g.player;
+      var skins = W.HeroSkins.list(p.id).filter(function (d) { return d.rarity === "epic" && !W.HeroSkins.owns(p, d.id); });
+      if (kind < 0.15 && skins.length) {
+        var skin = pick(skins, rnd); if (W.HeroSkins.unlock(g, skin.id)) g.newHeroSkinId = skin.id; return "角色皮肤 " + skin.name;
+      }
       if (kind < 0.6) {
         var it = W.Gear.roll(3);
         W.Gear.take(g, it);
@@ -55,6 +59,7 @@
       W.Legend.ids(p.id).forEach(function (id) { if (!W.Roster.has("legends", id)) all.push(["legend", id]); });
       unowned(c.looks, p.looks).forEach(function (id) { all.push(["look", id]); });
       unowned(c.decor, p.decor).forEach(function (id) { all.push(["decor", id]); });
+      W.HeroSkins.list(p.id).forEach(function (d) { if (d.rarity === "legendary" && !W.HeroSkins.owns(p, d.id)) all.push(["skin", d.id]); });
       if (!all.length) { p.dust += c.legendDust; return "残料 ×" + c.legendDust + "（大奖已拿齐）"; }
       var r = pick(all, rnd);
       if (r[0] === "legend") {
@@ -66,6 +71,10 @@
         p.looks[r[1]] = 1;
         if (!p.petLook) p.petLook = r[1];
         return "灯灵外观 " + c.looks[r[1]].name;
+      }
+      if (r[0] === "skin") {
+        var skin = W.HeroSkins.def(r[1]); if (W.HeroSkins.unlock(g, r[1])) g.newHeroSkinId = r[1];
+        return "角色皮肤 " + skin.name;
       }
       p.decor[r[1]] = 1;
       return "营地装饰 " + c.decor[r[1]].name;

@@ -5,6 +5,14 @@
   var G = window.G, W = G.World;
   var SIZE = 48, GAP = 6, WIDE = 460, LEFT = 640 - WIDE / 2, TOP = 656;
 
+  var actionImages = {};
+  function actionImage(name) {
+    var src = G.ACTION_BAR_ART && G.ACTION_BAR_ART[name];
+    if (!src) return null;
+    if (!actionImages[name]) { actionImages[name] = new Image(); actionImages[name].src = src; }
+    var im = actionImages[name];
+    return im.complete && im.naturalWidth > 0 ? im : null;
+  }
   function K() { return W.HUD.kit; }
 
   // 一格的内容：name 是显示的字，on 是现在能不能用，held 是按键正按着
@@ -19,7 +27,7 @@
       ctx.fillStyle = c.col;
       ctx.fillRect(x + 3, TOP + 3, SIZE - 6, SIZE - 6);
       ctx.globalAlpha = c.on ? 1 : 0.42;
-      var icon = c.art && W.ArtPack.img(c.art);
+      var icon = (c.skillArt && actionImage(c.skillArt)) || (c.art && W.ArtPack.img(c.art));
       if (icon) ctx.drawImage(icon, x + 4, TOP + 4, SIZE - 8, SIZE - 8);
       else k.text(ctx, c.name, x + SIZE / 2, TOP + 32, "700 20px " + k.SERIF, "#fff4ce", "center");
       ctx.globalAlpha = 1;
@@ -40,7 +48,7 @@
       var p = g.player, k = K(), S = W.Skills, inp = g.input || {}, col = hue(p);
       var out = p.skills.map(function (id, i) {
         var d = id && S.def(p.id, id), key = S.SLOT_KEYS[i];
-        return { key: k.key(key), held: !!inp[key], name: d ? d.name.slice(0, 1) : "", on: !!d && S.ready(p, i), note: d ? Math.round(S.cost(p, i)) : undefined, col: col };
+        return { skillArt: id ? "skill_" + id : null, key: k.key(key), held: !!inp[key], name: d ? d.name.slice(0, 1) : "", on: !!d && S.ready(p, i), note: d ? Math.round(S.cost(p, i)) : undefined, col: col };
       });
       var job = W.Classes.def(p);
       out.push({ key: k.key("ult"), held: !!inp.ult, name: job ? job.ult.name.slice(0, 1) : "", on: !!job && p.ember >= W.Classes.ultCost(p), note: job ? W.Classes.ultCost(p) : undefined, col: "#a8481c" });
@@ -53,6 +61,8 @@
     draw: function (ctx, g) {
       if (g.mode === "talk") return; // 对话框在同一块位置
       var p = g.player, k = K(), lv = p.wlevels[p.weaponId] || 0;
+      var frameArt = actionImage("action_bar"), frameScale = (SIZE + GAP) / 78;
+      if (frameArt) ctx.drawImage(frameArt, 640 - (7 * SIZE + 6 * GAP) / 2 + SIZE / 2 - 246 * frameScale, TOP + SIZE / 2 - 111 * frameScale, 960 * frameScale, 220 * frameScale);
       k.bar(ctx, LEFT, 612, WIDE, 14, p.hp, p.maxHp, "#c5333a", p.hpGhost);
       k.text(ctx, Math.ceil(p.hp) + " / " + p.maxHp, 640, 624, "700 12px " + k.SANS, "#fff4ce", "center");
       k.bar(ctx, LEFT, 630, WIDE, 7, p.stam, p.maxStam, "#4fa86a");

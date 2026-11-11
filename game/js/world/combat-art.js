@@ -105,11 +105,11 @@
         rune(ctx,0,6,18,U.rgba('#cfe4b5',.65),t,.3);ctx.restore();return true;
       }
       ctx.rotate(angle);
-      var pal=PALETTE[s.kind==='ice'?'ice':s.kind==='arrow'?'ranger':'mage'];
+      var pal=PALETTE[s.kind==='ice'?'ice':s.kind==='arrow'?'ranger':'mage'], shotColor=W.HeroSkinFX&&W.HeroSkinFX.color(s.skin)||pal.body;
       ctx.globalCompositeOperation='lighter';
-      glow(ctx,0,0,r*2.2,pal.body,.25);
+      glow(ctx,0,0,r*2.2,shotColor,.25);
       var tail=s.kind==='meteor'?105:s.kind==='arrow'?(r>9?90:40):48;
-      var grad=ctx.createLinearGradient(-tail,0,7,0);grad.addColorStop(0,U.rgba(pal.body,0));grad.addColorStop(1,U.rgba(pal.body,.55));
+      var grad=ctx.createLinearGradient(-tail,0,7,0);grad.addColorStop(0,U.rgba(shotColor,0));grad.addColorStop(1,U.rgba(shotColor,.55));
       path(ctx,[[-tail,0],[-r,-r*.6],[r,0],[-r,r*.6]],grad);
       ctx.globalCompositeOperation='source-over';
       if(s.kind==='arrow') {
@@ -117,7 +117,7 @@
         path(ctx,[[13,0],[3,-3.5],[5,0],[3,3.5]],'#eaf1e4','#69817a',.6);
         path(ctx,[[-24,-1],[-30,-5],[-20,-4],[-16,-1]],'#b5c9a4');
         path(ctx,[[-24,1],[-30,5],[-20,4],[-16,1]],'#819575');
-        if(r>9){ctx.globalCompositeOperation='lighter';wind(ctx,tail,(Math.sin(t*8)+1)*.2,pal.body);}
+        if(r>9){ctx.globalCompositeOperation='lighter';wind(ctx,tail,(Math.sin(t*8)+1)*.2,shotColor);}
       } else if(s.kind==='ice') { ice(ctx,r*.95,'#84cbe7'); }
       else if(s.kind==='meteor') {
         path(ctx,[[-r,-r*.5],[-r*.5,-r],[r*.4,-r*.85],[r,0],[r*.5,r*.7],[-r*.6,r*.8]],'#44373b','#c07a54',1.4);
@@ -129,7 +129,7 @@
         // 炎球：温暖火核、紫色外焰，与冰晶的实体轮廓区分。
         path(ctx,[[-r*1.5,0],[-r*.5,-r*.8],[r*.6,-r*.65],[r,0],[r*.5,r*.7],[-r*.4,r*.6]],'#9a69cb');
         ellipse(ctx,1,0,r*.6,r*.55,'#edac60');ellipse(ctx,3,-1,r*.28,r*.26,'#fff4c9');
-        ctx.globalCompositeOperation='lighter';rune(ctx,0,0,r*1.1,U.rgba(pal.body,.7),t*5,1);
+        ctx.globalCompositeOperation='lighter';rune(ctx,0,0,r*1.1,U.rgba(shotColor,.7),t*5,1);
       }
       ctx.restore();return true;
     },
@@ -212,17 +212,18 @@
         st=h._combatEcho={live:cv(),frames:[{canvas:cv(),at:-100},{canvas:cv(),at:-100},{canvas:cv(),at:-100}],next:0,last:-100,x:h.x,y:h.y,time:t,weapon:h.weaponId};
       }
       st.weapon=h.weaponId;
+      var skinColor=W.HeroSkinFX&&W.HeroSkinFX.color(h.heroSkin), echoColor=skinColor||this.palette(h.id||h.def.id).body;
       var c=st.live.getContext('2d');c.clearRect(0,0,360,320);c.save();c.translate(180,250);c.scale(2,2);paint(c);c.restore();
       ctx.save();
-      if(h.iframe>0){ctx.shadowColor=this.palette(h.id||h.def.id).body;ctx.shadowBlur=3;}
+      if(h.iframe>0){ctx.shadowColor=echoColor;ctx.shadowBlur=3;}
       ctx.drawImage(st.live,-90,-125,180,160);ctx.restore();
       if(t-st.last>=.055){
         var f=st.frames[st.next],fc=f.canvas.getContext('2d');fc.clearRect(0,0,360,320);fc.drawImage(st.live,0,0);
-        fc.globalCompositeOperation='source-atop';fc.fillStyle=U.rgba(this.palette(h.id||h.def.id).body,.55);fc.fillRect(0,0,360,320);fc.globalCompositeOperation='source-over';
+        fc.globalCompositeOperation='source-atop';fc.fillStyle=U.rgba(echoColor,.55);fc.fillRect(0,0,360,320);fc.globalCompositeOperation='source-over';
         f.at=t;f.x=h.x;f.y=h.y;f.dir=dir;f.scale=scale;st.next=(st.next+1)%3;st.last=t;
       }
       // 朝后收束的细风线；在人物局部坐标里绘制，不会改变真实位置。
-      ctx.save();ctx.scale((Math.abs(h.vx)>10?Math.sign(h.vx):h.rollDirX||dir)*dir,1);ctx.translate(-3,-30);wind(ctx,38,1-Math.min(1,h.rollT/.34),this.palette(h.id||h.def.id).body);ctx.restore();
+      ctx.save();ctx.scale((Math.abs(h.vx)>10?Math.sign(h.vx):h.rollDirX||dir)*dir,1);ctx.translate(-3,-30);wind(ctx,38,1-Math.min(1,h.rollT/.34),echoColor);ctx.restore();
     }
   };
 })();

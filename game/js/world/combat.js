@@ -58,7 +58,10 @@
   p.shake = function (v) { this.shakeV = Math.max(this.shakeV, v * SET.data.shake); };
   p.hitstop = function (t) { this.stop = Math.max(this.stop, t); };
   p.number = function (x, y, n, col) { this.nums.push({ x: x, y: y, n: n, col: col, life: 0.8 }); };
-  p.shoot = function (o) { this.shots.push(o); };
+  p.shoot = function (o) {
+    if (o.owner === "hero" && this.player && this.player.heroSkin) o.skin = this.player.heroSkin;
+    this.shots.push(o);
+  };
 
   p.hitFoe = function (e, dmg, dir, heavy, ranged) {
     // 任何异常状态都算：减速、冰冻、元素附着、眩晕，三位英雄都有办法触发

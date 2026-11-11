@@ -19,6 +19,7 @@
   function slot(g) { return W.Gear.SLOTS[((Math.floor(g.gemSlot) || 0) + W.Gear.SLOTS.length) % W.Gear.SLOTS.length]; }
 
   function pip(ctx, x, y, size, id) {
+    if (size >= 18 && W.GemArt && id && W.GemArt.draw(ctx, W.GemArt.idKey(id), x, y, size)) return;
     ctx.fillStyle = id ? W.Gems.col(id) : "rgba(10,8,12,0.8)";
     ctx.strokeStyle = id ? "#f4e4c0" : "#6a5034";
     ctx.lineWidth = 1;
@@ -55,6 +56,8 @@
         // 孔位：点已镶的宝石摘下，要花残料
         for (var j = 0; j < n; j++) {
           var px = 316 + j * 56, id = gems[j];
+          var overSocket = W.Mouse.x >= px - 16 && W.Mouse.x <= px + 16 && W.Mouse.y >= y + 9 && W.Mouse.y <= y + 41;
+          if (W.GemArt) W.GemArt.draw(ctx, W.GemArt.socketKey(overSocket ? "hover" : id ? "filled" : "empty"), px, y + 25, 34);
           pip(ctx, px, y + 25, 26, id);
           if (id) {
             (function (jj, gid, cx) {
@@ -77,6 +80,20 @@
         U.text(ctx, W.Gems.desc(id), 760, y + 23, 13, U.muted);
         U.text(ctx, "× " + W.Gems.have(p, id), 1180, y + 23, 14, "#d6c3a2", "right");
       });
+
+      // 操作特效与库存/装备状态同步；结束后自然消失。
+      var fx = g.gemFx, elapsed = fx ? (g.time || 0) - fx.started : 99;
+      if (fx && elapsed >= 0 && elapsed < (fx.kind === "socket" ? .40 : .56)) {
+        var fi = W.GemArt.frameIndex(fx.kind, elapsed), fxX = 862, fxY = 390;
+        if (fx.kind === "socket") {
+          var si = W.Gear.SLOTS.indexOf(fx.slot);
+          if (si >= 0) { fxX = 316 + Math.max(0, fx.index || 0) * 56; fxY = 178 + si * 58 + 25; }
+        } else {
+          var fxRow = list.indexOf(fx.resultId || fx.id);
+          if (fxRow >= start && fxRow < start + ROWS) { fxX = 548; fxY = 177 + (fxRow - start) * 40 + 18; }
+        }
+        W.GemArt.drawFrame(ctx, fx.kind, fi, fxX, fxY, 72);
+      } else if (fx) g.gemFx = null;
 
       var it = p.gear[sl], free = it ? W.Gems.holes(it) - W.Gems.on(it).length : 0, d = cur && W.Gems.parse(cur);
       var canFuse = !!cur && d.tier < W.TUNE.GEMS.tiers.length && W.Gems.have(p, cur) >= W.TUNE.GEMS.fuse;
