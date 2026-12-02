@@ -1,0 +1,30 @@
+:root { color-scheme: dark; font: 15px system-ui, sans-serif; background: #252d37; color: #f4e7d0; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; overflow: hidden; }
+#world, #world canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#district { position: fixed; top: 18px; left: 20px; display: grid; gap: 2px; padding: 7px 14px; border-left: 2px solid #f5ad6d; background: #151721da; }
+#district strong { color: #f4d0a2; font: 600 30px Georgia, serif; }
+#district span { color: #dfc9a7; }
+#journal { position: fixed; top: 18px; right: 18px; width: 216px; background: #151721eb; border: 1px solid #806551; padding-bottom: 7px; }
+#minimap { display: block; width: 100%; }
+#jobs { display: grid; gap: 3px; padding: 0 7px; }
+button { color: inherit; border: 1px solid #674b38; background: #2e2728; cursor: pointer; padding: 7px 9px; font: inherit; }
+#jobs button { display: flex; justify-content: space-between; font-size: 13px; text-align: left; }
+#jobs button[aria-pressed="true"] { color: #ffd68e; border-color: #f5ad6d; }
+#jobs button:disabled { cursor: default; color: #9cc2a6; }
+#coins { display: block; padding: 7px 10px 0; color: #f6c982; text-align: right; font-size: 13px; }
+#notice, #interact, #controls { position: fixed; left: 50%; max-width: calc(100vw - 28px); transform: translateX(-50%); }
+#notice { top: 18px; background: #151721da; color: #ffe0a7; margin: 0; padding: 9px 15px; text-align: center; }
+#notice:empty { display: none; }
+#interact { bottom: 66px; border-color: #f5ad6d; background: #362b29ed; }
+#controls { bottom: 15px; text-align: center; font-size: 13px; color: #ebd5b6; padding: 8px 12px; background: #151721d9; white-space: nowrap; }
+#map-panel { position: fixed; inset: 8vh auto auto 50%; transform: translateX(-50%); max-width: 93vw; padding: 9px; background: #151721; border: 1px solid #806551; }
+#large-map { display: block; max-width: 100%; height: auto; max-height: 72vh; }
+#close-map { display: block; width: 100%; }
+@media (max-width: 600px) {
+  #journal { top: 8px; right: 8px; width: min(37vw, 160px); }
+  #district { top: 8px; left: 8px; }
+  #controls { white-space: normal; width: min(92vw, 480px); }
+  #notice { top: auto; bottom: 106px; }
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>烬崖 · 灰港</title>
+  <link rel="stylesheet" href="city.css">
+</head>
+<body>
+  <main id="world" aria-label="灰港开放城区"></main>
+  <header id="district"><strong>灰港</strong><span id="district-name">灯市</span></header>
+  <aside id="journal" aria-label="街区任务">
+    <canvas id="minimap" width="216" height="168" aria-label="街区地图"></canvas>
+    <div id="jobs"></div>
+    <output id="coins">0 港币</output>
+  </aside>
+  <p id="notice" role="status"></p>
+  <button id="interact" hidden></button>
+  <div id="controls">WASD 移动 · Shift 疾跑 · 拖动转视角 · E 交互 · F 上下车 · M 地图</div>
+  <section id="map-panel" hidden aria-label="灰港街区图">
+    <canvas id="large-map" width="560" height="465"></canvas>
+    <button id="close-map">返回街区</button>
+  </section>
+  <script type="module" src="city.mjs"></script>
+</body>
+</html>
